@@ -1,0 +1,78 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.openapi.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter de OpenAPI completo. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.openapi.title",
+      "type": "java.lang.String",
+      "description": "Titulo de la API mostrado en Swagger UI. Default 'API Documentation'.",
+      "defaultValue": "API Documentation"
+    },
+    {
+      "name": "app.infra.openapi.description",
+      "type": "java.lang.String",
+      "description": "Descripcion de la API. Default 'API Description'.",
+      "defaultValue": "API Description"
+    },
+    {
+      "name": "app.infra.openapi.version",
+      "type": "java.lang.String",
+      "description": "Version de la API expuesta en la especificacion. Default '1.0.0'.",
+      "defaultValue": "1.0.0"
+    },
+    {
+      "name": "app.infra.openapi.contact.name",
+      "type": "java.lang.String",
+      "description": "Nombre de contacto de soporte de la API. Default 'API Support'.",
+      "defaultValue": "API Support"
+    },
+    {
+      "name": "app.infra.openapi.contact.email",
+      "type": "java.lang.String",
+      "description": "Email de contacto de soporte de la API."
+    },
+    {
+      "name": "app.infra.openapi.contact.url",
+      "type": "java.lang.String",
+      "description": "URL de contacto de soporte de la API."
+    },
+    {
+      "name": "app.infra.openapi.security.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Agrega el esquema de seguridad de API Key a la especificacion OpenAPI. Default false.",
+      "defaultValue": false
+    },
+    {
+      "name": "app.infra.openapi.security.api-key.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Habilita el esquema de API Key (dentro de security). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.openapi.security.api-key.type",
+      "type": "java.lang.String",
+      "description": "Tipo de esquema de seguridad OpenAPI. Default 'apiKey'.",
+      "defaultValue": "apiKey"
+    },
+    {
+      "name": "app.infra.openapi.security.api-key.header-name",
+      "type": "java.lang.String",
+      "description": "Nombre del header HTTP de la API Key. Default 'X-API-Key'.",
+      "defaultValue": "X-API-Key"
+    },
+    {
+      "name": "app.infra.openapi.servers",
+      "type": "java.util.List<com.nacionservicios.emv.openapi.autoconfigure.ApiDocProperties$Server>",
+      "description": "Lista de servidores (url + description) agregados a la especificacion OpenAPI."
+    },
+    {
+      "name": "app.infra.openapi.tags",
+      "type": "java.util.List<com.nacionservicios.emv.openapi.autoconfigure.ApiDocProperties$Tag>",
+      "description": "Lista de tags globales (name + description) agregados a la especificacion OpenAPI."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "properties": [
+    { "name": "app.infra.httpclient.enabled", "type": "java.lang.Boolean", "description": "Activa el RestClient con propagación de correlation-id.", "defaultValue": true }
+  ]
+}

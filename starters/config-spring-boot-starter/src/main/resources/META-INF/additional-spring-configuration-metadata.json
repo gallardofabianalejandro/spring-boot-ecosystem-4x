@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.config.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter de configuración dinámica con Spring Cloud Config.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.config.refresh-on-change-event",
+      "type": "java.lang.Boolean",
+      "description": "Si true, loguea cambios de propiedades cuando Spring Cloud Config envía actualizaciones via EnvironmentChangeEvent.",
+      "defaultValue": true
+    }
+  ]
+}

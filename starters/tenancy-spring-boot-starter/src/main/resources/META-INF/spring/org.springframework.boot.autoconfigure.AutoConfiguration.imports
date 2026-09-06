@@ -1,0 +1,2 @@
+com.nacionservicios.emv.tenancy.autoconfigure.TenancyPropertiesAutoConfiguration
+com.nacionservicios.emv.tenancy.autoconfigure.TenancyAutoConfiguration

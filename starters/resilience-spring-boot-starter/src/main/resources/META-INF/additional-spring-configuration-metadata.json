@@ -1,0 +1,6 @@
+{
+  "properties": [
+    { "name": "app.infra.resilience.enabled", "type": "java.lang.Boolean", "description": "Activa la autoconfiguration de Resilience4j.", "defaultValue": true },
+    { "name": "app.infra.resilience.resilience4j-enabled", "type": "java.lang.Boolean", "description": "Activa explícitamente Resilience4j si está en el classpath. Ver documentación de Resilience4j para configurar circuit breakers, retries y rate limiters.", "defaultValue": false }
+  ]
+}

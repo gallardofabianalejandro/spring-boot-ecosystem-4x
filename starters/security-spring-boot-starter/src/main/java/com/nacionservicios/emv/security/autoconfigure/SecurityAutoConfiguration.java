@@ -1,0 +1,44 @@
+package com.nacionservicios.emv.security.autoconfigure;
+
+import com.nacionservicios.emv.security.filter.ApiKeyAuthFilter;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Auto-configuración del starter de seguridad por API-Key.
+ * Solo se activa si:
+ * 1. Hay Spring Security en el classpath (ConditionalOnClass sobre SecurityFilterChain)
+ * 2. Es una aplicación web (ConditionalOnWebApplication)
+ * 3. La propiedad app.infra.security.enabled = true
+ * 4. No hay un ApiKeyAuthFilter customizado (ConditionalOnMissingBean)
+ *
+ * Nota: El filtro se registra solo si apiKey.enabled=true y apiKey.value está configurado.
+ */
+@AutoConfiguration
+@EnableConfigurationProperties(SecurityProperties.class)
+@ConditionalOnWebApplication
+@ConditionalOnClass(SecurityFilterChain.class)
+@ConditionalOnProperty(prefix = "app.infra.security", name = "enabled", matchIfMissing = true)
+public class SecurityAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(ApiKeyAuthFilter.class)
+    @ConditionalOnProperty(prefix = "app.infra.security.api-key", name = "enabled", havingValue = "true")
+    public ApiKeyAuthFilter apiKeyAuthFilter(SecurityProperties properties) {
+        if (properties.apiKey() == null || properties.apiKey().value() == null) {
+            throw new IllegalArgumentException(
+                    "app.infra.security.api-key.value must be configured when api-key.enabled=true");
+        }
+        return new ApiKeyAuthFilter(
+                properties.apiKey().headerName(),
+                properties.apiKey().value(),
+                properties.apiKey().excludedPaths()
+        );
+    }
+}

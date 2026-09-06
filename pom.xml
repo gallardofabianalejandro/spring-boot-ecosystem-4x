@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.nacionservicios.emv</groupId>
+    <artifactId>spring-boot-ecosystem-4x</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Spring Boot Ecosystem 4.x</name>
+    <description>
+        Monorepo de plataforma: parent, BOM y starters de infraestructura para
+        Spring Boot 4 + Java 25. Sucesor de spring-boot-master-parent /
+        spring-boot-microservice-dependencies (línea 3.x, sigue vigente y sin tocar).
+    </description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+    <!--
+        IMPORTANTE: un module acá exige que su pom.xml YA exista, porque Maven
+        lee el árbol completo antes de aplicar cualquier filtro pl. Se agrega
+        cada starter a esta lista recién cuando su pom.xml está escrito (ver
+        catalog.json para el estado real available/planned de cada uno).
+    -->
+    <modules>
+        <module>platform-parent</module>
+        <module>platform-bom</module>
+
+        <module>starters/core-spring-boot-starter</module>
+        <module>starters/observability-spring-boot-starter</module>
+        <module>starters/error-handling-spring-boot-starter</module>
+        <module>starters/openapi-spring-boot-starter</module>
+        <module>starters/http-audit-spring-boot-starter</module>
+        <module>starters/security-spring-boot-starter</module>
+        <module>starters/config-spring-boot-starter</module>
+
+        <module>starters/persistence-spring-boot-starter</module>
+        <module>starters/redis-spring-boot-starter</module>
+        <module>starters/mongo-spring-boot-starter</module>
+        <module>starters/gcp-bigquery-spring-boot-starter</module>
+
+        <module>starters/kafka-spring-boot-starter</module>
+        <module>starters/jms-spring-boot-starter</module>
+        <module>starters/pubsub-spring-boot-starter</module>
+        <module>starters/batch-spring-boot-starter</module>
+
+        <module>starters/httpclient-spring-boot-starter</module>
+        <module>starters/grpc-spring-boot-starter</module>
+        <module>starters/resilience-spring-boot-starter</module>
+        <module>starters/tenancy-spring-boot-starter</module>
+
+        <module>starters/testing-spring-boot-starter</module>
+
+        <module>microservice-hexagonal-archetype</module>
+    </modules>
+
+</project>

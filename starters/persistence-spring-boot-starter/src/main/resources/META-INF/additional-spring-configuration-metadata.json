@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.persistence.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter completo (auditoria JPA + IdempotencyStore JDBC). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.persistence.auditing-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa @EnableJpaAuditing y el bean AuditorAware por defecto. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.persistence.idempotency.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa JdbcIdempotencyStore como IdempotencyStore. Opt-in explícito: default false (gana el in-memory del core, o Redis si conviven).",
+      "defaultValue": false
+    }
+  ]
+}

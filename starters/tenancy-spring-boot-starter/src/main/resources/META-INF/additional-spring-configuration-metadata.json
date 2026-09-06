@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.tenancy.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activates the entire tenancy starter (tenant filter, context holder). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.tenancy.header-name",
+      "type": "java.lang.String",
+      "description": "HTTP header name for tenant ID resolution. Default 'X-Tenant-Id'.",
+      "defaultValue": "X-Tenant-Id"
+    },
+    {
+      "name": "app.infra.tenancy.required",
+      "type": "java.lang.Boolean",
+      "description": "If true, requests without the tenant header are rejected with 400. If false, requests proceed without a tenant. Default false.",
+      "defaultValue": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "properties": [
+    { "name": "app.infra.batch.enabled", "type": "java.lang.Boolean", "description": "Activa la auto-configuración de Spring Batch. Requiere spring-boot-starter-batch en el classpath.", "defaultValue": true },
+    { "name": "app.infra.batch.distributed-lock.enabled", "type": "java.lang.Boolean", "description": "Activa ShedLock para distributed locking entre réplicas. Requiere un LockProvider (ej. redis-spring-boot-starter) en el contexto.", "defaultValue": true },
+    { "name": "app.infra.batch.distributed-lock.default-lock-at-most-for", "type": "java.time.Duration", "description": "Duración máxima por defecto del lock distribuido (sirve como referencia para @SchedulerLock en cada tarea). Default PT30M (30 minutos).", "defaultValue": "PT30M" }
+  ]
+}

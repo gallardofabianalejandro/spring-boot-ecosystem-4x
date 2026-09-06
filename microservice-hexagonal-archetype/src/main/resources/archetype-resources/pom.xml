@@ -1,0 +1,127 @@
+#set( $symbol_pound = '#' )
+#set( $symbol_dollar = '$' )
+#set( $symbol_escape = '\' )
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.nacionservicios.emv</groupId>
+        <artifactId>platform-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>${groupId}</groupId>
+    <artifactId>${artifactId}</artifactId>
+    <version>${version}</version>
+    <packaging>jar</packaging>
+
+    <name>${artifactId}</name>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>platform-bom</artifactId>
+                <version>2.0.0-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Piso del ecosistema: siempre presente. -->
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>core-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>error-handling-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!--
+            Agregar acá el resto de los starters elegidos en la entrevista de
+            platform-architect (ver catalog.json en la raíz del monorepo para
+            la lista completa y el estado available/planned de cada uno):
+
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>observability-spring-boot-starter</artifactId>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>openapi-spring-boot-starter</artifactId>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>redis-spring-boot-starter</artifactId>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>kafka-spring-boot-starter</artifactId>
+            </dependency>
+
+            NUNCA pinnear una versión a mano acá, la resuelve platform-bom.
+        -->
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <configuration>
+                            <skip>false</skip>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

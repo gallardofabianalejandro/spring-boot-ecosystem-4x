@@ -1,0 +1,28 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.kafka.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter de Kafka completo. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.kafka.outbox.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el patron outbox para publicacion transaccional. Default false.",
+      "defaultValue": false
+    },
+    {
+      "name": "app.infra.kafka.dead-letter.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el DeadLetterPublishingRecoverer condicional a un KafkaTemplate. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.kafka.dead-letter.suffix",
+      "type": "java.lang.String",
+      "description": "Sufijo del topico de dead-letter. Default -dlq.",
+      "defaultValue": "-dlq"
+    }
+  ]
+}

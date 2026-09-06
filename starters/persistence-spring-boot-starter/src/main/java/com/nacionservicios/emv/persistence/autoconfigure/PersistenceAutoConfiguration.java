@@ -1,0 +1,50 @@
+package com.nacionservicios.emv.persistence.autoconfigure;
+
+import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
+import com.nacionservicios.emv.persistence.audit.ConfigurableAuditorAware;
+import com.nacionservicios.emv.persistence.idempotency.JdbcIdempotencyStore;
+import jakarta.persistence.EntityManagerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.AuditorAware;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * Inerte sin JPA en el classpath ({@code @ConditionalOnClass(EntityManagerFactory.class)}).
+ * La auditoria ({@code @EnableJpaAuditing}) se registra en una
+ * {@code @Configuration} anidada, condicionada por separado — permite apagar
+ * solo la auditoria sin perder el {@link IdempotencyStore} JDBC.
+ */
+@AutoConfiguration(afterName = "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration")
+@EnableConfigurationProperties(PersistenceProperties.class)
+@ConditionalOnClass(EntityManagerFactory.class)
+@ConditionalOnProperty(prefix = "app.infra.persistence", name = "enabled", matchIfMissing = true)
+public class PersistenceAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(AuditorAware.class)
+    public AuditorAware<String> auditorAware(@Value("${spring.application.name:unknown-service}") String applicationName) {
+        return new ConfigurableAuditorAware(applicationName);
+    }
+
+    @Bean
+    @ConditionalOnClass(JdbcTemplate.class)
+    @ConditionalOnMissingBean(IdempotencyStore.class)
+    @ConditionalOnProperty(prefix = "app.infra.persistence.idempotency", name = "enabled", havingValue = "true")
+    public IdempotencyStore jdbcIdempotencyStore(JdbcTemplate jdbcTemplate) {
+        return new JdbcIdempotencyStore(jdbcTemplate);
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnProperty(prefix = "app.infra.persistence", name = "auditing-enabled", matchIfMissing = true)
+    @EnableJpaAuditing
+    static class JpaAuditingConfiguration {
+    }
+}

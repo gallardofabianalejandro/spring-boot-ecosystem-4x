@@ -1,0 +1,6 @@
+{
+  "properties": [
+    { "name": "app.infra.grpc.enabled", "type": "java.lang.Boolean", "description": "Activa el MdcPropagatingServerInterceptor para gRPC.", "defaultValue": true },
+    { "name": "app.infra.grpc.mdc-propagation-enabled", "type": "java.lang.Boolean", "description": "Habilita la propagación de correlation-id desde metadata gRPC al MDC.", "defaultValue": true }
+  ]
+}

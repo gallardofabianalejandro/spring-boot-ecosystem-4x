@@ -1,0 +1,6 @@
+{
+  "properties": [
+    { "name": "app.infra.pubsub.enabled", "type": "java.lang.Boolean", "description": "Activa la auto-configuración de Pub/Sub. Requiere spring-cloud-gcp-starter-pubsub en el classpath.", "defaultValue": true },
+    { "name": "app.infra.pubsub.ack-deadline", "type": "java.time.Duration", "description": "Deadline de ACK de Pub/Sub. Default PT10S (10 segundos). Aumentar si el procesamiento toma más tiempo.", "defaultValue": "PT10S" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.observability.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter de observabilidad completo. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.observability.actuator-probes-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Documenta que las probes de liveness/readiness de actuator estan habilitadas (management.endpoint.health.probes.enabled=true). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.observability.timed-use-cases-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Reservado para instrumentar use cases con Timer de Micrometer en un starter futuro. Default true.",
+      "defaultValue": true
+    }
+  ]
+}

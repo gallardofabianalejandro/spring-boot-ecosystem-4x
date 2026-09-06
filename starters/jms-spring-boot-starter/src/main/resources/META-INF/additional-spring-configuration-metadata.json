@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.jms.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter JMS/AMQP completo. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.jms.ibm-mq.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa la rama de IBM MQ (JMS). Requiere com.ibm.mq:com.ibm.mq.jakarta.client en classpath. Default false.",
+      "defaultValue": false
+    },
+    {
+      "name": "app.infra.jms.rabbit.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa la rama de RabbitMQ (AMQP). Requiere spring-boot-starter-amqp en classpath. Default false.",
+      "defaultValue": false
+    }
+  ]
+}

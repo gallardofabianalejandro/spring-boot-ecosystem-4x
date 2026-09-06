@@ -1,0 +1,2 @@
+com.nacionservicios.emv.openapi.autoconfigure.ApiDocumentationAutoConfiguration
+com.nacionservicios.emv.openapi.autoconfigure.OpenApiRefreshAutoConfiguration

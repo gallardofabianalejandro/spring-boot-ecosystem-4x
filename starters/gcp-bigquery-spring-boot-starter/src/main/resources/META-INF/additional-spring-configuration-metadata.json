@@ -1,0 +1,32 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.gcp.bigquery.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable GCP BigQuery starter.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.gcp.bigquery.projectId",
+      "type": "java.lang.String",
+      "description": "GCP project ID for BigQuery."
+    },
+    {
+      "name": "app.infra.gcp.bigquery.dataset",
+      "type": "java.lang.String",
+      "description": "Default BigQuery dataset name."
+    },
+    {
+      "name": "app.infra.gcp.bigquery.configuration.connectTimeout",
+      "type": "java.lang.Integer",
+      "description": "BigQuery connection timeout in milliseconds.",
+      "defaultValue": 30000
+    },
+    {
+      "name": "app.infra.gcp.bigquery.configuration.readTimeout",
+      "type": "java.lang.Integer",
+      "description": "BigQuery read timeout in milliseconds.",
+      "defaultValue": 30000
+    }
+  ]
+}

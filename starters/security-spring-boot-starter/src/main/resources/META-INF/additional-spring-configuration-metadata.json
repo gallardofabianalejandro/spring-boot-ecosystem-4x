@@ -1,0 +1,33 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.security.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter de seguridad por API-Key.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.security.api-key.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa la autenticación por API-Key. Solo aplica si apiKey.value está configurado.",
+      "defaultValue": false
+    },
+    {
+      "name": "app.infra.security.api-key.header-name",
+      "type": "java.lang.String",
+      "description": "Nombre del header HTTP que contiene la API-Key.",
+      "defaultValue": "X-API-Key"
+    },
+    {
+      "name": "app.infra.security.api-key.value",
+      "type": "java.lang.String",
+      "description": "Valor esperado de la API-Key. REQUERIDO si api-key.enabled=true. NUNCA hardcodear, usar Secret Manager o env vars."
+    },
+    {
+      "name": "app.infra.security.api-key.excluded-paths",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Rutas que NO requieren API-Key (ej: swagger-ui, actuator, etc).",
+      "defaultValue": ["swagger-ui.html", "swagger-ui/**", "v3/api-docs/**", "swagger-resources/**", "webjars/**", "swagger-ui/index.html", "v3/api-docs.yaml", "actuator/**"]
+    }
+  ]
+}

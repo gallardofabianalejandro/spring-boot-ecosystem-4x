@@ -1,0 +1,12 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
+
+## [2.0.0] - 2026-09-06
+
+### Added
+- `IbmMqAutoConfiguration` con `IdempotentJmsMessageSupport` (rama IBM MQ / JMS).
+- `RabbitAutoConfiguration` con `IdempotentRabbitMessageSupport` (rama RabbitMQ / AMQP).
+- Ambas ramas condicionales e independientes: cada una se habilita solo cuando su respectivo
+  starter esta en el classpath y su propiedad `enabled` es `true`.
+- Properties `app.infra.jms.*` con configuracion de IBM MQ y RabbitMQ.

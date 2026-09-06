@@ -1,0 +1,34 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.core.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter base completo (MDC, idempotencia, graceful shutdown). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.core.mdc.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el filtro de correlation-id/MDC para aplicaciones web. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.core.idempotency.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el bean IdempotencyStore por defecto (in-memory). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.core.idempotency.default-ttl",
+      "type": "java.time.Duration",
+      "description": "TTL por defecto de una clave de idempotencia en curso. Default 10 minutos.",
+      "defaultValue": "10m"
+    },
+    {
+      "name": "app.infra.core.shutdown.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa GracefulShutdownLifecycle para capturar SIGTERM. Default true.",
+      "defaultValue": true
+    }
+  ]
+}

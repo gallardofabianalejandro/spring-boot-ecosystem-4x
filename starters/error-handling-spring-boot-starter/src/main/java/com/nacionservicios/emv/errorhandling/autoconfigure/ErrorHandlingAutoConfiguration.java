@@ -1,0 +1,36 @@
+package com.nacionservicios.emv.errorhandling.autoconfigure;
+
+import com.nacionservicios.emv.errorhandling.handler.GlobalExceptionHandler;
+import io.micrometer.tracing.Tracer;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Fixes respecto del starter 3.x: {@code spring-web} y {@code micrometer-tracing}
+ * ya no son dependencias compile obligatorias (pasaron a {@code optional} en
+ * el pom) — acá se vuelven condición explícita en vez de arrastrarse siempre
+ * a cualquier consumidor. Se agregó {@code @ConditionalOnWebApplication}
+ * (antes se activaba siempre) y se eliminó la {@code @Configuration} vacía
+ * sin referenciar del original.
+ */
+@AutoConfiguration
+@EnableConfigurationProperties(ErrorHandlingProperties.class)
+@ConditionalOnWebApplication
+@ConditionalOnClass(RestControllerAdvice.class)
+@ConditionalOnProperty(prefix = "app.infra.errors", name = "enabled", matchIfMissing = true)
+public class ErrorHandlingAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(GlobalExceptionHandler.class)
+    public GlobalExceptionHandler globalExceptionHandler(ErrorHandlingProperties properties,
+                                                           ObjectProvider<Tracer> tracerProvider) {
+        return new GlobalExceptionHandler(properties, tracerProvider);
+    }
+}

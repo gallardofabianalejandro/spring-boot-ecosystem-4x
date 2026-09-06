@@ -1,0 +1,2 @@
+com.nacionservicios.emv.jms.autoconfigure.IbmMqAutoConfiguration
+com.nacionservicios.emv.jms.autoconfigure.RabbitAutoConfiguration

@@ -1,0 +1,395 @@
+{
+  "bomVersion": "2.0.0-SNAPSHOT",
+  "bomArtifact": "com.nacionservicios.emv:platform-bom",
+  "updatedAt": "2026-09-06",
+  "capabilities": [
+    {
+      "id": "core",
+      "starter": "com.nacionservicios.emv:core-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "correlation-id",
+        "mdc-filter",
+        "idempotency-store",
+        "graceful-shutdown"
+      ],
+      "propertyPrefix": "app.infra.core",
+      "requiredConfig": [],
+      "requires": [],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/core-spring-boot-starter/README.md"
+    },
+    {
+      "id": "observability",
+      "starter": "com.nacionservicios.emv:observability-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "opentelemetry",
+        "actuator-probes",
+        "logback-json",
+        "metrics-tags"
+      ],
+      "propertyPrefix": "app.infra.observability",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/observability-spring-boot-starter/README.md"
+    },
+    {
+      "id": "errors",
+      "starter": "com.nacionservicios.emv:error-handling-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "rfc-9457",
+        "problem-detail",
+        "domain-exceptions"
+      ],
+      "propertyPrefix": "app.infra.errors",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/error-handling-spring-boot-starter/README.md"
+    },
+    {
+      "id": "openapi",
+      "starter": "com.nacionservicios.emv:openapi-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "swagger-ui",
+        "openapi-spec",
+        "api-annotations"
+      ],
+      "propertyPrefix": "app.infra.openapi",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/openapi-spring-boot-starter/README.md"
+    },
+    {
+      "id": "http-audit",
+      "starter": "com.nacionservicios.emv:http-audit-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "request-audit-log"
+      ],
+      "propertyPrefix": "app.infra.httpaudit",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/http-audit-spring-boot-starter/README.md"
+    },
+    {
+      "id": "security",
+      "starter": "com.nacionservicios.emv:security-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "api-key-auth",
+        "oauth2-resource-server",
+        "cors"
+      ],
+      "propertyPrefix": "app.infra.security",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/security-spring-boot-starter/README.md"
+    },
+    {
+      "id": "config",
+      "starter": "com.nacionservicios.emv:config-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "spring-cloud-config-client",
+        "refresh-fallback",
+        "feature-flags"
+      ],
+      "propertyPrefix": "app.infra.config",
+      "requiredConfig": [
+        "spring.cloud.config.uri"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/config-spring-boot-starter/README.md"
+    },
+    {
+      "id": "persistence",
+      "starter": "com.nacionservicios.emv:persistence-spring-boot-starter",
+      "status": "available",
+      "category": "datos",
+      "provides": [
+        "jpa-auditing",
+        "flyway",
+        "idempotency-store-jdbc"
+      ],
+      "propertyPrefix": "app.infra.persistence",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "postgres:16-alpine",
+      "docs": "starters/persistence-spring-boot-starter/README.md"
+    },
+    {
+      "id": "redis",
+      "starter": "com.nacionservicios.emv:redis-spring-boot-starter",
+      "status": "available",
+      "category": "datos",
+      "provides": [
+        "cache",
+        "distributed-lock",
+        "idempotency-store-redis"
+      ],
+      "propertyPrefix": "app.infra.redis",
+      "requiredConfig": [
+        "spring.data.redis.host"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "redis:7-alpine",
+      "docs": "starters/redis-spring-boot-starter/README.md"
+    },
+    {
+      "id": "mongo",
+      "starter": "com.nacionservicios.emv:mongo-spring-boot-starter",
+      "status": "available",
+      "category": "datos",
+      "provides": [
+        "mongo-auditing",
+        "base-document"
+      ],
+      "propertyPrefix": "app.infra.mongo",
+      "requiredConfig": [
+        "spring.data.mongodb.uri"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "mongo:7",
+      "docs": "starters/mongo-spring-boot-starter/README.md"
+    },
+    {
+      "id": "gcp-bigquery",
+      "starter": "com.nacionservicios.emv:gcp-bigquery-spring-boot-starter",
+      "status": "available",
+      "category": "datos",
+      "provides": [
+        "bigquery-job-service",
+        "bigquery-repository",
+        "gcs-json-loader"
+      ],
+      "propertyPrefix": "app.infra.gcp",
+      "requiredConfig": [
+        "app.infra.gcp.big-query.dataset"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/gcp-bigquery-spring-boot-starter/README.md"
+    },
+    {
+      "id": "kafka",
+      "starter": "com.nacionservicios.emv:kafka-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "kafka-consumer",
+        "kafka-producer",
+        "dead-letter",
+        "idempotent-listener"
+      ],
+      "propertyPrefix": "app.infra.kafka",
+      "requiredConfig": [
+        "spring.kafka.bootstrap-servers"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "apache/kafka-native:3.8.0",
+      "docs": "starters/kafka-spring-boot-starter/README.md"
+    },
+    {
+      "id": "jms",
+      "starter": "com.nacionservicios.emv:jms-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "ibm-mq",
+        "rabbitmq"
+      ],
+      "propertyPrefix": "app.infra.jms",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "rabbitmq:3-management-alpine",
+      "docs": "starters/jms-spring-boot-starter/README.md"
+    },
+    {
+      "id": "pubsub",
+      "starter": "com.nacionservicios.emv:pubsub-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "pubsub-publisher",
+        "pubsub-subscriber",
+        "idempotent-ack"
+      ],
+      "propertyPrefix": "app.infra.pubsub",
+      "requiredConfig": [
+        "spring.cloud.gcp.project-id"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/pubsub-spring-boot-starter/README.md"
+    },
+    {
+      "id": "batch",
+      "starter": "com.nacionservicios.emv:batch-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "scheduled-lock",
+        "spring-batch"
+      ],
+      "propertyPrefix": "app.infra.batch",
+      "requiredConfig": [],
+      "requires": [
+        "core",
+        "redis"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/batch-spring-boot-starter/README.md"
+    },
+    {
+      "id": "httpclient",
+      "starter": "com.nacionservicios.emv:httpclient-spring-boot-starter",
+      "status": "available",
+      "category": "integracion",
+      "provides": [
+        "declarative-http-client",
+        "correlation-id-propagation"
+      ],
+      "propertyPrefix": "app.infra.httpclient",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/httpclient-spring-boot-starter/README.md"
+    },
+    {
+      "id": "grpc",
+      "starter": "com.nacionservicios.emv:grpc-spring-boot-starter",
+      "status": "available",
+      "category": "integracion",
+      "provides": [
+        "grpc-server",
+        "grpc-client",
+        "mdc-propagation"
+      ],
+      "propertyPrefix": "app.infra.grpc",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/grpc-spring-boot-starter/README.md"
+    },
+    {
+      "id": "resilience",
+      "starter": "com.nacionservicios.emv:resilience-spring-boot-starter",
+      "status": "available",
+      "category": "integracion",
+      "provides": [
+        "native-retry",
+        "concurrency-limit",
+        "circuit-breaker",
+        "rate-limiter"
+      ],
+      "propertyPrefix": "app.infra.resilience",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/resilience-spring-boot-starter/README.md"
+    },
+    {
+      "id": "tenancy",
+      "starter": "com.nacionservicios.emv:tenancy-spring-boot-starter",
+      "status": "available",
+      "category": "integracion",
+      "provides": [
+        "tenant-resolution",
+        "tenant-context"
+      ],
+      "propertyPrefix": "app.infra.tenancy",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/tenancy-spring-boot-starter/README.md"
+    },
+    {
+      "id": "testing",
+      "starter": "com.nacionservicios.emv:testing-spring-boot-starter",
+      "status": "available",
+      "category": "testing",
+      "provides": [
+        "testcontainers-postgres",
+        "testcontainers-kafka",
+        "autoconfig-test-support"
+      ],
+      "propertyPrefix": null,
+      "requiredConfig": [],
+      "requires": [],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/testing-spring-boot-starter/README.md"
+    }
+  ]
+}

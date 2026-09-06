@@ -1,0 +1,11 @@
+{
+  "properties": [
+    { "name": "app.infra.errors.enabled", "type": "java.lang.Boolean", "description": "Activa el GlobalExceptionHandler RFC-9457.", "defaultValue": true },
+    { "name": "app.infra.errors.include-stack-trace", "type": "java.lang.Boolean", "description": "Incluye el mensaje real de excepciones no controladas en la respuesta. NUNCA true en producción.", "defaultValue": false },
+    { "name": "app.infra.errors.include-cause", "type": "java.lang.Boolean", "description": "Incluye el mensaje de la causa raíz en la respuesta.", "defaultValue": false },
+    { "name": "app.infra.errors.log-level", "type": "java.lang.String", "description": "Nivel de log de las excepciones capturadas, o OFF para no loguear.", "defaultValue": "ERROR" },
+    { "name": "app.infra.errors.sensitive-fields", "type": "java.util.List<java.lang.String>", "description": "Nombres de campo a redactar en errores de validación." },
+    { "name": "app.infra.errors.expose-error-codes", "type": "java.lang.Boolean", "description": "Incluye errorCode y el type URI RFC-9457 en la respuesta.", "defaultValue": true },
+    { "name": "app.infra.errors.base-error-uri", "type": "java.lang.String", "description": "Base del type URI RFC-9457 (se le agrega /<error-code-en-kebab>)." }
+  ]
+}

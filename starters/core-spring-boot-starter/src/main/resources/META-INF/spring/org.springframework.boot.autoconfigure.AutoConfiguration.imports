@@ -1,0 +1,2 @@
+com.nacionservicios.emv.core.autoconfigure.CoreAutoConfiguration
+com.nacionservicios.emv.core.autoconfigure.MdcWebAutoConfiguration

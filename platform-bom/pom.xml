@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.nacionservicios.emv</groupId>
+        <artifactId>platform-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+        <relativePath>../platform-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>platform-bom</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Platform BOM</name>
+    <description>
+        Gestión de versiones del ecosistema: BOMs externos + los 20 starters
+        propios. Se consume con &lt;scope&gt;import&lt;/scope&gt;. Ningún consumidor
+        debe pinnear a mano una versión de un starter propio -- si lo hace,
+        es una señal de que este BOM quedó desincronizado (ver el bug real de
+        spring-openapi-starter 1.0.7 vs 1.0.0-SNAPSHOT en el ecosistema 3.x).
+    </description>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- ===== BOMs externos ===== -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.cloud</groupId>
+                <artifactId>spring-cloud-gcp-dependencies</artifactId>
+                <version>${spring-cloud-gcp.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.cloud</groupId>
+                <artifactId>libraries-bom</artifactId>
+                <version>${google-cloud-libraries-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- ===== Starters propios — Fase 2: base ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>core-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>observability-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>error-handling-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>openapi-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>http-audit-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>security-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>config-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+
+            <!-- ===== Starters propios — Fase 3: datos ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>persistence-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>redis-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>mongo-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>gcp-bigquery-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+
+            <!-- ===== Starters propios — Fase 4: mensajería ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>kafka-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>jms-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>pubsub-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>batch-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+
+            <!-- ===== Starters propios — Fase 5: integración ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>httpclient-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>grpc-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>resilience-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>tenancy-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+
+            <!-- ===== Fase 6: testing ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>testing-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.httpaudit.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el filtro de auditoria HTTP. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.httpaudit.service-name",
+      "type": "java.lang.String",
+      "description": "Nombre del servicio que aparece en los logs de auditoria (MDC 'service'). Default 'unknown'.",
+      "defaultValue": "unknown"
+    },
+    {
+      "name": "app.infra.httpaudit.include-headers",
+      "type": "java.lang.Boolean",
+      "description": "Incluye el header User-Agent en el log de auditoria. Default false.",
+      "defaultValue": false
+    }
+  ]
+}

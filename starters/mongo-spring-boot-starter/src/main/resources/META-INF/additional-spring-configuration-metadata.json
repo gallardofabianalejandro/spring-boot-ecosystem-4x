@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.mongo.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable MongoDB starter.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.mongo.auditing-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable automatic auditing (createdBy, createdAt, lastModifiedBy, lastModifiedAt) for MongoDB documents.",
+      "defaultValue": true
+    }
+  ]
+}

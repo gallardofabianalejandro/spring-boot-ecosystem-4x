@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.redis.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter completo (IdempotencyStore + DistributedLock sobre Redis). Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.redis.cache.default-ttl",
+      "type": "java.time.Duration",
+      "description": "TTL por defecto para entradas de cache Redis gestionadas por el consumidor. Default 10 minutos.",
+      "defaultValue": "10m"
+    },
+    {
+      "name": "app.infra.redis.distributed-lock.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el bean DistributedLock por defecto (RedisDistributedLock). Default true.",
+      "defaultValue": true
+    }
+  ]
+}

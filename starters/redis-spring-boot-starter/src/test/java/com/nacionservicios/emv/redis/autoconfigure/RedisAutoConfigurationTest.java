@@ -1,0 +1,141 @@
+package com.nacionservicios.emv.redis.autoconfigure;
+
+import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
+import com.nacionservicios.emv.redis.idempotency.RedisIdempotencyStore;
+import com.nacionservicios.emv.redis.lock.DistributedLock;
+import com.nacionservicios.emv.redis.lock.RedisDistributedLock;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
+
+import java.time.Duration;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Carga nuestra auto-configuración de Redis. Registra {@code StringRedisTemplate}
+ * y {@code RedisConnectionFactory} de forma perezosa (Lettuce no conecta hasta el
+ * primer comando), así que estos tests no requieren un servidor Redis real.
+ */
+class RedisAutoConfigurationTest {
+
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(RedisAutoConfiguration.class));
+
+    @Test
+    void whenEnabled_thenRegistersIdempotencyStoreAndDistributedLock() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class)
+                .run(context -> {
+                    assertThat(context).hasSingleBean(IdempotencyStore.class);
+                    assertThat(context.getBean(IdempotencyStore.class)).isInstanceOf(RedisIdempotencyStore.class);
+                    assertThat(context).hasSingleBean(DistributedLock.class);
+                    assertThat(context.getBean(DistributedLock.class)).isInstanceOf(RedisDistributedLock.class);
+                });
+    }
+
+    @Test
+    void whenDisabledByProperty_thenNoBeans() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class)
+                .withPropertyValues("app.infra.redis.enabled=false")
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(IdempotencyStore.class);
+                    assertThat(context).doesNotHaveBean(DistributedLock.class);
+                });
+    }
+
+    @Test
+    void distributedLock_whenDisabledByProperty_thenOnlyIdempotencyStoreRemains() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class)
+                .withPropertyValues("app.infra.redis.distributed-lock.enabled=false")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(IdempotencyStore.class);
+                    assertThat(context).doesNotHaveBean(DistributedLock.class);
+                });
+    }
+
+    @Test
+    void idempotencyStore_whenUserBeanPresent_thenBacksOff() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, CustomIdempotencyStoreConfig.class)
+                .run(context -> assertThat(context.getBean(IdempotencyStore.class))
+                        .isInstanceOf(NoOpIdempotencyStore.class));
+    }
+
+    @Test
+    void distributedLock_whenUserBeanPresent_thenBacksOff() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, CustomDistributedLockConfig.class)
+                .run(context -> assertThat(context.getBean(DistributedLock.class))
+                        .isInstanceOf(NoOpDistributedLock.class));
+    }
+
+    @Configuration
+    static class CustomIdempotencyStoreConfig {
+        @Bean
+        IdempotencyStore idempotencyStore() {
+            return new NoOpIdempotencyStore();
+        }
+    }
+
+    @Configuration
+    static class CustomDistributedLockConfig {
+        @Bean
+        DistributedLock distributedLock() {
+            return new NoOpDistributedLock();
+        }
+    }
+
+    /** Test doubles distintos de las implementaciones Redis, solo para probar el back-off. */
+    static class NoOpIdempotencyStore implements IdempotencyStore {
+        @Override
+        public boolean tryAcquire(String idempotencyKey, Duration ttl) {
+            return true;
+        }
+
+        @Override
+        public void markCompleted(String idempotencyKey) {
+        }
+
+        @Override
+        public void release(String idempotencyKey) {
+        }
+
+        @Override
+        public Optional<IdempotencyStatus> statusOf(String idempotencyKey) {
+            return Optional.empty();
+        }
+    }
+
+    static class NoOpDistributedLock implements DistributedLock {
+        @Override
+        public boolean tryLock(String key, Duration ttl) {
+            return true;
+        }
+
+        @Override
+        public void unlock(String key) {
+        }
+    }
+
+    @Configuration
+    static class StringRedisTemplateConfig {
+        @Bean
+        StringRedisTemplate stringRedisTemplate() {
+            // StringRedisTemplate dummy: constructora sin parámetros, no intenta conectar
+            return new StringRedisTemplate() {
+                // Override necesario para evitar NPE en afterPropertiesSet()
+                @Override
+                public void afterPropertiesSet() {
+                    // No hacer nada
+                }
+            };
+        }
+    }
+}
