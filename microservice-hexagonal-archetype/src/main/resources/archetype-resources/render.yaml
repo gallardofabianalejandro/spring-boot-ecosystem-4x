@@ -1,0 +1,13 @@
+#set( $symbol_dollar = '$' )
+# Blueprint de Render para pruebas. Render inyecta PORT (application.yml ya lo toma).
+# La imagen se publica con `task push_image` (IMAGE_NAME configurable) y Render la descarga.
+services:
+  - type: web
+    name: ${artifactId}
+    runtime: image
+    image:
+      url: docker.io/${imageName}:latest
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production

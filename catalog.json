@@ -1,7 +1,7 @@
 {
   "bomVersion": "2.0.0-SNAPSHOT",
   "bomArtifact": "com.nacionservicios.emv:platform-bom",
-  "updatedAt": "2026-09-06",
+  "updatedAt": "2026-10-12",
   "capabilities": [
     {
       "id": "core",
@@ -19,7 +19,9 @@
       "requires": [],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/core-spring-boot-starter/README.md"
+      "docs": "starters/core-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     },
     {
       "id": "observability",
@@ -29,7 +31,7 @@
       "provides": [
         "opentelemetry",
         "actuator-probes",
-        "logback-json",
+        "structured-json-logging",
         "metrics-tags"
       ],
       "propertyPrefix": "app.infra.observability",
@@ -39,7 +41,18 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/observability-spring-boot-starter/README.md"
+      "docs": "starters/observability-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-opentelemetry"
+      ],
+      "compose": {
+        "service": "lgtm",
+        "image": "grafana/otel-lgtm:latest",
+        "ports": [
+          "3000:3000",
+          "4318:4318"
+        ]
+      }
     },
     {
       "id": "errors",
@@ -58,7 +71,9 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/error-handling-spring-boot-starter/README.md"
+      "docs": "starters/error-handling-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     },
     {
       "id": "openapi",
@@ -77,7 +92,11 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/openapi-spring-boot-starter/README.md"
+      "docs": "starters/openapi-spring-boot-starter/README.md",
+      "companions": [
+        "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+      ],
+      "compose": null
     },
     {
       "id": "http-audit",
@@ -94,7 +113,9 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/http-audit-spring-boot-starter/README.md"
+      "docs": "starters/http-audit-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     },
     {
       "id": "security",
@@ -113,7 +134,11 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/security-spring-boot-starter/README.md"
+      "docs": "starters/security-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-security"
+      ],
+      "compose": null
     },
     {
       "id": "config",
@@ -134,7 +159,11 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/config-spring-boot-starter/README.md"
+      "docs": "starters/config-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.cloud:spring-cloud-starter-config"
+      ],
+      "compose": null
     },
     {
       "id": "persistence",
@@ -155,7 +184,20 @@
       ],
       "conflictsWith": [],
       "testcontainer": "postgres:16-alpine",
-      "docs": "starters/persistence-spring-boot-starter/README.md"
+      "docs": "starters/persistence-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-data-jpa",
+        "org.springframework.boot:spring-boot-starter-flyway",
+        "org.flywaydb:flyway-database-postgresql",
+        "org.postgresql:postgresql (runtime)"
+      ],
+      "compose": {
+        "service": "postgres",
+        "image": "postgres:16-alpine",
+        "ports": [
+          "5432:5432"
+        ]
+      }
     },
     {
       "id": "redis",
@@ -176,7 +218,15 @@
       ],
       "conflictsWith": [],
       "testcontainer": "redis:7-alpine",
-      "docs": "starters/redis-spring-boot-starter/README.md"
+      "docs": "starters/redis-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": {
+        "service": "redis",
+        "image": "redis:7-alpine",
+        "ports": [
+          "6379:6379"
+        ]
+      }
     },
     {
       "id": "mongo",
@@ -196,7 +246,17 @@
       ],
       "conflictsWith": [],
       "testcontainer": "mongo:7",
-      "docs": "starters/mongo-spring-boot-starter/README.md"
+      "docs": "starters/mongo-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-data-mongodb"
+      ],
+      "compose": {
+        "service": "mongo",
+        "image": "mongo:7",
+        "ports": [
+          "27017:27017"
+        ]
+      }
     },
     {
       "id": "gcp-bigquery",
@@ -217,7 +277,12 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/gcp-bigquery-spring-boot-starter/README.md"
+      "docs": "starters/gcp-bigquery-spring-boot-starter/README.md",
+      "companions": [
+        "com.google.cloud:google-cloud-bigquery",
+        "com.google.cloud:google-cloud-storage"
+      ],
+      "compose": null
     },
     {
       "id": "kafka",
@@ -228,7 +293,8 @@
         "kafka-consumer",
         "kafka-producer",
         "dead-letter",
-        "idempotent-listener"
+        "idempotent-listener",
+        "template-listener"
       ],
       "propertyPrefix": "app.infra.kafka",
       "requiredConfig": [
@@ -239,7 +305,17 @@
       ],
       "conflictsWith": [],
       "testcontainer": "apache/kafka-native:3.8.0",
-      "docs": "starters/kafka-spring-boot-starter/README.md"
+      "docs": "starters/kafka-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-kafka"
+      ],
+      "compose": {
+        "service": "kafka",
+        "image": "apache/kafka-native:3.8.0",
+        "ports": [
+          "9092:9092"
+        ]
+      }
     },
     {
       "id": "jms",
@@ -257,7 +333,18 @@
       ],
       "conflictsWith": [],
       "testcontainer": "rabbitmq:3-management-alpine",
-      "docs": "starters/jms-spring-boot-starter/README.md"
+      "docs": "starters/jms-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-amqp"
+      ],
+      "compose": {
+        "service": "rabbitmq",
+        "image": "rabbitmq:3-management-alpine",
+        "ports": [
+          "5672:5672",
+          "15672:15672"
+        ]
+      }
     },
     {
       "id": "pubsub",
@@ -267,7 +354,9 @@
       "provides": [
         "pubsub-publisher",
         "pubsub-subscriber",
-        "idempotent-ack"
+        "idempotent-ack",
+        "template-listener",
+        "dead-letter"
       ],
       "propertyPrefix": "app.infra.pubsub",
       "requiredConfig": [
@@ -278,7 +367,11 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/pubsub-spring-boot-starter/README.md"
+      "docs": "starters/pubsub-spring-boot-starter/README.md",
+      "companions": [
+        "com.google.cloud:spring-cloud-gcp-starter-pubsub"
+      ],
+      "compose": null
     },
     {
       "id": "batch",
@@ -297,7 +390,12 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/batch-spring-boot-starter/README.md"
+      "docs": "starters/batch-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-batch",
+        "net.javacrumbs.shedlock:shedlock-spring"
+      ],
+      "compose": null
     },
     {
       "id": "httpclient",
@@ -315,7 +413,9 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/httpclient-spring-boot-starter/README.md"
+      "docs": "starters/httpclient-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     },
     {
       "id": "grpc",
@@ -334,7 +434,12 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/grpc-spring-boot-starter/README.md"
+      "docs": "starters/grpc-spring-boot-starter/README.md",
+      "companions": [
+        "io.grpc:grpc-core",
+        "org.springframework.grpc:spring-grpc-core"
+      ],
+      "compose": null
     },
     {
       "id": "resilience",
@@ -354,7 +459,11 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/resilience-spring-boot-starter/README.md"
+      "docs": "starters/resilience-spring-boot-starter/README.md",
+      "companions": [
+        "io.github.resilience4j:resilience4j-spring-boot4"
+      ],
+      "compose": null
     },
     {
       "id": "tenancy",
@@ -372,7 +481,9 @@
       ],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/tenancy-spring-boot-starter/README.md"
+      "docs": "starters/tenancy-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     },
     {
       "id": "testing",
@@ -389,7 +500,15 @@
       "requires": [],
       "conflictsWith": [],
       "testcontainer": null,
-      "docs": "starters/testing-spring-boot-starter/README.md"
+      "docs": "starters/testing-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
     }
-  ]
+  ],
+  "archetype": {
+    "artifact": "com.nacionservicios.emv:microservice-hexagonal-archetype:2.0.0-SNAPSHOT",
+    "capabilitiesProperty": "capabilities",
+    "imageNameProperty": "imageName",
+    "manifest": ".platform.json"
+  }
 }

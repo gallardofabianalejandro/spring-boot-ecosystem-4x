@@ -8,6 +8,12 @@
         <requiredProperty key="basePackage">
             <defaultValue>${package}</defaultValue>
         </requiredProperty>
+        <requiredProperty key="capabilities">
+            <defaultValue>core,errors,observability,openapi</defaultValue>
+        </requiredProperty>
+        <requiredProperty key="imageName">
+            <defaultValue>gallardofabian/${artifactId}</defaultValue>
+        </requiredProperty>
     </requiredProperties>
 
     <fileSets>
@@ -31,11 +37,32 @@
             </includes>
         </fileSet>
         <fileSet filtered="true" encoding="UTF-8">
+            <directory>src/test/resources</directory>
+            <includes>
+                <include>**/*.yml</include>
+                <include>**/*.xml</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="true" encoding="UTF-8">
             <directory></directory>
             <includes>
                 <include>Dockerfile</include>
                 <include>Makefile</include>
                 <include>README.md</include>
+                <include>CLAUDE.md</include>
+                <include>Taskfile.yml</include>
+                <include>compose.yml</include>
+                <include>render.yaml</include>
+                <include>.platform.json</include>
+                <include>.sdkmanrc</include>
+                <include>renovate.json</include>
+                <include>_gitignore</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="true" encoding="UTF-8">
+            <directory>.github</directory>
+            <includes>
+                <include>**/*.yml</include>
             </includes>
         </fileSet>
         <fileSet filtered="true" encoding="UTF-8">

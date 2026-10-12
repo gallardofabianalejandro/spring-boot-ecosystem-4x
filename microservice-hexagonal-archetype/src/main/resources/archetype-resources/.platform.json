@@ -1,0 +1,10 @@
+#set( $caps = ",${capabilities}," )
+{
+  "artifactId": "${artifactId}",
+  "groupId": "${groupId}",
+  "basePackage": "${package}",
+  "archetype": "com.nacionservicios.emv:microservice-hexagonal-archetype:2.0.0-SNAPSHOT",
+  "bomVersion": "2.0.0-SNAPSHOT",
+  "capabilities": "${capabilities}",
+  "imageName": "${imageName}"
+}

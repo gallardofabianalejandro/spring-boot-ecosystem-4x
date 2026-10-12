@@ -1,0 +1,34 @@
+#set( $caps = ",${capabilities}," )
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${artifactId}-config
+data:
+  SPRING_PROFILES_ACTIVE: production
+#if( $caps.contains(",persistence,") )
+  DB_URL: jdbc:postgresql://CHANGE_ME:5432/${artifactId}
+#end
+#if( $caps.contains(",redis,") )
+  REDIS_HOST: CHANGE_ME
+#end
+#if( $caps.contains(",mongo,") )
+  MONGODB_URI: mongodb://CHANGE_ME:27017/${artifactId}
+#end
+#if( $caps.contains(",kafka,") )
+  KAFKA_BOOTSTRAP_SERVERS: CHANGE_ME:9092
+#end
+#if( $caps.contains(",jms,") )
+  RABBITMQ_HOST: CHANGE_ME
+#end
+#if( $caps.contains(",observability,") )
+  TRACING_ENABLED: "true"
+  TRACES_EXPORT_URL: http://CHANGE_ME:4318/v1/traces
+  METRICS_EXPORT_URL: http://CHANGE_ME:4318/v1/metrics
+  LOGS_EXPORT_URL: http://CHANGE_ME:4318/v1/logs
+#end
+#if( $caps.contains(",pubsub,") )
+  GCP_PROJECT_ID: CHANGE_ME
+#end
+#if( $caps.contains(",gcp-bigquery,") )
+  BQ_DATASET: CHANGE_ME
+#end

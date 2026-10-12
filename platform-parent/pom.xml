@@ -25,6 +25,8 @@
     </description>
 
     <properties>
+        <!-- Baseline fijo en 25 (LTS, sep-2025). Java 26 (mar-2026) es non-LTS:
+             sin soporte extendido, no es baseline de una plataforma compartida. -->
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -41,7 +43,6 @@
         <resilience4j.version>2.4.0</resilience4j.version>
         <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <logstash-logback-encoder.version>8.1</logstash-logback-encoder.version>
         <shedlock.version>6.3.0</shedlock.version>
 
         <!-- Plugins -->
@@ -53,6 +54,16 @@
         <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
         <openapi-generator-maven-plugin.version>7.25.0</openapi-generator-maven-plugin.version>
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
+        <spotless-maven-plugin.version>3.10.4</spotless-maven-plugin.version>
+        <palantir-java-format.version>2.102.0</palantir-java-format.version>
+        <git-commit-id-maven-plugin.version>10.0.1</git-commit-id-maven-plugin.version>
+
+        <!-- Librerías de calidad/diagnóstico de los servicios generados -->
+        <!-- Debe ser >= el gencode de opentelemetry-proto (4.34.0); libraries-bom de Google fija 4.33.2 y rompe OTLP -->
+        <protobuf.version>4.35.1</protobuf.version>
+        <taikai.version>1.69.0</taikai.version>
+        <archunit.version>1.5.1</archunit.version>
+        <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
 
         <!-- Imagen base de jib -->
         <jib.base-image>eclipse-temurin:25-jre-alpine</jib.base-image>
@@ -233,6 +244,45 @@
                             <openApiNullable>false</openApiNullable>
                             <library>spring-boot</library>
                         </configOptions>
+                    </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>${spotless-maven-plugin.version}</version>
+                    <configuration>
+                        <java>
+                            <importOrder/>
+                            <removeUnusedImports/>
+                            <formatAnnotations/>
+                            <palantirJavaFormat>
+                                <version>${palantir-java-format.version}</version>
+                            </palantirJavaFormat>
+                        </java>
+                        <pom>
+                            <sortPom>
+                                <keepBlankLines>true</keepBlankLines>
+                            </sortPom>
+                        </pom>
+                    </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>io.github.git-commit-id</groupId>
+                    <artifactId>git-commit-id-maven-plugin</artifactId>
+                    <version>${git-commit-id-maven-plugin.version}</version>
+                    <executions>
+                        <execution>
+                            <id>get-the-git-infos</id>
+                            <goals><goal>revision</goal></goals>
+                            <phase>initialize</phase>
+                        </execution>
+                    </executions>
+                    <configuration>
+                        <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                        <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                        <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
                     </configuration>
                 </plugin>
 

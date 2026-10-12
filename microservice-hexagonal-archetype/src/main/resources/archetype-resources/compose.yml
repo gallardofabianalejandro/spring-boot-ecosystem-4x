@@ -1,0 +1,55 @@
+#set( $caps = ",${capabilities}," )
+# Dependencias locales segun las capacidades elegidas. `task local-up` o simplemente `task run`.
+services:
+#if( $caps.contains(",persistence,") )
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+#end
+#if( $caps.contains(",redis,") )
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+#end
+#if( $caps.contains(",mongo,") )
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+#end
+#if( $caps.contains(",kafka,") )
+  kafka:
+    image: apache/kafka-native:3.8.0
+    ports:
+      - "9092:9092"
+#end
+#if( $caps.contains(",jms,") )
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+#end
+#if( $caps.contains(",observability,") )
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"
+      - "4318:4318"
+#end

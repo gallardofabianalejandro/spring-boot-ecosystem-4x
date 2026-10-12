@@ -1,12 +1,86 @@
+#set( $symbol_pound = '#' )
+#set( $symbol_dollar = '$' )
+#set( $caps = ",${capabilities}," )
 spring:
   application:
     name: ${artifactId}
+  config:
+    import: optional:file:.env.properties
   threads:
     virtual:
       enabled: true
+  docker:
+    compose:
+      enabled: false
+      lifecycle-management: start_only
+#if( $caps.contains(",persistence,") )
+  datasource:
+    url: ${symbol_dollar}{DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${symbol_dollar}{DB_USERNAME:postgres}
+    password: ${symbol_dollar}{DB_PASSWORD:postgres}
+    hikari:
+      auto-commit: false
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        generate_statistics: false
+        jdbc:
+          batch_size: 25
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        query:
+          fail_on_pagination_over_collection_fetch: true
+          in_clause_parameter_padding: true
+        connection:
+          provider_disables_autocommit: true
+#end
+#if( $caps.contains(",redis,") )
+  data:
+    redis:
+      host: ${symbol_dollar}{REDIS_HOST:localhost}
+      port: ${symbol_dollar}{REDIS_PORT:6379}
+#end
+#if( $caps.contains(",mongo,") )
+  mongodb:
+    uri: ${symbol_dollar}{MONGODB_URI:mongodb://localhost:27017/${artifactId}}
+#end
+#if( $caps.contains(",kafka,") )
+  kafka:
+    bootstrap-servers: ${symbol_dollar}{KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+#end
+#if( $caps.contains(",jms,") )
+  rabbitmq:
+    host: ${symbol_dollar}{RABBITMQ_HOST:localhost}
+    port: ${symbol_dollar}{RABBITMQ_PORT:5672}
+    username: ${symbol_dollar}{RABBITMQ_USERNAME:guest}
+    password: ${symbol_dollar}{RABBITMQ_PASSWORD:guest}
+#end
+#if( $caps.contains(",pubsub,") )
+  cloud:
+    gcp:
+      project-id: ${symbol_dollar}{GCP_PROJECT_ID:CHANGE_ME}
+#end
 
 server:
-  port: 8080
+  port: ${symbol_dollar}{PORT:8080}
+  compression:
+    enabled: true
+  http2:
+    enabled: true
+  shutdown: graceful
+
+logging:
+  level:
+    root: INFO
+  pattern:
+    correlation: "[${symbol_dollar}{spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  include-application-name: false
 
 management:
   endpoints:
@@ -15,6 +89,7 @@ management:
         include: health,info,prometheus
   endpoint:
     health:
+      show-details: when_authorized
       probes:
         enabled: true
   health:
@@ -22,6 +97,29 @@ management:
       enabled: true
     readinessstate:
       enabled: true
+  info:
+    git:
+      mode: simple
+#if( $caps.contains(",observability,") )
+  tracing:
+    export:
+      enabled: ${symbol_dollar}{TRACING_ENABLED:false}
+    sampling:
+      probability: ${symbol_dollar}{TRACING_SAMPLING:1.0}
+  otlp:
+    metrics:
+      export:
+        url: ${symbol_dollar}{METRICS_EXPORT_URL:http://localhost:4318/v1/metrics}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${symbol_dollar}{TRACES_EXPORT_URL:http://localhost:4318/v1/traces}
+    logging:
+      export:
+        otlp:
+          endpoint: ${symbol_dollar}{LOGS_EXPORT_URL:http://localhost:4318/v1/logs}
+#end
 
 app:
   infra:
@@ -30,12 +128,43 @@ app:
     errors:
       enabled: true
       include-stack-trace: false
+#if( $caps.contains(",gcp-bigquery,") )
+    gcp:
+      big-query:
+        dataset: ${symbol_dollar}{BQ_DATASET:CHANGE_ME}
+#end
+#if( $caps.contains(",config,") )
+    config:
+      enabled: true
+#end
 
 ---
 spring:
   config:
     activate:
       on-profile: local
+  main:
+    lazy-initialization: true
+  docker:
+    compose:
+      enabled: true
+#if( $caps.contains(",persistence,") )
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        generate_statistics: true
+        log_slow_query: 1000
+#end
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
 
 app:
   infra:
@@ -47,6 +176,11 @@ spring:
   config:
     activate:
       on-profile: production
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized
 
 app:
   infra:

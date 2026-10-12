@@ -1,6 +1,7 @@
 #set( $symbol_pound = '#' )
 #set( $symbol_dollar = '$' )
 #set( $symbol_escape = '\' )
+#set( $caps = ",${capabilities}," )
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -20,6 +21,13 @@
     <packaging>jar</packaging>
 
     <name>${artifactId}</name>
+
+    <properties>
+        <jacoco.minimum.domain>0.90</jacoco.minimum.domain>
+        <jacoco.minimum.application>0.80</jacoco.minimum.application>
+        <jacoco.minimum.infrastructure>0.60</jacoco.minimum.infrastructure>
+        <jacoco.minimum.api>0.70</jacoco.minimum.api>
+    </properties>
 
     <dependencyManagement>
         <dependencies>
@@ -44,30 +52,193 @@
             <artifactId>error-handling-spring-boot-starter</artifactId>
         </dependency>
 
-        <!--
-            Agregar acá el resto de los starters elegidos en la entrevista de
-            platform-architect (ver catalog.json en la raíz del monorepo para
-            la lista completa y el estado available/planned de cada uno):
-
-            <dependency>
-                <groupId>com.nacionservicios.emv</groupId>
-                <artifactId>observability-spring-boot-starter</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>com.nacionservicios.emv</groupId>
-                <artifactId>openapi-spring-boot-starter</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>com.nacionservicios.emv</groupId>
-                <artifactId>redis-spring-boot-starter</artifactId>
-            </dependency>
-            <dependency>
-                <groupId>com.nacionservicios.emv</groupId>
-                <artifactId>kafka-spring-boot-starter</artifactId>
-            </dependency>
-
-            NUNCA pinnear una versión a mano acá, la resuelve platform-bom.
-        -->
+        <!-- Capacidades elegidas (.platform.json). Cada starter marca sus libs como optional:
+             el servicio declara acá las que realmente usa. Versiones: siempre desde platform-bom. -->
+#if( $caps.contains(",observability,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>observability-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",openapi,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>openapi-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",http-audit,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>http-audit-spring-boot-starter</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",security,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>security-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",config,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>config-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",persistence,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>persistence-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+#if( $caps.contains(",observability,") )
+        <dependency>
+            <groupId>net.ttddyy.observation</groupId>
+            <artifactId>datasource-micrometer-spring-boot</artifactId>
+        </dependency>
+#end
+#end
+#if( $caps.contains(",redis,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>redis-spring-boot-starter</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",mongo,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>mongo-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",gcp-bigquery,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>gcp-bigquery-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-bigquery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-storage</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",kafka,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>kafka-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",jms,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>jms-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",pubsub,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>pubsub-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>spring-cloud-gcp-starter-pubsub</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",batch,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>batch-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-batch</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-spring</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",httpclient,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>httpclient-spring-boot-starter</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",grpc,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>grpc-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.grpc</groupId>
+            <artifactId>spring-grpc-core</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",resilience,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>resilience-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-spring-boot4</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",tenancy,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>tenancy-spring-boot-starter</artifactId>
+        </dependency>
+#end
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -83,9 +254,60 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-docker-compose</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+#if( $caps.contains(",persistence,") )
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+#if( $caps.contains(",mongo,") )
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mongodb</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+#if( $caps.contains(",kafka,") )
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-kafka</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+#if( $caps.contains(",jms,") )
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-rabbitmq</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -101,6 +323,21 @@
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.enofex</groupId>
+            <artifactId>taikai</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -113,6 +350,72 @@
                         <id>repackage</id>
                         <configuration>
                             <skip>false</skip>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>check</id>
+                        <configuration>
+                            <haltOnFailure>false</haltOnFailure>
+                            <rules combine.self="override">
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes><include>${package}.domain*</include></includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${symbol_dollar}{jacoco.minimum.domain}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes><include>${package}.application*</include></includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${symbol_dollar}{jacoco.minimum.application}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes><include>${package}.infrastructure*</include></includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${symbol_dollar}{jacoco.minimum.infrastructure}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes><include>${package}.api*</include></includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>INSTRUCTION</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${symbol_dollar}{jacoco.minimum.api}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
                         </configuration>
                     </execution>
                 </executions>

@@ -1,9 +1,10 @@
+#set( $symbol_pound = '#' )
 # ${artifactId}
 
 Generado por `microservice-hexagonal-archetype` sobre `platform-parent` +
 `platform-bom` (Spring Boot 4.1 / Java 25).
 
-## Estructura
+${symbol_pound}${symbol_pound} Estructura
 
 ```
 src/main/java/${package}
@@ -17,18 +18,46 @@ El ejemplo `SampleItem*` demuestra el flujo completo domain → application →
 infrastructure → api. **Reemplazarlo por la lógica de negocio real y borrar
 el ejemplo** una vez que el primer caso de uso real esté andando.
 
-## Arrancar
+${symbol_pound}${symbol_pound} Arrancar
 
 ```bash
-make build
-make run
+task run          # perfil local + dependencias de compose.yml (spring-boot-docker-compose)
+task run_tc       # alternativa: dependencias vía Testcontainers (TestApplication)
+task test         # formatea (Spotless) y corre todo, incluido ArchitectureTest
 ```
 
-`/actuator/health` debe responder `UP` apenas levanta.
+Sin Task instalado: `make run`, `make test`, `make format`. `/actuator/health` debe responder `UP`.
 
-## Agregar un starter
+${symbol_pound}${symbol_pound} Qué trae el entorno
+
+| Archivo | Para qué |
+|---|---|
+| `.platform.json` | Manifiesto: capacidades, paquete, imagen. Permite regenerar/auditar drift |
+| `Taskfile.yml` / `Makefile` | Comandos comunes (`IMAGE_NAME` configurable en `build_image`/`push_image`) |
+| `compose.yml` | Dependencias locales según capacidades |
+| `src/test/.../TestcontainersConfig` | Mismas dependencias para tests (`@ServiceConnection`) |
+| `ArchitectureTest` | ArchUnit + Taikai: hexagonal, sin `@Autowired` en campos, sin ciclos |
+| `deployment/base` | kustomize (ConfigMap, Deployment no-preemptible, Service) |
+| `render.yaml` | Blueprint de Render para pruebas (usa `PORT`) |
+| `.github/workflows/ci.yml`, `renovate.json`, `.sdkmanrc` | CI, actualización de dependencias, JDK |
+
+Cobertura JaCoCo por capa (domain 90 / application 80 / infrastructure 60 / api 70) en modo advertencia
+(`haltOnFailure=false`): pasar a `true` cuando el servicio tenga cobertura real.
+
+${symbol_pound}${symbol_pound} Agregar un starter
 
 Ver `catalog.json` en la raíz del monorepo `spring-boot-ecosystem-4x` para la
 lista completa de starters disponibles y su prefijo de properties. Agregar la
 dependencia al `pom.xml` (sin versión — la resuelve `platform-bom`) y las
 properties bajo `app.infra.<starter>.*` en `application.yml`.
+
+${symbol_pound}${symbol_pound}${symbol_pound} Si el servicio consume mensajería
+
+Este esqueleto es REST-only: no genera ningún listener. Al agregar
+`kafka-spring-boot-starter` o `pubsub-spring-boot-starter`, el listener NO se
+escribe a mano — se extiende la clase base del starter
+(`AbstractIdempotentKafkaListener<T>` / `AbstractIdempotentPubsubListener<T>`),
+que ya resuelve idempotencia, deserialización, MDC, ack/nack y el manejo de
+error. La subclase implementa solo `handle(...)` y `payloadType()`, y delega en
+el caso de uso de `application/usecase` — nunca lleva lógica de negocio, igual
+que un controller. Ver el README del starter correspondiente.

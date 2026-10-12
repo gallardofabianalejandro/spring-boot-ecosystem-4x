@@ -1,0 +1,73 @@
+version: '3'
+
+vars:
+  MVN: '{{if eq OS "windows"}}mvn.cmd{{else}}mvn{{end}}'
+  IMAGE_NAME: '{{default "gallardofabian/${artifactId}" .IMAGE_NAME}}'
+  VERSION:
+    sh: '{{.MVN}} -B -q help:evaluate -Dexpression=project.version -DforceStdout'
+
+tasks:
+  default:
+    cmds:
+      - task: test
+
+  format:
+    desc: Formatea el código (Spotless / palantir-java-format)
+    cmds:
+      - "{{.MVN}} -B spotless:apply"
+
+  test:
+    desc: Formatea y corre todos los tests
+    deps: [format]
+    cmds:
+      - "{{.MVN}} -B clean verify"
+
+  verify:
+    desc: Verificación sin formatear (la usa CI)
+    cmds:
+      - "{{.MVN}} -B -ntp verify"
+
+  run:
+    desc: Levanta la app con perfil local (usa compose.yml via spring-boot-docker-compose)
+    cmds:
+      - "{{.MVN}} -B spring-boot:run -Dspring-boot.run.profiles=local"
+
+  run_tc:
+    desc: Levanta la app con Testcontainers (sin compose) vía TestApplication
+    cmds:
+      - "{{.MVN}} -B spring-boot:test-run -Dspring-boot.run.profiles=local"
+
+  build_image:
+    desc: Construye la imagen con Jib (IMAGE_NAME configurable)
+    cmds:
+      - "{{.MVN}} -B -DskipTests jib:dockerBuild -Djib.to.image={{.IMAGE_NAME}}:{{.VERSION}}"
+
+  push_image:
+    desc: Construye y publica la imagen (requiere login previo al registry)
+    cmds:
+      - "{{.MVN}} -B -DskipTests jib:build -Djib.to.image={{.IMAGE_NAME}}:{{.VERSION}}"
+
+  local-up:
+    desc: Levanta las dependencias locales (compose.yml)
+    cmds:
+      - docker compose up -d --wait
+
+  local-down:
+    desc: Baja las dependencias locales
+    cmds:
+      - docker compose down
+
+  local-logs:
+    desc: Logs de las dependencias locales
+    cmds:
+      - docker compose logs -f
+
+  k8s_apply:
+    desc: Aplica los manifests kustomize (deployment/base)
+    cmds:
+      - kubectl apply -k deployment/base
+
+  clean:
+    desc: Limpia target/
+    cmds:
+      - "{{.MVN}} -B clean"
