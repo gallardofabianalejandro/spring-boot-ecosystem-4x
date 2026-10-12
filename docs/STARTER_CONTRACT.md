@@ -6,10 +6,10 @@ construidos y validados (`core-spring-boot-starter`,
 `error-handling-spring-boot-starter`) son la plantilla viva: leerlos antes de
 escribir código nuevo.
 
-## Los 11 puntos del contrato
+## Los 11 puntos del contrato (+ el punto 12, solo para mensajería)
 
 1. Módulo único `jar`, paquete `com.nacionservicios.emv.<dominio>.autoconfigure` (subpaquetes si aplica).
-2. Registro en `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` (nunca `spring.factories`).
+2. Registro en `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` (nunca `spring.factories` para clases `@AutoConfiguration`). Excepción: SPIs que Boot solo carga vía `spring.factories` porque corren antes de que exista `ApplicationContext` (hoy, `EnvironmentPostProcessor` — ver `StructuredLoggingEnvironmentPostProcessor` de `observability-spring-boot-starter` y `docs/adr/ADR-003-native-structured-logging.md`). No aplica a `@AutoConfiguration`, que siempre va por `.imports`.
 3. `@AutoConfiguration(after = {...})` cuando el orden importa.
 4. `@ConditionalOnClass` sobre la librería subyacente — el starter debe ser inerte sin la dependencia real.
 5. `@ConditionalOnProperty(prefix = "app.infra.<dominio>", name = "enabled", matchIfMissing = true)`.
@@ -19,6 +19,51 @@ escribir código nuevo.
 9. Test `ApplicationContextRunner`/`WebApplicationContextRunner`: bean presente, bean ausente con `enabled=false`, `@ConditionalOnMissingBean` respeta bean custom (patrón "Marker subclass", ver `ErrorHandlingAutoConfigurationTest`).
 10. `README.md` (tabla de properties) + `CHANGELOG.md` (Keep a Changelog, `[2.0.0] - 2026-09-06`).
 11. Entrada en `catalog.json` (la actualiza el orquestador central, no el agente que construye el starter).
+
+## Punto 12 — Starters de mensajería: clase base con template method
+
+Aplica solo a `category: mensajeria` (kafka, pubsub, jms y los que vengan). Un starter de
+mensajería no cumple el contrato si expone solo helpers de idempotencia: el consumidor
+termina copiando el mismo flujo en cada listener de cada microservicio. Además del helper,
+el starter **debe** exponer una clase base `Abstract<Broker>Listener<T>` con esta forma —
+idéntica entre brokers, para que migrar de uno a otro sea cambiar el `extends`:
+
+| Miembro | Rol |
+|---|---|
+| `protected abstract void handle(T payload, <MensajeNativo> message)` | único método obligatorio de negocio |
+| `protected abstract Class<T> payloadType()` | tipo esperado del payload |
+| `protected Optional<String> businessKey(<MensajeNativo>)` | clave de dominio; vacío = coordenada del broker |
+| `protected Duration idempotencyTtl()` | default 10m, el mismo del core-starter |
+| `protected T deserialize(<MensajeNativo>)` | conversión, con el mecanismo idiomático del broker |
+| `protected void onDuplicate(<MensajeNativo>)` | gancho, no decide el ack |
+| `protected void onFailure(<MensajeNativo>, RuntimeException)` | gancho previo al rethrow (dead-letter por regla de negocio) |
+| `public final void onMessage(...)` | el template, `final` — el orden de los pasos no se sobreescribe |
+
+Reglas del template, iguales en todos los brokers:
+
+1. Compone sobre el helper de idempotencia existente y sobre `IdempotencyStore` del
+   core-starter. **Nunca** reimplementa `tryAcquire` / `markCompleted` / `release`.
+2. Clave determinística siempre (`IdempotencyKeyGenerator`), nunca UUID random.
+3. Duplicado → no invoca `handle`, no toca el store, **acka igual** (si no, el mensaje se
+   reentrega para siempre).
+4. Éxito → `markCompleted` y después ack. Nunca al revés.
+5. Fallo → `release(key)`, nunca `markCompleted`, nunca ack, `nack` si el broker lo tiene, y
+   **re-lanza** la excepción para que el reintento lo decida la infraestructura del broker.
+6. MDC con las constantes de `AppConstants.Mdc` del core-starter (`MESSAGING_SOURCE`,
+   `MESSAGE_ID`, `IDEMPOTENCY_KEY`, `CORRELATION_ID`) y restauración del contexto previo en
+   el `finally` — nunca `MDC.clear()` a ciegas, nunca claves inventadas por el starter.
+7. `correlationId` del header/atributo `AppConstants.CORRELATION_ID_HEADER` si viene,
+   sanitizado con `CORRELATION_ID_SANITIZE_REGEX`; si no viene, la identidad determinística
+   del mensaje (nunca un UUID nuevo, o se pierde la correlación entre reentregas).
+8. La clase base **no es un bean**: la extiende el listener del servicio. La anotación de
+   suscripción (`@KafkaListener`, `subscribe(...)`) queda en la subclase — topic, grupo y
+   factory son decisión del servicio.
+9. Tests obligatorios de la clase base: caso feliz, duplicado (no reprocesa), excepción en
+   `handle` (no marca completado, no acka, propaga), y MDC poblado + restaurado.
+10. El patrón manual anterior no se borra del README: se documenta como "también soportado"
+    para ack fuera de orden, lote y control fino.
+
+Referencia viva: `AbstractIdempotentKafkaListener` y `AbstractIdempotentPubsubListener`.
 
 ## Gotchas de Boot 4.1.1 / Spring Framework 7 verificados por compilación real
 

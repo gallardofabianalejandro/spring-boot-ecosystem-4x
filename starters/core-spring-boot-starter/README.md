@@ -14,6 +14,22 @@ Piso del ecosistema `spring-boot-ecosystem-4x`. Todo microservicio generado por
 Utilidades sin bean: `IdempotencyKeyGenerator.of(String...)` (SHA-256 determinístico
 sobre los inputs — nunca UUID random) y `AppConstants`.
 
+## Convención de MDC (`AppConstants.Mdc`)
+
+Única fuente de los nombres de clave de MDC del ecosistema. Nadie inventa claves propias:
+si falta una, se agrega acá.
+
+| Constante | Clave | La puebla |
+|---|---|---|
+| `CORRELATION_ID` | `correlationId` | `MdcCorrelationIdFilter` (HTTP) y las clases base de listener de kafka/pubsub |
+| `REQUEST_PATH` / `REQUEST_METHOD` | `path` / `method` | `MdcCorrelationIdFilter` |
+| `TENANT_ID` | `tenantId` | contexto multi-tenant |
+| `MESSAGE_ID` | `messageId` | listeners de mensajería (`messageId` de Pub/Sub, `topic-partition-offset` en Kafka) |
+| `MESSAGING_SOURCE` | `messagingSource` | listeners de mensajería (topic o subscription) |
+| `IDEMPOTENCY_KEY` | `idempotencyKey` | listeners de mensajería (clave usada contra el `IdempotencyStore`) |
+
+En todos los casos el contexto de MDC previo se restaura al salir, nunca `MDC.clear()`.
+
 ## Properties (`app.infra.core.*`)
 
 | Property | Tipo | Default | Descripción |

@@ -9,6 +9,9 @@ Autoconfiguracion de Apache Kafka para el ecosistema `spring-boot-ecosystem-4x`.
 | `IdempotentKafkaListenerSupport` | `ConsumerRecord` en classpath (via `spring-boot-starter-kafka`) | si, `@ConditionalOnMissingBean` |
 | `DeadLetterPublishingRecoverer` | hay un `KafkaTemplate` en contexto + `app.infra.kafka.dead-letter.enabled=true` | si, `@ConditionalOnMissingBean` |
 
+Ademas expone la clase base `AbstractIdempotentKafkaListener<T>` (no es un bean: la extiende
+el listener del servicio), que es la forma recomendada de escribir un consumidor idempotente.
+
 ## Properties (`app.infra.kafka.*`)
 
 | Property | Tipo | Default | Descripcion |
@@ -21,8 +24,7 @@ Autoconfiguracion de Apache Kafka para el ecosistema `spring-boot-ecosystem-4x`.
 ## Idempotencia y ack manual
 
 Regla dura del proyecto: nunca hacer ack hasta confirmar el procesamiento completo. El
-listener debe usar `AckMode.MANUAL` y consultar `IdempotentKafkaListenerSupport` antes de
-procesar:
+listener debe usar `AckMode.MANUAL`:
 
 ```yaml
 spring:
@@ -32,6 +34,85 @@ spring:
     listener:
       ack-mode: manual
 ```
+
+### Forma recomendada: `AbstractIdempotentKafkaListener<T>` (template method)
+
+La clase base resuelve todo el boilerplate — clave determinística, `tryAcquire`,
+deserialización, `markCompleted`, MDC, ack, y `release` + rethrow ante error — y deja al
+servicio solo la lógica de negocio. Es la misma forma que
+`AbstractIdempotentPubsubListener<T>` del starter de Pub/Sub: mismos métodos abstractos,
+mismos ganchos, mismo contrato ante error.
+
+```java
+@Component
+public class PagoListener extends AbstractIdempotentKafkaListener<PagoEvent> {
+
+    private final RegistrarPagoUseCase useCase;
+
+    public PagoListener(IdempotencyStore store, IdempotentKafkaListenerSupport support,
+                        RegistrarPagoUseCase useCase) {
+        super(store, support);
+        this.useCase = useCase;
+    }
+
+    @Override
+    protected Class<PagoEvent> payloadType() {
+        return PagoEvent.class;
+    }
+
+    @Override
+    protected void handle(PagoEvent payload, ConsumerRecord<?, ?> record) {
+        useCase.registrar(payload);
+    }
+
+    @KafkaListener(topics = "pagos", groupId = "reconciliation")
+    public void listen(ConsumerRecord<String, PagoEvent> record, Acknowledgment ack) {
+        onMessage(record, ack);
+    }
+}
+```
+
+El método anotado con `@KafkaListener` queda en la subclase a propósito: topic, `groupId` y
+`containerFactory` son decisión del servicio, no de la plataforma. Si el contenedor no usa
+ack manual, existe `onMessage(record)` sin `Acknowledgment`.
+
+| Miembro | Obligatorio | Default |
+|---|---|---|
+| `handle(T payload, ConsumerRecord<?,?> record)` | sí | — |
+| `payloadType()` | sí | — |
+| `businessKey(record)` | no | `Optional.empty()` → clave por topic+partition+offset |
+| `idempotencyTtl()` | no | `10m` |
+| `deserialize(record)` | no | verifica que `record.value()` sea del `payloadType()` |
+| `onDuplicate(record)` | no | no-op (el ack lo hace igual el template) |
+| `onFailure(record, exception)` | no | no-op, se ejecuta antes del rethrow |
+
+Comportamiento del template:
+
+| Situación | Idempotencia | Ack | Excepción |
+|---|---|---|---|
+| Primera entrega OK | `tryAcquire` + `markCompleted` | `acknowledge()` | — |
+| Duplicado (`tryAcquire` false) | no toca el store | `acknowledge()` | — |
+| `handle` falla | `release(key)` | **no acka** | re-lanza (la maneja `DefaultErrorHandler` / DLT) |
+
+MDC poblado durante `handle` con la convención del `core-starter` (`AppConstants.Mdc`):
+`messagingSource` (topic), `messageId` (`topic-partition-offset`), `idempotencyKey` y
+`correlationId`. El `correlationId` sale del header `X-Request-ID` si el productor lo
+propaga; si no, de la coordenada del broker — determinístico, nunca UUID random. El contexto
+de MDC previo se restaura al salir (mismo criterio que `MdcCorrelationIdFilter`).
+
+**Deserialización**: por defecto la hace el `value-deserializer` del consumer (el camino
+idiomático de Kafka: `JsonDeserializer` + `spring.kafka.consumer.properties.spring.json.trusted.packages`).
+`deserialize(...)` solo verifica el tipo y falla con un mensaje explícito si no coincide.
+Para convertir a mano, sobreescribir `deserialize(ConsumerRecord)`.
+
+**`businessKey`**: la clave por defecto es `topic+partition+offset`, que protege contra la
+reentrega del mismo record. Si el productor puede **republicar** el mismo evento de negocio
+(otro offset, misma operación), devolver la clave del dominio en `businessKey(...)`.
+
+### Forma manual (también soportada)
+
+Sigue siendo válida para casos donde el template method no aplica: ack fuera de orden,
+batch listeners, o control fino de cuándo se adquiere y se libera la clave.
 
 ```java
 @KafkaListener(topics = "pagos", groupId = "reconciliation")
@@ -53,7 +134,8 @@ public void onMessage(ConsumerRecord<String, String> record, Acknowledgment ack)
 
 La clave se arma con `IdempotencyKeyGenerator.of(topic, partition, offset)` — deterministica,
 nunca UUID random, para que un re-run (rolling update, retry manual) no reprocese un mensaje
-ya confirmado.
+ya confirmado. Para una clave de negocio: `support.keyOf(id)` /
+`support.shouldProcess(store, id[, ttl])`.
 
 ## Dead-letter
 

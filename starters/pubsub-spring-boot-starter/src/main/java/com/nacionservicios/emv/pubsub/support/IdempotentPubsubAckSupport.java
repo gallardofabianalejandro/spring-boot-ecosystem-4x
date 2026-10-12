@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.pubsub.support;
 
+import com.google.cloud.spring.pubsub.support.BasicAcknowledgeablePubsubMessage;
 import com.nacionservicios.emv.core.idempotency.IdempotencyKeyGenerator;
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import org.slf4j.Logger;
@@ -12,15 +13,22 @@ import java.time.Duration;
  * del core-starter para generar una clave determinística, y luego consulta
  * {@code IdempotencyStore.tryAcquire(...)} antes de procesar el mensaje.
  *
- * Flujo:
- * 1. En el listener de Pub/Sub, llamar {@code IdempotentPubsubAckSupport.tryProcess(messageId, store)}
- * 2. Si retorna {@code false}, ignorar el mensaje (ya fue procesado)
- * 3. Si retorna {@code true}, procesar el mensaje
- * 4. Al finalizar sin error, llamar {@code markCompleted(messageId, store)} para marcar como completado
- * 5. Nunca hacer ack manual: Pub/Sub lo hace automáticamente tras el procesamiento
+ * Se registra como bean (`@ConditionalOnMissingBean`) igual que
+ * {@code IdempotentKafkaListenerSupport}, así que la forma recomendada es
+ * inyectarlo y usar la API de instancia:
  *
- * NUNCA hacer ack hasta confirmar {@code markCompleted()}. Si el contenedor
- * tira una excepción antes de eso, el mensaje volverá a la cola para reintentos.
+ * <pre>{@code
+ * if (!support.shouldProcess(store, message)) {
+ *     message.ack();
+ *     return;
+ * }
+ * // procesar...
+ * store.markCompleted(support.keyOf(message));
+ * }</pre>
+ *
+ * La API estática original se mantiene sin cambios para el código ya escrito.
+ * NUNCA hacer ack hasta confirmar el procesamiento: si el listener tira una
+ * excepción antes, el mensaje vuelve a la cola para reintentos.
  */
 public class IdempotentPubsubAckSupport {
     private static final Logger log = LoggerFactory.getLogger(IdempotentPubsubAckSupport.class);
@@ -37,20 +45,7 @@ public class IdempotentPubsubAckSupport {
      * @return {@code true} si se pudo procesar (clave adquirida), {@code false} si ya fue procesado
      */
     public static boolean tryProcess(String messageId, IdempotencyStore store) {
-        if (messageId == null || messageId.isBlank()) {
-            throw new IllegalArgumentException("messageId no puede ser null o vacío");
-        }
-
-        String idempotencyKey = IdempotencyKeyGenerator.of(messageId);
-
-        log.debug("Intentando procesar mensaje idempotente: messageId={}, key={}",
-                messageId, idempotencyKey);
-
-        boolean acquired = store.tryAcquire(idempotencyKey, DEFAULT_TTL);
-        if (!acquired) {
-            log.warn("Mensaje ya fue procesado o está siendo procesado, ignorando: messageId={}", messageId);
-        }
-        return acquired;
+        return acquire(messageId, store, DEFAULT_TTL);
     }
 
     /**
@@ -61,14 +56,63 @@ public class IdempotentPubsubAckSupport {
      * @param store el almacén de idempotencia
      */
     public static void markCompleted(String messageId, IdempotencyStore store) {
-        if (messageId == null || messageId.isBlank()) {
-            throw new IllegalArgumentException("messageId no puede ser null o vacío");
-        }
-
-        String idempotencyKey = IdempotencyKeyGenerator.of(messageId);
+        String idempotencyKey = keyFor(messageId);
 
         store.markCompleted(idempotencyKey);
         log.debug("Procesamiento completado: messageId={}, key={}",
                 messageId, idempotencyKey);
+    }
+
+    /** Clave determinística del mensaje. Equivalente estático de {@link #keyOf(String)}. */
+    public static String keyFor(String messageId) {
+        if (messageId == null || messageId.isBlank()) {
+            throw new IllegalArgumentException("messageId no puede ser null o vacío");
+        }
+        return IdempotencyKeyGenerator.of(messageId);
+    }
+
+    private static boolean acquire(String messageId, IdempotencyStore store, Duration ttl) {
+        String idempotencyKey = keyFor(messageId);
+
+        log.debug("Intentando procesar mensaje idempotente: messageId={}, key={}",
+                messageId, idempotencyKey);
+
+        boolean acquired = store.tryAcquire(idempotencyKey, ttl);
+        if (!acquired) {
+            log.warn("Mensaje ya fue procesado o está siendo procesado, ignorando: messageId={}", messageId);
+        }
+        return acquired;
+    }
+
+    /** API de instancia, espejo de {@code IdempotentKafkaListenerSupport#shouldProcess}. */
+    public boolean shouldProcess(IdempotencyStore store, BasicAcknowledgeablePubsubMessage message) {
+        return shouldProcess(store, message, DEFAULT_TTL);
+    }
+
+    public boolean shouldProcess(IdempotencyStore store, BasicAcknowledgeablePubsubMessage message, Duration ttl) {
+        return shouldProcess(store, messageIdOf(message), ttl);
+    }
+
+    public boolean shouldProcess(IdempotencyStore store, String messageId) {
+        return shouldProcess(store, messageId, DEFAULT_TTL);
+    }
+
+    public boolean shouldProcess(IdempotencyStore store, String messageId, Duration ttl) {
+        return acquire(messageId, store, ttl);
+    }
+
+    public String keyOf(BasicAcknowledgeablePubsubMessage message) {
+        return keyFor(messageIdOf(message));
+    }
+
+    public String keyOf(String messageId) {
+        return keyFor(messageId);
+    }
+
+    private String messageIdOf(BasicAcknowledgeablePubsubMessage message) {
+        if (message == null || message.getPubsubMessage() == null) {
+            throw new IllegalArgumentException("El mensaje de Pub/Sub no puede ser null");
+        }
+        return message.getPubsubMessage().getMessageId();
     }
 }

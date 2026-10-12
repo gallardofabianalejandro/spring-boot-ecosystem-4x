@@ -16,9 +16,11 @@
 
     <name>Pub/Sub Spring Boot Starter</name>
     <description>
-        Starter para Google Cloud Pub/Sub con soporte de idempotencia determinística.
-        IdempotentPubsubAckSupport usa la clave de idempotencia del core-starter para evitar
-        re-procesamiento de mensajes. Inerte sin spring-cloud-gcp-starter-pubsub.
+        Starter para Google Cloud Pub/Sub con soporte de idempotencia determinística y
+        dead-letter del lado de la aplicación. IdempotentPubsubAckSupport usa la clave de
+        idempotencia del core-starter para evitar re-procesamiento de mensajes y
+        PubsubDeadLetterPublisher re-publica los mensajes veneno. Inerte sin
+        spring-cloud-gcp-starter-pubsub.
     </description>
 
     <dependencyManagement>
@@ -69,6 +71,11 @@
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

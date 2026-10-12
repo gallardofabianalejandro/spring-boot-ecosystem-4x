@@ -1,26 +1,45 @@
 package com.nacionservicios.emv.pubsub.autoconfigure;
 
+import com.google.cloud.spring.pubsub.core.PubSubTemplate;
+import com.nacionservicios.emv.pubsub.deadletter.PubsubDeadLetterPublisher;
+import com.nacionservicios.emv.pubsub.support.IdempotentPubsubAckSupport;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 
 /**
- * Auto-configuración para Google Cloud Pub/Sub. Se activa solo si:
+ * Auto-configuración para Google Cloud Pub/Sub. Se ubica {@code after} la
+ * autoconfig de Spring Cloud GCP para que el {@link PubSubTemplate} ya esté
+ * registrado cuando se evalúa el {@code @ConditionalOnBean} del publisher de
+ * dead-letter. Se referencia por nombre porque spring-cloud-gcp-autoconfigure
+ * es opcional y puede no estar en el classpath.
  *
- * 1. {@code app.infra.pubsub.enabled=true} (default: true)
- *
- * Esta configuración NO proporciona beans de Pub/Sub en sí (eso ya lo hace
- * spring-cloud-gcp-starter-pubsub). Solo registra las propiedades del platform
- * para que el consumidor pueda tunar el deadline de ACK y otras opciones.
- *
- * El helper {@code IdempotentPubsubAckSupport} no requiere que ningún bean
- * esté presente: funciona standalone usando {@code IdempotencyStore.tryAcquire()}
- * del core-starter.
+ * Esta configuración NO crea el {@code PubSubTemplate}, ni topics, ni
+ * subscriptions (eso es spring-cloud-gcp + infraestructura): aporta las
+ * properties del platform y los dos helpers de plataforma.
  */
-@AutoConfiguration
+@AutoConfiguration(afterName = "com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration")
 @EnableConfigurationProperties(PubsubPlatformProperties.class)
+@ConditionalOnClass(PubSubTemplate.class)
 @ConditionalOnProperty(prefix = "app.infra.pubsub", name = "enabled", matchIfMissing = true)
 public class PubsubAutoConfiguration {
-    // No beans: solo properties. El consumidor trae PubSubTemplate directamente
-    // del spring-cloud-gcp-starter-pubsub y lo usa con IdempotentPubsubAckSupport.
+
+    @Bean
+    @ConditionalOnMissingBean(IdempotentPubsubAckSupport.class)
+    public IdempotentPubsubAckSupport idempotentPubsubAckSupport() {
+        return new IdempotentPubsubAckSupport();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(PubsubDeadLetterPublisher.class)
+    @ConditionalOnBean(PubSubTemplate.class)
+    @ConditionalOnProperty(prefix = "app.infra.pubsub.dead-letter", name = "enabled", matchIfMissing = true)
+    public PubsubDeadLetterPublisher pubsubDeadLetterPublisher(PubSubTemplate pubSubTemplate,
+                                                               PubsubPlatformProperties properties) {
+        return new PubsubDeadLetterPublisher(pubSubTemplate, properties.deadLetter());
+    }
 }

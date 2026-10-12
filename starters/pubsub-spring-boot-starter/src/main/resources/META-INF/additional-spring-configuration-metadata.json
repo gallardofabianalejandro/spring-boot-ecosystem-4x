@@ -1,6 +1,10 @@
 {
   "properties": [
     { "name": "app.infra.pubsub.enabled", "type": "java.lang.Boolean", "description": "Activa la auto-configuración de Pub/Sub. Requiere spring-cloud-gcp-starter-pubsub en el classpath.", "defaultValue": true },
-    { "name": "app.infra.pubsub.ack-deadline", "type": "java.time.Duration", "description": "Deadline de ACK de Pub/Sub. Default PT10S (10 segundos). Aumentar si el procesamiento toma más tiempo.", "defaultValue": "PT10S" }
+    { "name": "app.infra.pubsub.ack-deadline", "type": "java.time.Duration", "description": "Deadline de ACK de Pub/Sub. Default PT10S (10 segundos). Aumentar si el procesamiento toma más tiempo.", "defaultValue": "PT10S" },
+    { "name": "app.infra.pubsub.dead-letter.enabled", "type": "java.lang.Boolean", "description": "Registra el PubsubDeadLetterPublisher, condicional a un PubSubTemplate en el contexto. Default true.", "defaultValue": true },
+    { "name": "app.infra.pubsub.dead-letter.suffix", "type": "java.lang.String", "description": "Sufijo del tópico de dead-letter cuando se deriva del nombre de la subscription. Default -dlq.", "defaultValue": "-dlq" },
+    { "name": "app.infra.pubsub.dead-letter.max-delivery-attempts", "type": "java.lang.Integer", "description": "Entregas toleradas antes de descartar. Debe coincidir con el maxDeliveryAttempts del deadLetterPolicy nativo de la subscription: sin esa política el broker no publica el contador de entregas. Default 5.", "defaultValue": 5 },
+    { "name": "app.infra.pubsub.dead-letter.topic", "type": "java.lang.String", "description": "Tópico de dead-letter explícito. Si se define, pisa la derivación por sufijo. Sin default." }
   ]
 }

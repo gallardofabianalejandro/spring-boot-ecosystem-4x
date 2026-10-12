@@ -1,22 +1,26 @@
 # gRPC Spring Boot Starter
 
-Soporte para servidores gRPC en Boot 4 / Java 25 con propagación de correlation-id.
+Propagación de correlation-id al MDC en el servidor gRPC, sobre la
+auto-configuración nativa de gRPC de Spring Boot 4.1.
 
 ## Features
 
-- **MdcPropagatingServerInterceptor** que propaga correlation-id desde metadata gRPC al MDC
-- Lee el header `x-request-id` de metadata gRPC y lo pone bajo la clave `CORRELATION_ID` en el MDC
-- Restauración automática del contexto de MDC al completar o cancelar la llamada RPC
-- Patrón idéntico al de `MdcCorrelationIdFilter` del core starter
+- **MdcPropagatingServerInterceptor**: lee la metadata `x-request-id` de la llamada
+  gRPC y la pone en el MDC bajo `correlationId` (clave del core starter).
+- Sanitiza el valor entrante con `AppConstants.CORRELATION_ID_SANITIZE_REGEX` y
+  genera un id si la metadata no lo trae — mismo contrato que
+  `MdcCorrelationIdFilter` del core starter para HTTP.
+- Restaura el MDC previo al completar o cancelar la llamada (nunca `MDC.clear()`).
+- Se registra como `@GlobalServerInterceptor` con `@Order(-100)`: **la
+  auto-configuración nativa de Boot 4.1 lo aplica sola a todos los servicios**, por
+  delante del `ObservationGrpcServerInterceptor` de Boot (`@Order(0)`).
 
 ## Configuration
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `app.infra.grpc.enabled` | boolean | `true` | Activa el MdcPropagatingServerInterceptor |
-| `app.infra.grpc.mdc-propagation-enabled` | boolean | `true` | Habilita propagación de correlation-id en metadata gRPC |
-
-### Example
+| `app.infra.grpc.enabled` | boolean | `true` | Apaga todo el starter |
+| `app.infra.grpc.mdc-propagation-enabled` | boolean | `true` | Registra (o no) el `MdcPropagatingServerInterceptor` |
 
 ```yaml
 app:
@@ -26,32 +30,63 @@ app:
       mdc-propagation-enabled: true
 ```
 
-## Usage
+## Uso
 
-El starter proporciona un bean `MdcPropagatingServerInterceptor` que debe registrarse en tu servidor gRPC.
+### Con el servidor gRPC nativo de Boot 4.1 (recomendado)
 
-Si usas Spring gRPC (future releases), el interceptor se registrará automáticamente.
-Para ahora, agrégalo manualmente a tu configuración de gRPC:
-
-```java
-@Configuration
-public class GrpcServerConfig {
-    
-    @Bean
-    public ServerInterceptor mdcPropagatingInterceptor(MdcPropagatingServerInterceptor interceptor) {
-        return interceptor;
-    }
-}
+```xml
+<dependency>
+    <groupId>com.nacionservicios.emv</groupId>
+    <artifactId>grpc-spring-boot-starter</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-grpc-server</artifactId>
+</dependency>
 ```
 
-El correlation-id se propaga automáticamente desde los requests gRPC entrantes.
+No hace falta nada más: `DefaultGrpcServiceConfigurer` descubre los beans
+`ServerInterceptor` anotados con `@GlobalServerInterceptor` y los aplica a todos
+los servicios. El correlation-id ya está en el MDC cuando corre la lógica del
+servicio.
+
+Para desactivar la auto-configuración nativa del servidor gRPC (sin tocar este
+starter): `spring.grpc.server.enabled=false`.
+
+### Sin Spring gRPC (servidor gRPC construido a mano)
+
+`org.springframework.grpc:spring-grpc-core` es `optional`: si no está en el
+classpath, el bean se registra igual y la anotación queda inerte. El consumidor lo
+cablea a mano:
+
+```java
+Server server = ServerBuilder.forPort(9090)
+        .addService(ServerInterceptors.interceptForward(miServicio, mdcInterceptor))
+        .build();
+```
+
+## Orden de interceptores
+
+`ServerInterceptors.interceptForward` los invoca en el orden de la lista, ordenada
+ascendente por `@Order`:
+
+| Order | Interceptor | Origen |
+|---|---|---|
+| `-100` | `MdcPropagatingServerInterceptor` | este starter |
+| `0` | `ObservationGrpcServerInterceptor` | `spring-boot-grpc-server` |
+| sin `@Order` | `GrpcExceptionHandlerInterceptor` (`@GrpcAdvice`) | `spring-boot-grpc-server` |
+
+Sobreescribir el bean (`@ConditionalOnMissingBean`) con un `@Order` propio cambia
+esa posición.
 
 ## Dependencies
 
 - `core-spring-boot-starter` (obligatorio)
-- `io.grpc:grpc-core` (opcional, necesario para usar gRPC)
+- `io.grpc:grpc-core` (optional)
+- `org.springframework.grpc:spring-grpc-core` (optional, solo para la anotación)
 
 ## Related
 
 - [core-spring-boot-starter](../core-spring-boot-starter) — MDC y correlation-id
-- [httpclient-spring-boot-starter](../httpclient-spring-boot-starter) — Propagación en requests HTTP salientes
+- [httpclient-spring-boot-starter](../httpclient-spring-boot-starter) — propagación en requests HTTP salientes
+- `docs/adr/ADR-002-grpc-global-interceptor.md` — por qué se pasó de cableado manual a `@GlobalServerInterceptor`

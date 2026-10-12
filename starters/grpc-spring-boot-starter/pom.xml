@@ -55,6 +55,17 @@
             <optional>true</optional>
         </dependency>
 
+        <!--
+            Aporta la anotacion GlobalServerInterceptor que la auto-configuracion
+            nativa de gRPC de Boot 4.1 usa para descubrir interceptores globales.
+            Version gestionada por spring-boot-dependencies 4.1.1.
+        -->
+        <dependency>
+            <groupId>org.springframework.grpc</groupId>
+            <artifactId>spring-grpc-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -63,6 +74,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Sin binding de SLF4J el MDC es un no-op y los tests del interceptor no verifican nada. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

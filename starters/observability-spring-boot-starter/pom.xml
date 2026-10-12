@@ -16,9 +16,10 @@
 
     <name>Observability Spring Boot Starter</name>
     <description>
-        Probes de actuator, tags de aplicacion en Micrometer y un fragment de
-        logback JSON con LogstashEncoder. Ninguna dependencia pesada es
-        obligatoria: OpenTelemetry y Actuator son optional + ConditionalOnClass.
+        Probes de actuator, tags de aplicacion en Micrometer y el campo
+        application en el JSON de logging estructurado nativo de Boot 4.
+        Ninguna dependencia pesada es obligatoria: OpenTelemetry y Actuator
+        son optional + ConditionalOnClass.
     </description>
 
     <dependencyManagement>
@@ -66,14 +67,6 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
-        </dependency>
-
-        <!-- Solo aporta un recurso logback-platform-defaults.xml, sin codigo Java propio. -->
-        <dependency>
-            <groupId>net.logstash.logback</groupId>
-            <artifactId>logstash-logback-encoder</artifactId>
-            <version>${logstash-logback-encoder.version}</version>
-            <optional>true</optional>
         </dependency>
 
         <dependency>

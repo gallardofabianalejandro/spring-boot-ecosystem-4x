@@ -34,7 +34,29 @@ public class IdempotentKafkaListenerSupport {
         return store.tryAcquire(key, ttl);
     }
 
+    /**
+     * Variante para una identidad de negocio (no la coordenada del broker).
+     * Necesaria cuando el productor puede republicar el mismo evento en otro
+     * offset: en ese caso la clave debe salir del dominio, no del topic.
+     * Espejo de {@code IdempotentPubsubAckSupport#shouldProcess(store, messageId)}.
+     */
+    public boolean shouldProcess(IdempotencyStore store, String messageId) {
+        return shouldProcess(store, messageId, DEFAULT_TTL);
+    }
+
+    public boolean shouldProcess(IdempotencyStore store, String messageId, Duration ttl) {
+        return store.tryAcquire(keyOf(messageId), ttl);
+    }
+
     public String keyOf(ConsumerRecord<?, ?> record) {
         return IdempotencyKeyGenerator.of(record.topic(), String.valueOf(record.partition()), String.valueOf(record.offset()));
+    }
+
+    /** Clave determinística de una identidad arbitraria (id de negocio, business key). */
+    public String keyOf(String messageId) {
+        if (messageId == null || messageId.isBlank()) {
+            throw new IllegalArgumentException("messageId no puede ser null o vacío");
+        }
+        return IdempotencyKeyGenerator.of(messageId);
     }
 }

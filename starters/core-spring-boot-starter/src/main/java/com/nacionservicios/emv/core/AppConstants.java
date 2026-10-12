@@ -24,5 +24,14 @@ public final class AppConstants {
         public static final String REQUEST_PATH = "path";
         public static final String REQUEST_METHOD = "method";
         public static final String TENANT_ID = "tenantId";
+
+        /** Identidad del mensaje en el broker: messageId de Pub/Sub, topic-partition-offset en Kafka. */
+        public static final String MESSAGE_ID = "messageId";
+
+        /** Origen del mensaje: topic de Kafka o subscription de Pub/Sub. */
+        public static final String MESSAGING_SOURCE = "messagingSource";
+
+        /** Clave determinística usada contra el IdempotencyStore. */
+        public static final String IDEMPOTENCY_KEY = "idempotencyKey";
     }
 }
