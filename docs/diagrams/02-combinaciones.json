@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Combinaciones posibles: qué capacidades elegir según la aplicación",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      600
+    ]
+  },
+  "components": [
+    {
+      "id": "floor",
+      "type": "security",
+      "label": "Piso obligatorio",
+      "sublabel": "core + errors",
+      "pos": [
+        480,
+        40
+      ],
+      "size": [
+        220,
+        64
+      ],
+      "tag": "siempre"
+    },
+    {
+      "id": "defaults",
+      "type": "cloud",
+      "label": "Por defecto",
+      "sublabel": "observability + openapi",
+      "pos": [
+        480,
+        150
+      ],
+      "size": [
+        220,
+        64
+      ],
+      "tag": "se pueden quitar"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API REST con datos",
+      "sublabel": "+ persistence (+ redis)",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        230,
+        70
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "messagebus",
+      "label": "Worker por eventos",
+      "sublabel": "+ kafka | pubsub | jms",
+      "pos": [
+        330,
+        300
+      ],
+      "size": [
+        230,
+        70
+      ]
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Aplicación web",
+      "sublabel": "+ web-ui (+ persistence, mail)",
+      "pos": [
+        600,
+        300
+      ],
+      "size": [
+        230,
+        70
+      ]
+    },
+    {
+      "id": "batch",
+      "type": "database",
+      "label": "Proceso batch",
+      "sublabel": "+ batch + redis (lock)",
+      "pos": [
+        870,
+        300
+      ],
+      "size": [
+        230,
+        70
+      ]
+    },
+    {
+      "id": "extras",
+      "type": "external",
+      "label": "Extras combinables",
+      "sublabel": "security, http-audit, httpclient, resilience, tenancy, grpc, config, mongo, bigquery",
+      "pos": [
+        330,
+        470
+      ],
+      "size": [
+        500,
+        70
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "floor-to-defaults",
+      "from": "floor",
+      "to": "defaults",
+      "label": "se suman",
+      "labelDy": 24
+    },
+    {
+      "id": "defaults-to-api",
+      "from": "defaults",
+      "to": "api",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "elegís el perfil"
+    },
+    {
+      "id": "defaults-to-worker",
+      "from": "defaults",
+      "to": "worker",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "defaults-to-web",
+      "from": "defaults",
+      "to": "web",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "defaults-to-batch",
+      "from": "defaults",
+      "to": "batch",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "worker-to-extras",
+      "from": "worker",
+      "to": "extras",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "variant": "dashed"
+    },
+    {
+      "id": "web-to-extras",
+      "from": "web",
+      "to": "extras",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ejemplos de capabilities",
+      "items": [
+        "API con datos: core,errors,observability,openapi,persistence,redis",
+        "Worker: core,errors,observability,kafka,persistence",
+        "Web: core,errors,observability,openapi,web-ui,persistence,mail",
+        "Batch: core,errors,observability,batch,redis,persistence"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reglas de dependencia",
+      "items": [
+        "batch requiere redis (lock distribuido)",
+        "Cada capacidad arrastra las que requiere (catalog.json)",
+        "Los starters con status planned no se pueden elegir"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Evitar",
+      "items": [
+        "web-ui junto a security (api-key): no verificado",
+        "Angular/React: fuera de alcance",
+        "MySQL y mensajería en Render: sin servicio administrado"
+      ]
+    }
+  ]
+}

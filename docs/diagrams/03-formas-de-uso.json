@@ -1,0 +1,230 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Formas de uso: crear, pedir una capacidad nueva y modificar un servicio",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "user",
+      "label": "Vos"
+    },
+    {
+      "id": "agent",
+      "label": "platform-architect"
+    },
+    {
+      "id": "arch",
+      "label": "Archetype y catálogo"
+    },
+    {
+      "id": "svc",
+      "label": "Servicio generado"
+    },
+    {
+      "id": "exc",
+      "label": "Casos especiales",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "ask",
+    "interview",
+    "plan",
+    "generate",
+    "verify",
+    "run"
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "ask",
+      "change"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "user",
+      "col": 0,
+      "type": "frontend",
+      "label": "Pedido",
+      "sublabel": "/new-service",
+      "width": 140
+    },
+    {
+      "id": "interview",
+      "lane": "agent",
+      "col": 1,
+      "type": "backend",
+      "label": "Entrevista",
+      "sublabel": "tipo, datos, web",
+      "width": 140
+    },
+    {
+      "id": "plan",
+      "lane": "agent",
+      "col": 2,
+      "type": "security",
+      "label": "Plan",
+      "sublabel": "contra catalog.json",
+      "width": 140
+    },
+    {
+      "id": "generate",
+      "lane": "arch",
+      "col": 3,
+      "type": "cloud",
+      "label": "archetype:generate",
+      "sublabel": "capabilities",
+      "width": 140
+    },
+    {
+      "id": "verify",
+      "lane": "svc",
+      "col": 4,
+      "type": "backend",
+      "label": "Servicio + tests",
+      "sublabel": "mvn verify",
+      "width": 140
+    },
+    {
+      "id": "run",
+      "lane": "user",
+      "col": 5,
+      "type": "frontend",
+      "label": "Probar y desplegar",
+      "sublabel": "task run, Render",
+      "width": 140
+    },
+    {
+      "id": "gap",
+      "lane": "exc",
+      "col": 2,
+      "type": "security",
+      "label": "Capacidad faltante",
+      "sublabel": "no está en el catálogo",
+      "width": 140
+    },
+    {
+      "id": "newstarter",
+      "lane": "exc",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Starter nuevo o ADR",
+      "sublabel": "contrato del starter",
+      "width": 140
+    },
+    {
+      "id": "change",
+      "lane": "user",
+      "col": 4,
+      "type": "frontend",
+      "label": "Pedir un cambio",
+      "sublabel": "capacidad o drift",
+      "width": 140
+    },
+    {
+      "id": "drift",
+      "lane": "agent",
+      "col": 4,
+      "type": "backend",
+      "label": "Regenerar a temporal",
+      "sublabel": "compara y aplica con tu OK",
+      "width": 140
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "ask",
+      "to": "interview",
+      "role": "main"
+    },
+    {
+      "id": "e2",
+      "from": "interview",
+      "to": "plan",
+      "role": "main"
+    },
+    {
+      "id": "e3",
+      "from": "plan",
+      "to": "generate",
+      "role": "main",
+      "label": "lista resuelta"
+    },
+    {
+      "id": "e4",
+      "from": "generate",
+      "to": "verify",
+      "role": "main"
+    },
+    {
+      "id": "e5",
+      "from": "verify",
+      "to": "run",
+      "role": "main"
+    },
+    {
+      "id": "e6",
+      "from": "plan",
+      "to": "gap",
+      "role": "branch",
+      "label": "gap"
+    },
+    {
+      "id": "e7",
+      "from": "gap",
+      "to": "newstarter",
+      "role": "branch"
+    },
+    {
+      "id": "e9",
+      "from": "change",
+      "to": "drift",
+      "role": "branch"
+    },
+    {
+      "id": "e8",
+      "from": "newstarter",
+      "to": "interview",
+      "role": "return",
+      "label": "re-planifica"
+    },
+    {
+      "id": "e11",
+      "from": "drift",
+      "to": "verify",
+      "role": "return",
+      "label": "reverifica"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "1. Servicio nuevo",
+      "items": [
+        "Con Claude Code: /new-service y la entrevista",
+        "Sin Claude Code: mvn archetype:generate con -Dcapabilities"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "2. Capacidad que no existe",
+      "items": [
+        "Opción a: crear el starter (STARTER_CONTRACT.md)",
+        "Opción b: usar la librería cruda con TODO + ADR",
+        "Opción c: dejarla fuera"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "3. Modificar uno existente",
+      "items": [
+        "Cambiar capabilities en .platform.json",
+        "El agente regenera a un temporal, muestra el drift y aplica archivo por archivo"
+      ]
+    }
+  ]
+}

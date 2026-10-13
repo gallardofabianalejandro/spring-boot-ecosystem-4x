@@ -36,9 +36,15 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.1 / Java 25
 5. **Imágenes y pruebas en Render:** `task push_image` publica con `IMAGE_NAME` configurable (requiere
    `docker login` previo) y `render.yaml` del servicio apunta a esa imagen. Render inyecta `PORT`.
 
+## Diagramas (abrir el .html en el navegador)
+
+- `docs/diagrams/01-jerarquia.html` — jerarquía de artefactos: parent, BOM, starters, archetype, agente y servicio generado.
+- `docs/diagrams/02-combinaciones.html` — combinaciones de capacidades según el tipo de aplicación.
+- `docs/diagrams/03-formas-de-uso.html` — crear un servicio, pedir una capacidad que no existe y modificar uno existente.
+
 ## Documentación
 
-- `docs/specs/SDD-001-devex-layer.md` — qué genera el archetype y cómo se verificó.
+- `docs/specs/SDD-001-devex-layer.md` y `SDD-002-web-ui-mail-render.md` — qué genera el archetype y cómo se verificó.
 - `docs/STARTER_CONTRACT.md` — contrato para construir un starter nuevo.
 - `catalog.json` — fuente de verdad de capacidades, dependencias compañeras y compose.
 - `docs/adr/` — decisiones de arquitectura.

@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ecosistema Spring Boot 4: jerarquía de artefactos",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      560
+    ]
+  },
+  "components": [
+    {
+      "id": "catalog",
+      "type": "database",
+      "label": "catalog.json",
+      "sublabel": "capacidades, compose, companions",
+      "pos": [
+        470,
+        40
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "platform-architect",
+      "sublabel": "agente + /new-service",
+      "pos": [
+        900,
+        40
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "spring",
+      "type": "external",
+      "label": "Spring Boot 4.1.1",
+      "sublabel": "starter-parent",
+      "pos": [
+        60,
+        150
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "pparent",
+      "type": "cloud",
+      "label": "platform-parent",
+      "sublabel": "plugins: Spotless, JaCoCo, Jib",
+      "pos": [
+        470,
+        150
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "archetype",
+      "type": "frontend",
+      "label": "hexagonal-archetype",
+      "sublabel": "genera servicios",
+      "pos": [
+        900,
+        150
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "pbom",
+      "type": "cloud",
+      "label": "platform-bom",
+      "sublabel": "versiones de todo",
+      "pos": [
+        470,
+        265
+      ],
+      "size": [
+        220,
+        64
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "Servicio generado",
+      "sublabel": "pom + .platform.json",
+      "pos": [
+        900,
+        265
+      ],
+      "size": [
+        220,
+        64
+      ],
+      "tag": "tu app"
+    },
+    {
+      "id": "base",
+      "type": "backend",
+      "label": "Base",
+      "sublabel": "core, errors, observability, openapi",
+      "pos": [
+        60,
+        410
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "datos",
+      "type": "database",
+      "label": "Datos",
+      "sublabel": "persistence, redis, mongo, bigquery",
+      "pos": [
+        330,
+        410
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "mens",
+      "type": "messagebus",
+      "label": "Mensajería",
+      "sublabel": "kafka, jms, pubsub, batch",
+      "pos": [
+        600,
+        410
+      ],
+      "size": [
+        220,
+        70
+      ]
+    },
+    {
+      "id": "integ",
+      "type": "backend",
+      "label": "Integración",
+      "sublabel": "httpclient, grpc, resilience, tenancy",
+      "pos": [
+        870,
+        410
+      ],
+      "size": [
+        250,
+        70
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "20 starters (com.nacionservicios.emv)",
+      "wraps": [
+        "base",
+        "datos",
+        "mens",
+        "integ"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "spring-to-parent",
+      "from": "spring",
+      "to": "pparent",
+      "label": "hereda"
+    },
+    {
+      "id": "parent-to-bom",
+      "from": "pparent",
+      "to": "pbom",
+      "label": "hereda",
+      "labelDy": 24
+    },
+    {
+      "id": "bom-to-base",
+      "from": "pbom",
+      "to": "base",
+      "label": "versiona",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bom-to-datos",
+      "from": "pbom",
+      "to": "datos",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bom-to-mens",
+      "from": "pbom",
+      "to": "mens",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bom-to-integ",
+      "from": "pbom",
+      "to": "integ",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "parent-to-archetype",
+      "from": "pparent",
+      "to": "archetype",
+      "label": "usa",
+      "variant": "dashed"
+    },
+    {
+      "id": "catalog-to-agent",
+      "from": "catalog",
+      "to": "agent",
+      "label": "lo lee"
+    },
+    {
+      "id": "agent-to-archetype",
+      "from": "agent",
+      "to": "archetype",
+      "label": "invoca",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "archetype-to-service",
+      "from": "archetype",
+      "to": "service",
+      "label": "genera",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "service-to-bom",
+      "from": "service",
+      "to": "pbom",
+      "label": "importa",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Herencia",
+      "items": [
+        "platform-parent hereda de Spring Boot y gestiona plugins",
+        "platform-bom gestiona las versiones de los 20 starters y librerías"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Generación",
+      "items": [
+        "El agente lee catalog.json e invoca el archetype",
+        "El servicio hereda platform-parent e importa platform-bom"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Starters",
+      "items": [
+        "Cuatro familias más testing; se eligen por capacidades",
+        "Nunca se fija una versión a mano: la resuelve el BOM"
+      ]
+    }
+  ]
+}
