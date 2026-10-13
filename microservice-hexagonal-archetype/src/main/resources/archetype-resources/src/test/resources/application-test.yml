@@ -2,3 +2,7 @@ spring:
   docker:
     compose:
       enabled: false
+app:
+  web:
+    username: test
+    password: test

@@ -91,6 +91,28 @@
                 <version>${shedlock.version}</version>
             </dependency>
 
+            <!-- ===== Web UI (capacidad web-ui del archetype) ===== -->
+            <dependency>
+                <groupId>io.github.wimdeblauwe</groupId>
+                <artifactId>htmx-spring-boot-thymeleaf</artifactId>
+                <version>${htmx-spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.webjars.npm</groupId>
+                <artifactId>htmx.org</artifactId>
+                <version>${htmx.org.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.webjars.npm</groupId>
+                <artifactId>picocss__pico</artifactId>
+                <version>${pico.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.webjars</groupId>
+                <artifactId>webjars-locator-lite</artifactId>
+                <version>${webjars-locator-lite.version}</version>
+            </dependency>
+
             <!-- ===== Starters propios — Fase 2: base ===== -->
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>

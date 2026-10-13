@@ -1,0 +1,49 @@
+package ${package}.api.web;
+
+import ${package}.api.response.SampleItemResponse;
+import ${package}.application.dto.SampleItemDto;
+import ${package}.domain.port.in.CreateSampleItemUseCase;
+import java.security.Principal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+/** Páginas del ejemplo. Sin lógica de negocio: delega en los use cases, igual que el controller REST. */
+@Controller
+public class WebController {
+
+    private final CreateSampleItemUseCase createUseCase;
+
+    public WebController(CreateSampleItemUseCase createUseCase) {
+        this.createUseCase = createUseCase;
+    }
+
+    @GetMapping("/")
+    String index() {
+        return "index";
+    }
+
+    @GetMapping("/login")
+    String login() {
+        return "login";
+    }
+
+    @GetMapping("/dashboard")
+    String dashboard(Principal principal, Model model) {
+        model.addAttribute("username", principal.getName());
+        return "dashboard";
+    }
+
+    @PostMapping("/dashboard/items")
+    String create(@RequestParam String name, Model model) {
+        if (name.isBlank()) {
+            model.addAttribute("error", "El nombre es obligatorio");
+            return "dashboard :: created";
+        }
+        var item = createUseCase.create(name);
+        model.addAttribute("item", SampleItemResponse.from(SampleItemDto.from(item)));
+        return "dashboard :: created";
+    }
+}

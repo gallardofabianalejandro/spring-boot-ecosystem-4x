@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>Servicio en funcionamiento</h1>
+    <p>Esta es la pantalla pública. El panel requiere iniciar sesión.</p>
+    <a role="button" th:href="@{/dashboard}">Ir al panel</a>
+</main>
+</body>
+</html>

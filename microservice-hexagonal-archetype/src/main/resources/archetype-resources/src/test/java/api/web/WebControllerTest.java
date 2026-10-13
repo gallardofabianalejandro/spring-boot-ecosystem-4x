@@ -1,0 +1,76 @@
+package ${package}.api.web;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ${package}.domain.model.SampleItem;
+import ${package}.domain.port.in.CreateSampleItemUseCase;
+import ${package}.infrastructure.config.WebSecurityConfig;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(WebController.class)
+@Import(WebSecurityConfig.class)
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@TestPropertySource(properties = {"app.web.username=test", "app.web.password=test"})
+class WebControllerTest {
+
+    private final MockMvc mockMvc;
+
+    @MockitoBean
+    private CreateSampleItemUseCase createUseCase;
+
+    WebControllerTest(MockMvc mockMvc) {
+        this.mockMvc = mockMvc;
+    }
+
+    @Test
+    void index_whenAnonymous_thenReturns200() throws Exception {
+        mockMvc.perform(get("/")).andExpect(status().isOk());
+    }
+
+    @Test
+    void dashboard_whenAnonymous_thenRedirectsToLogin() throws Exception {
+        mockMvc.perform(get("/dashboard").accept(MediaType.TEXT_HTML))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    @WithMockUser(username = "test")
+    void dashboard_whenAuthenticated_thenShowsUsername() throws Exception {
+        mockMvc.perform(get("/dashboard"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("test")));
+    }
+
+    @Test
+    @WithMockUser
+    void create_whenValidName_thenReturnsFragmentWithItem() throws Exception {
+        when(createUseCase.create("nuevo")).thenReturn(new SampleItem("7", "nuevo"));
+
+        mockMvc.perform(post("/dashboard/items").param("name", "nuevo").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("nuevo")));
+    }
+
+    @Test
+    @WithMockUser
+    void create_whenBlankName_thenReturnsFragmentWithError() throws Exception {
+        mockMvc.perform(post("/dashboard/items").param("name", " ").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("obligatorio")));
+    }
+}

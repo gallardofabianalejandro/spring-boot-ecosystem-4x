@@ -510,5 +510,48 @@
     "capabilitiesProperty": "capabilities",
     "imageNameProperty": "imageName",
     "manifest": ".platform.json"
-  }
+  },
+  "archetypeOptions": [
+    {
+      "id": "web-ui",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "web",
+      "provides": [
+        "thymeleaf",
+        "htmx",
+        "form-login",
+        "http-basic-api",
+        "pico-css-webjar"
+      ],
+      "propertyPrefix": "app.web",
+      "requiredConfig": [
+        "app.web.password (env WEB_PASSWORD, obligatoria fuera de local)"
+      ],
+      "requires": [],
+      "conflictsWith": [],
+      "advisories": [
+        "con 'security' (api-key): compila y carga el contexto, pero el filtro ApiKeyAuthFilter se aplica a todas las requests; comportamiento NO verificado, evitar"
+      ],
+      "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
+    },
+    {
+      "id": "mail",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "infra",
+      "provides": [
+        "spring-mail",
+        "mailpit-compose"
+      ],
+      "propertyPrefix": "spring.mail",
+      "requiredConfig": [],
+      "requires": [],
+      "conflictsWith": [],
+      "advisories": [
+        "solo cableado de infraestructura, sin codigo de envio"
+      ],
+      "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
+    }
+  ]
 }

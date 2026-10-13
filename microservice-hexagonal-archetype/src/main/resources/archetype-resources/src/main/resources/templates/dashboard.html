@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>Panel</h1>
+    <p>Sesión: <strong th:text="${username}">usuario</strong></p>
+    <form th:action="@{/logout}" method="post"><button class="secondary" type="submit">Salir</button></form>
+
+    <h2>Crear item de ejemplo</h2>
+    <form th:action="@{/dashboard/items}" method="post"
+          hx-post="/dashboard/items" hx-target="#result" hx-swap="innerHTML">
+        <input type="text" name="name" placeholder="Nombre" required/>
+        <button type="submit">Crear</button>
+    </form>
+    <div id="result"></div>
+
+    <div th:fragment="created">
+        <p th:if="${error}"><mark th:text="${error}">error</mark></p>
+        <article th:if="${item}">
+            Creado: <strong th:text="${item.name}">nombre</strong> (id <code th:text="${item.id}">id</code>)
+        </article>
+    </div>
+</main>
+</body>
+</html>

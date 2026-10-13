@@ -1,4 +1,4 @@
-#set( $symbol_dollar = '$' )
+#set( $caps = ",${capabilities}," )
 # Blueprint de Render para pruebas. Render inyecta PORT (application.yml ya lo toma).
 # La imagen se publica con `task push_image` (IMAGE_NAME configurable) y Render la descarga.
 services:
@@ -11,3 +11,54 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
+#if( $caps.contains(",web-ui,") )
+      - key: WEB_PASSWORD
+        generateValue: true
+#end
+#if( $caps.contains(",persistence,") )
+      - key: DB_HOST
+        fromDatabase:
+          name: ${artifactId}-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: ${artifactId}-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: ${artifactId}-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: ${artifactId}-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: ${artifactId}-db
+          property: password
+#end
+#if( $caps.contains(",redis,") )
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: ${artifactId}-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: ${artifactId}-redis
+          property: port
+
+  - type: keyvalue
+    name: ${artifactId}-redis
+    plan: free
+    ipAllowList: []
+#end
+#if( $caps.contains(",persistence,") )
+
+databases:
+  - name: ${artifactId}-db
+    plan: free
+    databaseName: ${artifactId}
+    user: ${artifactId}
+#end

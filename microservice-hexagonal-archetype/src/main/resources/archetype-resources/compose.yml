@@ -53,3 +53,10 @@ services:
       - "3000:3000"
       - "4318:4318"
 #end
+#if( $caps.contains(",mail,") )
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+#end

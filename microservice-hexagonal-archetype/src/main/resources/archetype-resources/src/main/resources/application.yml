@@ -15,7 +15,7 @@ spring:
       lifecycle-management: start_only
 #if( $caps.contains(",persistence,") )
   datasource:
-    url: ${symbol_dollar}{DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    url: ${symbol_dollar}{DB_URL:jdbc:postgresql://${symbol_dollar}{DB_HOST:localhost}:${symbol_dollar}{DB_PORT:5432}/${symbol_dollar}{DB_NAME:postgres}}
     username: ${symbol_dollar}{DB_USERNAME:postgres}
     password: ${symbol_dollar}{DB_PASSWORD:postgres}
     hikari:
@@ -60,6 +60,15 @@ spring:
     port: ${symbol_dollar}{RABBITMQ_PORT:5672}
     username: ${symbol_dollar}{RABBITMQ_USERNAME:guest}
     password: ${symbol_dollar}{RABBITMQ_PASSWORD:guest}
+#end
+#if( $caps.contains(",mail,") )
+  mail:
+    host: ${symbol_dollar}{MAIL_HOST:localhost}
+    port: ${symbol_dollar}{MAIL_PORT:1025}
+#end
+#if( $caps.contains(",web-ui,") )
+  thymeleaf:
+    cache: true
 #end
 #if( $caps.contains(",pubsub,") )
   cloud:
@@ -122,6 +131,11 @@ management:
 #end
 
 app:
+#if( $caps.contains(",web-ui,") )
+  web:
+    username: ${symbol_dollar}{WEB_USERNAME:admin}
+    password: ${symbol_dollar}{WEB_PASSWORD}
+#end
   infra:
     core:
       enabled: true
@@ -148,6 +162,10 @@ spring:
   docker:
     compose:
       enabled: true
+#if( $caps.contains(",web-ui,") )
+  thymeleaf:
+    cache: false
+#end
 #if( $caps.contains(",persistence,") )
   jpa:
     show-sql: true
@@ -167,6 +185,10 @@ management:
       show-details: always
 
 app:
+#if( $caps.contains(",web-ui,") )
+  web:
+    password: admin
+#end
   infra:
     errors:
       include-stack-trace: true

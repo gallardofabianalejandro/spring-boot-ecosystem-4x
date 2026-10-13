@@ -1,3 +1,4 @@
+#set( $caps = ",${capabilities}," )
 package ${package};
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -64,6 +65,10 @@ class ArchitectureTest {
     void taikai_whenCheckingConventions_thenAllPass() {
         Taikai.builder()
                 .namespace("${package}")
+#if( $caps.contains(",web-ui,") )
+                // HttpSecurity.build() declara throws Exception: no se puede evitar en la config de seguridad.
+                .excludeClasses("${package}.infrastructure.config.WebSecurityConfig")
+#end
                 .java(java -> java.noUsageOfDeprecatedAPIs()
                         .methodsShouldNotDeclareGenericExceptions()
                         .utilityClassesShouldBeFinalAndHavePrivateConstructor()

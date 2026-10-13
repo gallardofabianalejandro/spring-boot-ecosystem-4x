@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ingresar')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>Ingresar</h1>
+    <p th:if="${param.error}"><mark>Usuario o contraseña incorrectos.</mark></p>
+    <p th:if="${param.logout}"><ins>Sesión cerrada.</ins></p>
+    <form method="post" th:action="@{/login}">
+        <label>Usuario <input type="text" name="username" required autocomplete="username"/></label>
+        <label>Contraseña <input type="password" name="password" required autocomplete="current-password"/></label>
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

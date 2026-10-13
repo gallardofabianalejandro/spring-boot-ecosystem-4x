@@ -1,9 +1,14 @@
+#set( $caps = ",${capabilities}," )
 package ${package}.api;
 
 import ${package}.api.rest.SampleItemController;
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import ${package}.domain.port.in.GetSampleItemUseCase;
+#if( $caps.contains(",web-ui,") )
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+#end
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -30,6 +35,9 @@ class SampleItemControllerTest {
     private GetSampleItemUseCase getUseCase;
 
     @Test
+#if( $caps.contains(",web-ui,") )
+    @WithMockUser
+#end
     void getById_whenExists_thenReturns200() throws Exception {
         when(getUseCase.getById("1")).thenReturn(new SampleItem("1", "ejemplo"));
 
@@ -39,10 +47,16 @@ class SampleItemControllerTest {
     }
 
     @Test
+#if( $caps.contains(",web-ui,") )
+    @WithMockUser
+#end
     void create_whenValidBody_thenReturns201() throws Exception {
         when(createUseCase.create("nuevo")).thenReturn(new SampleItem("2", "nuevo"));
 
         mockMvc.perform(post("/api/v1/sample-items")
+#if( $caps.contains(",web-ui,") )
+                        .with(csrf())
+#end
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"nuevo\"}"))
                 .andExpect(status().isCreated())
