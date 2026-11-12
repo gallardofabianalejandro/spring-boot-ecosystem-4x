@@ -40,6 +40,24 @@ spring:
         connection:
           provider_disables_autocommit: true
 #end
+#if( $caps.contains(",ai,") || $caps.contains(",vectorstore,") )
+  ai:
+#if( $caps.contains(",ai,") )
+    anthropic:
+      api-key: ${symbol_dollar}{ANTHROPIC_API_KEY}
+#end
+#if( $caps.contains(",vectorstore,") )
+    embedding:
+      transformer:
+        cache:
+          directory: ${symbol_dollar}{EMBEDDING_CACHE_DIR:${symbol_dollar}{java.io.tmpdir}/spring-ai-onnx-model}
+#end
+#end
+#if( $caps.contains(",vectorstore,") )
+  flyway:
+    locations: classpath:db/migration,classpath:db/vectorstore#if( $caps.contains(",rag,") ),classpath:db/rag#end
+
+#end
 #if( $caps.contains(",redis,") )
   data:
     redis:
@@ -150,6 +168,10 @@ app:
 #if( $caps.contains(",config,") )
     config:
       enabled: true
+#end
+#if( $caps.contains(",decision,") )
+    decision:
+      provider: ${symbol_dollar}{DECISION_PROVIDER:rules}
 #end
 
 ---

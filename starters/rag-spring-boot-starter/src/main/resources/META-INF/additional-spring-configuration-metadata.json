@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {"name": "app.infra.rag.enabled", "type": "java.lang.Boolean", "description": "Activa ingesta y consulta RAG. Default true.", "defaultValue": true},
+    {"name": "app.infra.rag.top-k", "type": "java.lang.Integer", "description": "Cantidad maxima de chunks recuperados.", "defaultValue": 4},
+    {"name": "app.infra.rag.similarity-threshold", "type": "java.lang.Double", "description": "Umbral de similitud (0..1); bajo el umbral no hay respuesta ni llamada al modelo.", "defaultValue": 0.6},
+    {"name": "app.infra.rag.chunk-size", "type": "java.lang.Integer", "description": "Tamano maximo del chunk en caracteres.", "defaultValue": 800},
+    {"name": "app.infra.rag.chunk-overlap", "type": "java.lang.Integer", "description": "Solapamiento entre chunks al cortar parrafos largos.", "defaultValue": 100},
+    {"name": "app.infra.rag.no-answer-message", "type": "java.lang.String", "description": "Respuesta cuando no hay contexto suficiente.", "defaultValue": "No tengo informacion suficiente para responder."}
+  ]
+}

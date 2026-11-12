@@ -1,0 +1,11 @@
+spring:
+  docker:
+    compose:
+      enabled: false
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:test-key-not-used}
+app:
+  web:
+    username: test
+    password: test

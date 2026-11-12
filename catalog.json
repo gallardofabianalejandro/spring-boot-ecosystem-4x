@@ -1,7 +1,7 @@
 {
   "bomVersion": "2.0.0-SNAPSHOT",
   "bomArtifact": "com.nacionservicios.emv:platform-bom",
-  "updatedAt": "2026-10-12",
+  "updatedAt": "2026-10-13",
   "capabilities": [
     {
       "id": "core",
@@ -501,6 +501,117 @@
       "conflictsWith": [],
       "testcontainer": null,
       "docs": "starters/testing-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": null
+    },
+    {
+      "id": "ai",
+      "starter": "com.nacionservicios.emv:ai-spring-boot-starter",
+      "status": "available",
+      "category": "ia",
+      "provides": [
+        "ai-gateway",
+        "pii-redaction",
+        "retry-429-5xx",
+        "token-metrics",
+        "api-key-guard"
+      ],
+      "propertyPrefix": "app.infra.ai",
+      "requiredConfig": [
+        "spring.ai.anthropic.api-key"
+      ],
+      "requires": [
+        "core",
+        "observability",
+        "resilience"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/ai-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.ai:spring-ai-starter-model-anthropic"
+      ],
+      "compose": null
+    },
+    {
+      "id": "vectorstore",
+      "starter": "com.nacionservicios.emv:vectorstore-spring-boot-starter",
+      "status": "available",
+      "category": "ia",
+      "provides": [
+        "pgvector-store",
+        "semantic-store-port",
+        "flyway-vector-schema"
+      ],
+      "propertyPrefix": "app.infra.vectorstore",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core",
+        "persistence"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "pgvector/pgvector:pg16",
+      "docs": "starters/vectorstore-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.ai:spring-ai-starter-model-transformers"
+      ],
+      "compose": {
+        "service": "postgres",
+        "image": "pgvector/pgvector:pg16",
+        "ports": [
+          "5432:5432"
+        ]
+      }
+    },
+    {
+      "id": "rag",
+      "starter": "com.nacionservicios.emv:rag-spring-boot-starter",
+      "status": "available",
+      "category": "ia",
+      "provides": [
+        "idempotent-ingestion",
+        "rag-query",
+        "no-context-no-llm-call"
+      ],
+      "propertyPrefix": "app.infra.rag",
+      "requiredConfig": [],
+      "requires": [
+        "ai",
+        "vectorstore"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "pgvector/pgvector:pg16",
+      "docs": "starters/rag-spring-boot-starter/README.md",
+      "companions": [],
+      "compose": {
+        "service": "postgres",
+        "image": "pgvector/pgvector:pg16",
+        "ports": [
+          "5432:5432"
+        ]
+      }
+    },
+    {
+      "id": "decision",
+      "starter": "com.nacionservicios.emv:decision-spring-boot-starter",
+      "status": "available",
+      "category": "ia",
+      "provides": [
+        "typed-decisions",
+        "rules-llm-jev-providers",
+        "field-allowlist",
+        "confidence-threshold"
+      ],
+      "propertyPrefix": "app.infra.decision",
+      "requiredConfig": [],
+      "requires": [
+        "ai"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/decision-spring-boot-starter/README.md",
       "companions": [],
       "compose": null
     }

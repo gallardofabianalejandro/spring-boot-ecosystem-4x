@@ -56,6 +56,14 @@
                 <scope>import</scope>
             </dependency>
 
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <!-- ===== Librerías de calidad/diagnóstico (servicios generados) ===== -->
             <dependency>
                 <groupId>com.enofex</groupId>
@@ -217,6 +225,28 @@
             </dependency>
 
             <!-- ===== Fase 6: testing ===== -->
+            <!-- ===== Starters propios — Fase 6: IA (ADR-004/005) ===== -->
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>ai-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>vectorstore-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>rag-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>decision-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>testing-spring-boot-starter</artifactId>

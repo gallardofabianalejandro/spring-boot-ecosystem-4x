@@ -3,7 +3,11 @@
 services:
 #if( $caps.contains(",persistence,") )
   postgres:
+#if( $caps.contains(",vectorstore,") )
+    image: pgvector/pgvector:pg16
+#else
     image: postgres:16-alpine
+#end
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres

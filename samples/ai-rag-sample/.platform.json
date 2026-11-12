@@ -1,0 +1,9 @@
+{
+  "artifactId": "ai-rag-sample",
+  "groupId": "com.nacionservicios.emv.samples",
+  "basePackage": "com.nacionservicios.emv.samples.airag",
+  "archetype": "com.nacionservicios.emv:microservice-hexagonal-archetype:2.0.0-SNAPSHOT",
+  "bomVersion": "2.0.0-SNAPSHOT",
+  "capabilities": "core,errors,observability,openapi,persistence,resilience,ai,vectorstore,rag,decision",
+  "imageName": "gallardofabian/ai-rag-sample"
+}

@@ -1,0 +1,34 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main", "release", "fix/*", "feat/*" ]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".gitignore"
+      - "renovate.json"
+  pull_request:
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version-file: .sdkmanrc
+          cache: maven
+
+      - name: Verify
+        run: mvn -B -ntp verify
+
+      - name: Publish image (release branch)
+        if: ${{ github.ref == 'refs/heads/release' }}
+        env:
+          IMAGE_NAME: ${{ vars.IMAGE_NAME }}
+        run: mvn -B -DskipTests jib:build -Djib.to.image=${IMAGE_NAME}:${{ github.sha }}

@@ -32,7 +32,11 @@ class TestcontainersConfig {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
+#if( $caps.contains(",vectorstore,") )
+        return new PostgreSQLContainer(parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"));
+#else
         return new PostgreSQLContainer(parse("postgres:16-alpine"));
+#end
     }
 #end
 #if( $caps.contains(",redis,") )

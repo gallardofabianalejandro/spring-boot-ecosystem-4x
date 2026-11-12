@@ -1,0 +1,6 @@
+{
+  "properties": [
+    {"name": "app.infra.vectorstore.enabled", "type": "java.lang.Boolean", "description": "Activa el starter de vector store (SemanticStore y defaults pgvector/Flyway). Default true.", "defaultValue": true},
+    {"name": "app.infra.vectorstore.dimensions", "type": "java.lang.Integer", "description": "Dimension de los embeddings; debe coincidir con el modelo (all-MiniLM-L6-v2 = 384). Se usa en el script Flyway y en el store.", "defaultValue": 384}
+  ]
+}

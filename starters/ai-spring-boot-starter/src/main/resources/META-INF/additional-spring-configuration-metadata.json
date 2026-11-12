@@ -1,0 +1,13 @@
+{
+  "properties": [
+    {"name": "app.infra.ai.enabled", "type": "java.lang.Boolean", "description": "Activa el starter de IA (AiGateway, redaccion, guarda de API keys). Default true.", "defaultValue": true},
+    {"name": "app.infra.ai.provider", "type": "java.lang.String", "description": "Nombre del proveedor, usado como tag de metricas. El proveedor real lo determina el starter de Spring AI presente en el classpath.", "defaultValue": "anthropic"},
+    {"name": "app.infra.ai.max-tokens", "type": "java.lang.Integer", "description": "Tope de tokens de salida por respuesta.", "defaultValue": 1024},
+    {"name": "app.infra.ai.temperature", "type": "java.lang.Double", "description": "Temperatura del modelo.", "defaultValue": 0.2},
+    {"name": "app.infra.ai.system-prompt", "type": "java.lang.String", "description": "System prompt por defecto cuando la llamada no trae uno."},
+    {"name": "app.infra.ai.allow-literal-api-key", "type": "java.lang.Boolean", "description": "Permite una API key literal en application.yml. Solo para pruebas locales descartables.", "defaultValue": false},
+    {"name": "app.infra.ai.redaction.enabled", "type": "java.lang.Boolean", "description": "Enmascara PAN (Luhn), email, CBU/CVU y CUIT/CUIL antes de enviar el prompt al proveedor.", "defaultValue": true},
+    {"name": "app.infra.ai.retry.max-attempts", "type": "java.lang.Integer", "description": "Intentos totales ante 429/5xx (los 4xx no se reintentan).", "defaultValue": 3},
+    {"name": "app.infra.ai.retry.backoff", "type": "java.time.Duration", "description": "Espera entre reintentos.", "defaultValue": "500ms"}
+  ]
+}

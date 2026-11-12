@@ -1,7 +1,7 @@
 # spring-boot-ecosystem-4x
 
 Ecosistema de starters y archetype para microservicios Spring Boot 4.1 / Java 25 (hexagonal, GCP).
-20 starters, `platform-bom`, `platform-parent` y `microservice-hexagonal-archetype`. Repo privado.
+24 starters, `platform-bom`, `platform-parent` y `microservice-hexagonal-archetype`. Repo privado.
 
 ## Hacerlo funcionar en otra máquina
 

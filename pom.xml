@@ -54,6 +54,11 @@
         <module>starters/resilience-spring-boot-starter</module>
         <module>starters/tenancy-spring-boot-starter</module>
 
+        <module>starters/ai-spring-boot-starter</module>
+        <module>starters/vectorstore-spring-boot-starter</module>
+        <module>starters/rag-spring-boot-starter</module>
+        <module>starters/decision-spring-boot-starter</module>
+
         <module>starters/testing-spring-boot-starter</module>
 
         <module>microservice-hexagonal-archetype</module>

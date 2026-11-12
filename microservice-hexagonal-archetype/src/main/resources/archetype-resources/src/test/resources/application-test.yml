@@ -1,7 +1,14 @@
+#set( $caps = ",${capabilities}," )
+#set( $symbol_dollar = '$' )
 spring:
   docker:
     compose:
       enabled: false
+#if( $caps.contains(",ai,") )
+  ai:
+    anthropic:
+      api-key: ${symbol_dollar}{ANTHROPIC_API_KEY:test-key-not-used}
+#end
 app:
   web:
     username: test

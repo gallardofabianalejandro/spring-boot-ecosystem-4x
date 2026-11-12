@@ -1,0 +1,38 @@
+# Blueprint de Render para pruebas. Render inyecta PORT (application.yml ya lo toma).
+# La imagen se publica con `task push_image` (IMAGE_NAME configurable) y Render la descarga.
+services:
+  - type: web
+    name: ai-rag-sample
+    runtime: image
+    image:
+      url: docker.io/gallardofabian/ai-rag-sample:latest
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: ai-rag-sample-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: ai-rag-sample-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: ai-rag-sample-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: ai-rag-sample-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: ai-rag-sample-db
+          property: password
+
+databases:
+  - name: ai-rag-sample-db
+    plan: free
+    databaseName: ai-rag-sample
+    user: ai-rag-sample

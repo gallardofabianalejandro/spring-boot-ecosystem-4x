@@ -1,0 +1,78 @@
+package com.nacionservicios.emv.samples.airag;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.enofex.taikai.Taikai;
+import com.enofex.taikai.java.ImportsConfigurer;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.library.GeneralCodingRules;
+import org.junit.jupiter.api.Test;
+
+@AnalyzeClasses(packages = "com.nacionservicios.emv.samples.airag", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureTest {
+
+    @ArchTest
+    static final ArchRule domainIsIsolated = noClasses()
+            .that()
+            .resideInAPackage("..domain..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                    "..application..",
+                    "..infrastructure..",
+                    "..api..",
+                    "org.springframework..",
+                    "jakarta.persistence..",
+                    "lombok..");
+
+    @ArchTest
+    static final ArchRule applicationOnlyDependsOnDomain = noClasses()
+            .that()
+            .resideInAPackage("..application..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("..infrastructure..", "..api..");
+
+    @ArchTest
+    static final ArchRule entitiesLiveInInfrastructure = noClasses()
+            .that()
+            .areAnnotatedWith("jakarta.persistence.Entity")
+            .should()
+            .resideOutsideOfPackage("..infrastructure.persistence..");
+
+    @ArchTest
+    static final ArchRule restControllersLiveInApi = classes()
+            .that()
+            .areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+            .should()
+            .resideInAPackage("..api..");
+
+    @ArchTest
+    static final ArchRule noFieldInjection = GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
+
+    @ArchTest
+    static final ArchRule noStandardStreams = GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
+
+    @ArchTest
+    static final ArchRule noGenericExceptions = GeneralCodingRules.NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS;
+
+    @Test
+    void taikai_whenCheckingConventions_thenAllPass() {
+        Taikai.builder()
+                .namespace("com.nacionservicios.emv.samples.airag")
+                .java(java -> java.noUsageOfDeprecatedAPIs()
+                        .methodsShouldNotDeclareGenericExceptions()
+                        .utilityClassesShouldBeFinalAndHavePrivateConstructor()
+                        .imports(ImportsConfigurer::shouldHaveNoCycles))
+                .test(test -> test.junit(junit -> junit.classesShouldNotBeAnnotatedWithDisabled()
+                        .methodsShouldNotBeAnnotatedWithDisabled()))
+                .spring(spring -> spring.noAutowiredFields()
+                        .boot(boot -> boot.applicationClassShouldResideInPackage("com.nacionservicios.emv.samples.airag")))
+                .build()
+                .checkAll();
+    }
+}
