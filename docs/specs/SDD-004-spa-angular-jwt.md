@@ -63,7 +63,7 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 ## 7. Fases
 1. `jwt-spring-boot-starter` + switch `app.infra.security.mode` + tests. **HECHA (2026-11-12)**: 29 tests en el starter JWT y 12 en `security`, reactor verde (sin los 3 módulos que usan Docker, que no dependen de `security`). Pendiente de esta fase: ninguno.
 2. Archetype `jwt-auth`: dominio, casos de uso, persistencia, controller, migración. **HECHA (2026-11-12)**: servicio generado con `core,errors,observability,openapi,security,persistence,jwt-auth`: 38 tests sin Docker (13 de la cadena de seguridad real + controllers, 4 de registro, 11 del caso de uso, 7 reglas ArchUnit, Taikai, 2 del controller de ejemplo) y, con Postgres real por Testcontainers, `ApplicationContextTest` y 3 tests de flujo de punta a punta (registro, login, `/me`, refresh, duplicado que no pisa la contraseña, access token rechazado como refresh). Regresión: servicio por defecto 13 tests y `web-ui` 18 tests, sin archivos JWT. El archetype aborta con `web-ui`+`jwt-auth` o `jwt-auth` sin `persistence`.
-3. Archetype `spa`: front, perfil Maven, controller de reenvío.
+3. Archetype `spa`: front, perfil Maven, controller de reenvío. **HECHA (2026-11-12)**: app Angular propia (home, login, registro, dashboard) sobre la configuración de build de progen; 25 tests Vitest; `mvn test` con el plugin real (Node 24.15 + npm ci + tests + build) y 41 tests de backend sin Docker; con Postgres real, `SpaServingIntegrationTest` (el jar sirve index.html y el bundle sin token, `/dashboard` se reenvía, `/api` exige token) y el flujo de auth. Verificado además a mano en un navegador real: registro, login, dashboard, recarga con sesión restaurada por la cookie HttpOnly (`/refresh` 200 + `/me` 200), logout y redirección a `/login?returnUrl=`. Regresión: por defecto 13 tests, `web-ui` 18, `jwt-auth` 38.
 4. Integración: catalog, `render.yaml`, `Dockerfile`, README, agente `platform-architect`, prueba end-to-end generando un proyecto.
 
 ## 8. Hallazgos durante la fase 1
@@ -74,3 +74,13 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 - El registro usa `persist` y no `save`: con id derivado del username, `merge` pisaría en silencio la contraseña de un usuario existente si dos registros concurrentes pasan la verificación previa.
 - Limitaciones conocidas: el login no iguala el tiempo de respuesta entre usuario inexistente y contraseña errónea; sin bloqueo por intentos fallidos ni revocación de refresh tokens.
 - No verificado: `jwt-auth` junto a `observability` con tracing activo, y la imagen Docker del servicio generado.
+
+## 9. Hallazgos durante la fase 3
+- Diseño propio, no copia de progen: su Angular guarda el access token en `localStorage` y depende de un módulo de usuarios que este backend no tiene (perfil, paginación, avatar). Aquí el token vive solo en memoria y la sesión se recupera con la cookie de refresh al arrancar (`provideAppInitializer`).
+- La autenticación del front queda aislada en `AuthService` + `authInterceptor` + `refreshTokenInterceptor`: pasar a Keycloak/OIDC (fase 5) reescribe esos tres archivos y no las páginas.
+- El `returnUrl` del login solo acepta rutas internas (evita redirección abierta); el access token solo se adjunta a `/api/` (nunca a otros orígenes).
+- Bug propio en el `pom` generado: el `<skip>` de la ejecución `npm-test` pisaba el global y `-Dskip.frontend=true` fallaba. Corregido con la propiedad `skip.frontend.tests` y un perfil que se activa con `skip.frontend`.
+- La validación del registro responde 422 (starter de errores), no 400; la página lo contempla.
+- Boot creaba un usuario por defecto con contraseña aleatoria ("Using generated security password"); se declara un `UserDetailsService` vacío explícito porque las credenciales las valida `AuthUseCaseImpl`.
+- Angular 22 exige Node 22.22.3 / 24.15 / 26: el Node 22.17 de la máquina no sirve; el plugin descarga 24.15 y `mise` lo fija para trabajar a mano.
+- No verificado: la imagen Docker del servicio con `spa` (build no-alpine) y `ng serve` con el proxy a 8080; tampoco hay tests de componentes para login/dashboard/navbar (sí para registro).

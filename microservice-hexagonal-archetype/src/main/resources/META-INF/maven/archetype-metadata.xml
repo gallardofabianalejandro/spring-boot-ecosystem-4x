@@ -67,6 +67,15 @@
                 <include>_gitignore</include>
             </includes>
         </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>frontend</directory>
+            <includes>
+                <include>**/*</include>
+                <include>.editorconfig</include>
+                <include>.postcssrc.json</include>
+                <include>.prettierrc</include>
+            </includes>
+        </fileSet>
         <fileSet filtered="true" encoding="UTF-8">
             <directory>.github</directory>
             <includes>

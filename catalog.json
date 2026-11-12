@@ -726,6 +726,38 @@
         "sin revocacion de refresh tokens ni bloqueo por intentos fallidos (fuera de alcance de SDD-004)"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
+    },
+    {
+      "id": "spa",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "web",
+      "provides": [
+        "angular-22",
+        "tailwind-4",
+        "vitest",
+        "frontend-maven-plugin",
+        "login-registro-dashboard",
+        "sesion-por-cookie-httponly"
+      ],
+      "propertyPrefix": "frontend/",
+      "requiredConfig": [
+        "JWT_SECRET (heredado de jwt-auth)"
+      ],
+      "requires": [
+        "jwt-auth"
+      ],
+      "conflictsWith": [
+        "web-ui"
+      ],
+      "advisories": [
+        "el archetype aborta si falta jwt-auth; web-ui queda excluido por jwt-auth",
+        "mvn verify descarga Node 24.15 y hace npm ci: usar -Dskip.frontend=true para saltear el front",
+        "la lista de rutas del SPA esta duplicada en frontend/src/app/app.routes.ts y api/spa/AngularForwardController",
+        "Dockerfile con spa usa imagen no-alpine para el build (el Node de glibc no corre en musl): NO verificado",
+        "la autenticacion del front esta aislada en AuthService + 2 interceptores: cambiar a Keycloak/OIDC reescribe esos archivos, no las paginas"
+      ],
+      "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
     }
   ]
 }

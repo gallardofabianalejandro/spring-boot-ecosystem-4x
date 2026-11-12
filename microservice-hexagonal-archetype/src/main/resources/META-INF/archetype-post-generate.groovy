@@ -20,6 +20,10 @@ if (caps.contains(",jwt-auth,") && !caps.contains(",persistence,")) {
     throw new IllegalStateException("jwt-auth requiere la capacidad persistence (usuarios en base de datos)")
 }
 
+if (caps.contains(",spa,") && !caps.contains(",jwt-auth,")) {
+    throw new IllegalStateException("spa requiere la capacidad jwt-auth (el front se autentica contra /api/auth)")
+}
+
 // Archivos de la capacidad web-ui: se generan siempre y se borran si no se eligio.
 if (!caps.contains(",web-ui,")) {
     [
@@ -70,3 +74,20 @@ if (!caps.contains(",jwt-auth,")) {
 // infrastructure/config queda vacio si no se eligio ninguna de las dos.
 def cfg = dir.resolve("src/main/java/${pkg}/infrastructure/config").toFile()
 if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }
+
+// Capacidad spa: el front se genera siempre y se borra si no se eligio.
+if (!caps.contains(",spa,")) {
+    [
+        "frontend",
+        "src/main/java/${pkg}/api/spa",
+        "src/test/java/${pkg}/api/spa",
+        "src/test/java/${pkg}/SpaServingIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+} else {
+    // El empaquetado descarta .gitignore: viaja como _gitignore. Y el titulo se reemplaza por el artifactId.
+    Files.move(dir.resolve("frontend/_gitignore"), dir.resolve("frontend/.gitignore"), StandardCopyOption.REPLACE_EXISTING)
+    ["frontend/src/index.html", "frontend/src/app/components/navbar/navbar.html"].each { rel ->
+        def f = dir.resolve(rel).toFile()
+        f.text = f.text.replace("Spring Boot + Angular App", request.artifactId)
+    }
+}

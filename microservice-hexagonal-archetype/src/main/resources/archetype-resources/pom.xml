@@ -27,6 +27,14 @@
         <jacoco.minimum.application>0.80</jacoco.minimum.application>
         <jacoco.minimum.infrastructure>0.60</jacoco.minimum.infrastructure>
         <jacoco.minimum.api>0.70</jacoco.minimum.api>
+#if( $caps.contains(",spa,") )
+        <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+        <frontend.node.version>v24.15.0</frontend.node.version>
+        <frontend.npm.version>11.6.2</frontend.npm.version>
+        <skip.frontend>false</skip.frontend>
+        <skipTests>false</skipTests>
+        <skip.frontend.tests>${skipTests}</skip.frontend.tests>
+#end
     </properties>
 
     <dependencyManagement>
@@ -517,7 +525,98 @@
                 <groupId>com.google.cloud.tools</groupId>
                 <artifactId>jib-maven-plugin</artifactId>
             </plugin>
+#if( $caps.contains(",spa,") )
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>${frontend-maven-plugin.version}</version>
+                <configuration>
+                    <workingDirectory>frontend</workingDirectory>
+                    <installDirectory>target</installDirectory>
+                    <skip>${skip.frontend}</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <nodeVersion>${frontend.node.version}</nodeVersion>
+                            <npmVersion>${frontend.npm.version}</npmVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>test -- --watch=false</arguments>
+                            <skip>${skip.frontend.tests}</skip>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>run build</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-frontend</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skip.frontend}</skip>
+                            <target>
+                                <copy todir="${project.build.directory}/classes/static">
+                                    <fileset dir="frontend/dist/frontend/browser"/>
+                                </copy>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+#end
         </plugins>
     </build>
+
+#if( $caps.contains(",spa,") )
+    <profiles>
+        <profile>
+            <!-- -Dskip.frontend=true tambien debe saltear los tests de Angular: sin Node instalado no pueden correr. -->
+            <id>skip-frontend</id>
+            <activation>
+                <property>
+                    <name>skip.frontend</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <properties>
+                <skip.frontend.tests>true</skip.frontend.tests>
+            </properties>
+        </profile>
+    </profiles>
+#end
 
 </project>

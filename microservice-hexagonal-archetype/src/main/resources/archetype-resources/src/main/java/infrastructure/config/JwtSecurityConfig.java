@@ -1,7 +1,12 @@
+#set( $caps = ",${capabilities}," )
 package ${package}.infrastructure.config;
 
 import com.nacionservicios.emv.jwt.autoconfigure.JwtProperties;
 import com.nacionservicios.emv.jwt.filter.JwtAuthFilter;
+#if( $caps.contains(",spa,") )
+import com.nacionservicios.emv.jwt.token.JwtTokenService;
+import jakarta.servlet.http.HttpServletRequest;
+#end
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -30,11 +37,43 @@ public class JwtSecurityConfig {
                         .permitAll()
                         .requestMatchers("/error", "/actuator/health/**", "/actuator/info")
                         .permitAll()
+#if( $caps.contains(",spa,") )
+                        // El shell del SPA y sus assets son publicos; la API sigue protegida.
+                        .requestMatchers("/api/**")
+                        .authenticated()
+                        .anyRequest()
+                        .permitAll())
+#else
                         .anyRequest()
                         .authenticated())
+#end
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+#if( $caps.contains(",spa,") )
+    /** Con SPA el filtro solo actua sobre /api/: el HTML y los assets se sirven sin token. */
+    @Bean
+    JwtAuthFilter jwtAuthFilter(JwtTokenService tokens, JwtProperties jwt) {
+        return new JwtAuthFilter(tokens, jwt.excludedPaths()) {
+            @Override
+            protected boolean shouldNotFilter(HttpServletRequest request) {
+                return !request.getRequestURI().startsWith("/api/") || super.shouldNotFilter(request);
+            }
+        };
+    }
+
+#end
+    /**
+     * Las credenciales las valida AuthUseCaseImpl, no Spring Security. Declarar este bean evita que Boot cree su
+     * usuario por defecto con contraseña aleatoria (que ni se usa ni debería existir).
+     */
+    @Bean
+    UserDetailsService noUserDetailsService() {
+        return username -> {
+            throw new UsernameNotFoundException("Autenticación por usuario/contraseña no disponible aquí");
+        };
     }
 
     /**

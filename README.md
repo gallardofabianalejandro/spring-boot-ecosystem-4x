@@ -24,7 +24,7 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.1 / Java 25
      -Dcapabilities="core,errors,observability,openapi,persistence,redis" \
      -DimageName=<usuario>/mi-servicio -DinteractiveMode=false
    ```
-   `capabilities`: ids de `catalog.json` más las opciones `web-ui` (interfaz Thymeleaf + HTMX con login; definir `WEB_PASSWORD`) `mail` y `jwt-auth` (usuarios, registro, login y refresh con JWT; requiere `persistence` y `JWT_SECRET`; excluyente con `web-ui`). Dentro del servicio: `task format` y luego `task test`
+   `capabilities`: ids de `catalog.json` más las opciones `web-ui` (interfaz Thymeleaf + HTMX con login; definir `WEB_PASSWORD`) `mail` y `jwt-auth` (usuarios, registro, login y refresh con JWT; requiere `persistence` y `JWT_SECRET`; excluyente con `web-ui`) y `spa` (front Angular 22 + Tailwind 4 con login, registro y dashboard; requiere `jwt-auth`). Dentro del servicio: `task format` y luego `task test`
    (sin Task: `make format` / `make test`). `.platform.json` guarda las capacidades elegidas.
 4. **Con Claude Code** (entrevista guiada, agente `platform-architect` y `/new-service`):
    ```bash
