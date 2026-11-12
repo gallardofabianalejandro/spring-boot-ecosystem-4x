@@ -31,11 +31,19 @@ Ojo: ese `-s` reemplaza tu `~/.m2/settings.xml` para ese proyecto. En `maven.con
 
 ## Generar un servicio desde el repositorio remoto
 
-```bash
-mvn -s <settings.xml con el repo del ecosistema> archetype:generate \
-  -DarchetypeGroupId=com.nacionservicios.emv -DarchetypeArtifactId=microservice-hexagonal-archetype \
-  -DarchetypeVersion=2.1.0 -DgroupId=... -DartifactId=... -Dcapabilities=core,errors,...
+Usa `docs/settings-ecosistema.xml` (ya trae el repositorio y lee tus variables). En PowerShell **todos los `-D` van entre comillas**
+(si no, la coma de `-Dcapabilities` y el punto de `-DarchetypeGroupId` rompen el comando):
+
+```powershell
+mvn -s docs\settings-ecosistema.xml archetype:generate `
+  "-DarchetypeGroupId=com.nacionservicios.emv" "-DarchetypeArtifactId=microservice-hexagonal-archetype" `
+  "-DarchetypeVersion=2.0.0" "-DgroupId=com.miempresa" "-DartifactId=mi-servicio" "-Dversion=0.0.1-SNAPSHOT" `
+  "-Dpackage=com.miempresa.miservicio" "-Dcapabilities=core,errors,observability,openapi,security,persistence,jwt-auth,spa" `
+  "-DinteractiveMode=false"
 ```
+
+Se ejecuta desde la carpeta donde quieras que se cree `mi-servicio`. Mientras la version 2.0.0 no este publicada se puede usar el
+molde local: `-DarchetypeCatalog=local` y `-DarchetypeVersion=2.0.0-SNAPSHOT` (sin `-s`).
 
 ## Docker y CI
 
