@@ -17,6 +17,14 @@
         lógica de negocio es lo único que falta escribir.
     </description>
 
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/gallardofabianalejandro/spring-boot-ecosystem-4x</url>
+        </repository>
+    </distributionManagement>
+
     <build>
         <extensions>
             <extension>
