@@ -6,8 +6,14 @@
   "accessTokenLifespan": 300,
   "roles": {
     "realm": [
-      { "name": "USER", "description": "Usuario estandar" },
-      { "name": "ADMIN", "description": "Administrador" }
+      {
+        "name": "USER",
+        "description": "Usuario estandar"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrador"
+      }
     ]
   },
   "clients": [
@@ -18,9 +24,18 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:4200/*", "http://localhost:8080/*"],
-      "webOrigins": ["http://localhost:4200", "http://localhost:8080"],
-      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "+" }
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:8080"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      }
     },
     {
       "clientId": "ecosystem-api",
@@ -39,16 +54,37 @@
       "enabled": true,
       "email": "user@example.test",
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "user", "temporary": false }],
-      "realmRoles": ["USER"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "user",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "USER"
+      ],
+      "firstName": "User",
+      "lastName": "Test"
     },
     {
       "username": "admin",
       "enabled": true,
       "email": "admin@example.test",
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
-      "realmRoles": ["USER", "ADMIN"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "USER",
+        "ADMIN"
+      ],
+      "firstName": "Admin",
+      "lastName": "Test"
     }
   ]
 }

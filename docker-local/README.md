@@ -30,7 +30,13 @@ curl -s -d "grant_type=password&client_id=ecosystem-api&client_secret=dev-only-s
 
 ## Estado
 
-El realm y el compose estan listos, pero la capacidad `keycloak` (starter + modo `keycloak` de
-`app.infra.security.mode`) todavia no existe: ver `docs/specs/SDD-004-spa-angular-jwt.md`.
-No se levanto el contenedor ni se probo la importacion del realm contra Keycloak real: lo unico
-verificado es que el JSON y el compose son sintacticamente validos.
+Verificado el 2026-11-12 contra Keycloak 26.8.2 real: el realm se importa, el compose queda `healthy`,
+`user` y `admin` obtienen token por password grant con los roles esperados (`USER` / `ADMIN`),
+`ecosystem-api` obtiene token por client credentials y el cliente `ecosystem-spa` acepta el flujo con PKCE.
+El primer arranque puede tardar 2 minutos con la maquina cargada (por eso `start_period: 120s`).
+
+Correcciones de esa prueba: los usuarios necesitan `firstName`/`lastName` (Keycloak 26 los exige,
+sin ellos el login da `Account is not fully set up`).
+
+La capacidad `keycloak` (starter + modo `keycloak` de `app.infra.security.mode`) todavia no existe:
+ver `docs/specs/SDD-004-spa-angular-jwt.md`. Falta probar el login por navegador del SPA (no hay SPA aun).
