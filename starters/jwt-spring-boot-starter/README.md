@@ -29,7 +29,7 @@ Sin `secret` (o con menos de 32 bytes) la aplicacion **no arranca**. Guardarlo e
 | `issuer` | `ecosystem` | Emisor; un token de otro emisor se rechaza |
 | `access-token-ttl` | `15m` | Vida del access token |
 | `refresh-token-ttl` | `7d` | Vida del refresh token |
-| `excluded-paths` | login, refresh, register, swagger, `/v3/api-docs/**`, `/actuator/**` | Rutas sin token. Llevan `/` inicial. `/**` prefijo, `/*` un nivel, el resto exacto |
+| `excluded-paths` | login, refresh, logout, register, swagger, `/v3/api-docs/**`, `/actuator/**` | Rutas sin token. Llevan `/` inicial. `/**` prefijo, `/*` un nivel, el resto exacto |
 
 ## Beans
 

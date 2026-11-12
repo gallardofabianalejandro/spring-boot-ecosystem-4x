@@ -13,3 +13,11 @@ app:
   web:
     username: test
     password: test
+#if( $caps.contains(",jwt-auth,") )
+  auth:
+    secure-cookie: false
+    registration-enabled: true
+  infra:
+    jwt:
+      secret: test-only-secret-test-only-secret-0123456789
+#end

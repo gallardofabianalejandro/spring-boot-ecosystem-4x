@@ -86,7 +86,7 @@ class JwtAutoConfigurationTest {
             assertThat(props.accessTokenTtl().toMinutes()).isEqualTo(15);
             assertThat(props.refreshTokenTtl().toDays()).isEqualTo(7);
             assertThat(props.issuer()).isEqualTo("ecosystem");
-            assertThat(props.excludedPaths()).contains("/api/auth/login", "/api/auth/refresh");
+            assertThat(props.excludedPaths()).contains("/api/auth/login", "/api/auth/refresh", "/api/auth/logout");
         });
     }
 

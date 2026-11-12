@@ -50,6 +50,8 @@ Cobertura JaCoCo por capa (domain 90 / application 80 / infrastructure 60 / api 
 de mise. Sin probar todavía: si no detecta `.mise.toml` (con punto), elegir el JDK a mano en
 Project Structure → SDK (`%LOCALAPPDATA%\mise\installs\java\`).
 
+**Autenticacion (`jwt-auth`):** si se genero con esa capacidad, `POST /api/auth/login` devuelve el access token en el cuerpo y el refresh token en la cookie `refresh_token` (HttpOnly, SameSite=Strict, Path=/api/auth). `POST /api/auth/refresh` exige esa cookie y el header `X-Requested-With`. `GET /api/auth/me` y el resto de `/api/**` piden `Authorization: Bearer`. `POST /api/auth/register` solo existe con `app.auth.registration-enabled=true` (activo en el perfil `local`). Fuera de `local` definir `JWT_SECRET` (minimo 32 bytes).
+
 ${symbol_pound}${symbol_pound} Agregar un starter
 
 Ver `catalog.json` en la raíz del monorepo `spring-boot-ecosystem-4x` para la

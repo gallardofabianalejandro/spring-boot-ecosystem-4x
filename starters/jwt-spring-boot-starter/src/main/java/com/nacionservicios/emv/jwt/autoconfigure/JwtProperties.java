@@ -20,6 +20,7 @@ public record JwtProperties(
         @DefaultValue({
             "/api/auth/login",
             "/api/auth/refresh",
+            "/api/auth/logout",
             "/api/auth/register",
             "/swagger-ui.html",
             "/swagger-ui/**",

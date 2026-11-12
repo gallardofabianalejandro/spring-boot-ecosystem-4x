@@ -154,7 +154,18 @@ app:
     username: ${symbol_dollar}{WEB_USERNAME:admin}
     password: ${symbol_dollar}{WEB_PASSWORD}
 #end
+#if( $caps.contains(",jwt-auth,") )
+  auth:
+    secure-cookie: true
+    registration-enabled: false
+#end
   infra:
+#if( $caps.contains(",jwt-auth,") )
+    security:
+      mode: jwt
+    jwt:
+      secret: ${symbol_dollar}{JWT_SECRET}
+#end
     core:
       enabled: true
     errors:
@@ -211,7 +222,16 @@ app:
   web:
     password: admin
 #end
+#if( $caps.contains(",jwt-auth,") )
+  auth:
+    secure-cookie: false
+    registration-enabled: true
+#end
   infra:
+#if( $caps.contains(",jwt-auth,") )
+    jwt:
+      secret: local-dev-only-secret-not-for-production-0123456789
+#end
     errors:
       include-stack-trace: true
 

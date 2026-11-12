@@ -203,7 +203,7 @@ manifests kustomize (`deployment/base`), `render.yaml`, `CLAUDE.md` del servicio
 
 Opciones del archetype que van en la misma lista `capabilities` (ver `archetypeOptions` en `catalog.json`):
 `web-ui` (Thymeleaf + HTMX + login por formulario + Basic para `/api/**`; exige `WEB_PASSWORD` fuera de
-`local`; no combinar con `security` api-key, comportamiento no verificado) y `mail` (spring-mail + Mailpit local).
+`local`; no combinar con `security` api-key, comportamiento no verificado) `mail` (spring-mail + Mailpit local) y `jwt-auth` (usuarios en Postgres, registro, login, refresh por cookie HttpOnly y `/api/auth/me` con JWT stateless; exige `persistence`, `security` y `jwt`, `JWT_SECRET` fuera de `local`; excluyente con `web-ui`; el registro queda cerrado salvo `app.auth.registration-enabled=true`).
 Angular/React no están soportados (decisión del usuario, 2026-10-12). Preguntá en la Tanda 4 si el servicio
 necesita interfaz web o envío de mails.
 

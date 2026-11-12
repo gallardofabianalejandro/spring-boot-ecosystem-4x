@@ -5,7 +5,7 @@ import ${package}.api.rest.SampleItemController;
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import ${package}.domain.port.in.GetSampleItemUseCase;
-#if( $caps.contains(",web-ui,") )
+#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") )
 import org.springframework.security.test.context.support.WithMockUser;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 #end
@@ -35,7 +35,7 @@ class SampleItemControllerTest {
     private GetSampleItemUseCase getUseCase;
 
     @Test
-#if( $caps.contains(",web-ui,") )
+#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") )
     @WithMockUser
 #end
     void getById_whenExists_thenReturns200() throws Exception {
@@ -47,14 +47,14 @@ class SampleItemControllerTest {
     }
 
     @Test
-#if( $caps.contains(",web-ui,") )
+#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") )
     @WithMockUser
 #end
     void create_whenValidBody_thenReturns201() throws Exception {
         when(createUseCase.create("nuevo")).thenReturn(new SampleItem("2", "nuevo"));
 
         mockMvc.perform(post("/api/v1/sample-items")
-#if( $caps.contains(",web-ui,") )
+#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") )
                         .with(csrf())
 #end
                         .contentType(MediaType.APPLICATION_JSON)

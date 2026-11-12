@@ -62,10 +62,15 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 
 ## 7. Fases
 1. `jwt-spring-boot-starter` + switch `app.infra.security.mode` + tests. **HECHA (2026-11-12)**: 29 tests en el starter JWT y 12 en `security`, reactor verde (sin los 3 módulos que usan Docker, que no dependen de `security`). Pendiente de esta fase: ninguno.
-2. Archetype `jwt-auth`: dominio, casos de uso, persistencia, controller, migración.
+2. Archetype `jwt-auth`: dominio, casos de uso, persistencia, controller, migración. **HECHA (2026-11-12)**: servicio generado con `core,errors,observability,openapi,security,persistence,jwt-auth`: 38 tests sin Docker (13 de la cadena de seguridad real + controllers, 4 de registro, 11 del caso de uso, 7 reglas ArchUnit, Taikai, 2 del controller de ejemplo) y, con Postgres real por Testcontainers, `ApplicationContextTest` y 3 tests de flujo de punta a punta (registro, login, `/me`, refresh, duplicado que no pisa la contraseña, access token rechazado como refresh). Regresión: servicio por defecto 13 tests y `web-ui` 18 tests, sin archivos JWT. El archetype aborta con `web-ui`+`jwt-auth` o `jwt-auth` sin `persistence`.
 3. Archetype `spa`: front, perfil Maven, controller de reenvío.
 4. Integración: catalog, `render.yaml`, `Dockerfile`, README, agente `platform-architect`, prueba end-to-end generando un proyecto.
 
 ## 8. Hallazgos durante la fase 1
 - Los `excluded-paths` por defecto del filtro api-key (`security`) no llevan `/` inicial y no excluyen ninguna ruta real (verificado con una sonda). Falla del lado seguro. **Corregido (2026-11-12)**: defaults con `/` inicial y normalización de patrones configurados sin `/`, con 4 tests nuevos.
 - El filtro JWT deja la autenticación en el `SecurityContext` como lo hace el filtro api-key; la integración con una `SecurityFilterChain` de Spring Security corresponde a la fase 2.
+- Bug propio hallado en la fase 2: `deleteDir()` de Groovy no borra archivos sueltos; el script post-generación dejaba `WebSecurityConfig` en servicios sin `web-ui` (dos cadenas de seguridad). Corregido con `removePath`.
+- El filtro JWT se registra solo dentro de la `SecurityFilterChain` (`FilterRegistrationBean` deshabilitado en el servicio): como filtro de servlet además correría fuera de la cadena y perdería el contexto.
+- El registro usa `persist` y no `save`: con id derivado del username, `merge` pisaría en silencio la contraseña de un usuario existente si dos registros concurrentes pasan la verificación previa.
+- Limitaciones conocidas: el login no iguala el tiempo de respuesta entre usuario inexistente y contraseña errónea; sin bloqueo por intentos fallidos ni revocación de refresh tokens.
+- No verificado: `jwt-auth` junto a `observability` con tracing activo, y la imagen Docker del servicio generado.

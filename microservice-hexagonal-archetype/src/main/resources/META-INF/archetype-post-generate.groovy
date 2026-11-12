@@ -7,14 +7,66 @@ def dir = Paths.get(request.outputDirectory, request.artifactId)
 // El empaquetado de archetypes descarta .gitignore: viaja como _gitignore y se renombra acá.
 Files.move(dir.resolve("_gitignore"), dir.resolve(".gitignore"), StandardCopyOption.REPLACE_EXISTING)
 
-// Archivos de la capacidad web-ui: se generan siempre y se borran si no se eligió.
+// File.deleteDir() de Groovy solo borra directorios: los archivos sueltos se borran con delete().
+def removePath = { File f -> f.isDirectory() ? f.deleteDir() : f.delete() }
+
 def caps = ("," + request.properties.get("capabilities") + ",")
+def pkg = request.properties.get("package").replace('.', '/')
+
+if (caps.contains(",web-ui,") && caps.contains(",jwt-auth,")) {
+    throw new IllegalStateException("web-ui y jwt-auth son excluyentes: las dos definen la cadena de seguridad web")
+}
+if (caps.contains(",jwt-auth,") && !caps.contains(",persistence,")) {
+    throw new IllegalStateException("jwt-auth requiere la capacidad persistence (usuarios en base de datos)")
+}
+
+// Archivos de la capacidad web-ui: se generan siempre y se borran si no se eligio.
 if (!caps.contains(",web-ui,")) {
-    def pkg = request.properties.get("package").replace('.', '/')
     [
         "src/main/java/${pkg}/api/web",
         "src/test/java/${pkg}/api/web",
-        "src/main/java/${pkg}/infrastructure/config",
+        "src/main/java/${pkg}/infrastructure/config/WebProperties.java",
+        "src/main/java/${pkg}/infrastructure/config/WebSecurityConfig.java",
         "src/main/resources/templates",
-    ].each { rel -> dir.resolve(rel).toFile().deleteDir() }
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
+
+// Archivos de la capacidad jwt-auth: idem.
+if (!caps.contains(",jwt-auth,")) {
+    [
+        "src/main/java/${pkg}/domain/model/Role.java",
+        "src/main/java/${pkg}/domain/model/AppUser.java",
+        "src/main/java/${pkg}/domain/model/AuthTokens.java",
+        "src/main/java/${pkg}/domain/exception/UsernameAlreadyExistsException.java",
+        "src/main/java/${pkg}/domain/exception/InvalidCredentialsException.java",
+        "src/main/java/${pkg}/domain/port/in/RegisterUserUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/LoginUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/RefreshTokenUseCase.java",
+        "src/main/java/${pkg}/domain/port/out/UserRepository.java",
+        "src/main/java/${pkg}/domain/port/out/PasswordHasher.java",
+        "src/main/java/${pkg}/domain/port/out/TokenIssuer.java",
+        "src/main/java/${pkg}/application/usecase/AuthUseCaseImpl.java",
+        "src/main/java/${pkg}/infrastructure/persistence/UserEntity.java",
+        "src/main/java/${pkg}/infrastructure/persistence/UserJpaRepository.java",
+        "src/main/java/${pkg}/infrastructure/persistence/JpaUserRepositoryAdapter.java",
+        "src/main/java/${pkg}/infrastructure/security",
+        "src/main/java/${pkg}/infrastructure/config/AuthProperties.java",
+        "src/main/java/${pkg}/infrastructure/config/JwtSecurityConfig.java",
+        "src/main/java/${pkg}/api/rest/AuthController.java",
+        "src/main/java/${pkg}/api/rest/RegistrationController.java",
+        "src/main/java/${pkg}/api/rest/AuthExceptionHandler.java",
+        "src/main/java/${pkg}/api/request/LoginRequest.java",
+        "src/main/java/${pkg}/api/request/RegisterRequest.java",
+        "src/main/java/${pkg}/api/response/AccessTokenResponse.java",
+        "src/main/java/${pkg}/api/response/MeResponse.java",
+        "src/main/resources/db",
+        "src/test/java/${pkg}/domain/AuthUseCaseImplTest.java",
+        "src/test/java/${pkg}/api/AuthApiTest.java",
+        "src/test/java/${pkg}/api/RegistrationApiTest.java",
+        "src/test/java/${pkg}/AuthFlowIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// infrastructure/config queda vacio si no se eligio ninguna de las dos.
+def cfg = dir.resolve("src/main/java/${pkg}/infrastructure/config").toFile()
+if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }
