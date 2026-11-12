@@ -83,11 +83,11 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 - La validación del registro responde 422 (starter de errores), no 400; la página lo contempla.
 - Boot creaba un usuario por defecto con contraseña aleatoria ("Using generated security password"); se declara un `UserDetailsService` vacío explícito porque las credenciales las valida `AuthUseCaseImpl`.
 - Angular 22 exige Node 22.22.3 / 24.15 / 26: el Node 22.17 de la máquina no sirve; el plugin descarga 24.15 y `mise` lo fija para trabajar a mano.
-- No verificado: la imagen Docker del servicio con `spa` (build no-alpine) y `ng serve` con el proxy a 8080; tampoco hay tests de componentes para login/dashboard/navbar (sí para registro).
+- No verificado: la imagen Docker del servicio con `spa` (build no-alpine) y `ng serve` con el proxy a 8080; tests de componentes para login/dashboard/navbar: **agregados (2026-11-12)**, 13 pruebas (38 de Angular en total). Se escribieron después del código, como pruebas de caracterización; se comprobó que detectan fallos rompiendo a propósito la protección contra redirección abierta del login (fallaron exactamente las 3 pruebas de redirección externa).
 
 ## 10. Hallazgos durante la fase 4
 - **El `Dockerfile` multi-etapa del archetype estaba roto para todos los servicios** (con o sin `jwt-auth`/`spa`): dentro del contenedor Maven no resolvía `platform-parent`, `platform-bom` ni los starters, que solo existían en el `~/.m2` local. Se detectó al intentar verificar la imagen de `spa`. **Resuelto (2026-11-12)** publicando el ecosistema en GitHub Packages (ver sección 11).
-- `deployment/base` no define `DB_USERNAME`/`DB_PASSWORD`: en producción un servicio con `persistence` usaría los defaults `postgres/postgres` de `application.yml` salvo que se agreguen. Previo a SDD-004; sin corregir.
+- `deployment/base` no definía `DB_USERNAME`/`DB_PASSWORD`: en producción un servicio con `persistence` habría usado los defaults `postgres/postgres` de `application.yml`. **Corregido (2026-11-12)**: con `persistence` el Deployment toma ambos del Secret `<servicio>-secrets` (junto con `JWT_SECRET` si hay `jwt-auth`); sin ninguna de las dos capacidades no se genera `env`. Verificado en cuatro variantes con YAML válido; el README explica cómo crear el Secret. No probado en un clúster real.
 - El CI (`ci.yml`) no necesita cambios para `spa`: `mvn verify` ya instala Node vía `frontend-maven-plugin`. No hay caché de Node entre corridas (se descarga cada vez).
 
 ## 11. Publicación en GitHub Packages (2026-11-12)

@@ -31,14 +31,28 @@ spec:
           envFrom:
             - configMapRef:
                 name: ${artifactId}-config
-#if( $caps.contains(",jwt-auth,") )
+#if( $caps.contains(",jwt-auth,") || $caps.contains(",persistence,") )
           env:
-            # El Secret no se versiona: crearlo antes de desplegar (ver README, seccion Autenticacion).
+            # Los Secret no se versionan: crearlos antes de desplegar (ver README, seccion Autenticacion).
+#if( $caps.contains(",persistence,") )
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: ${artifactId}-secrets
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ${artifactId}-secrets
+                  key: DB_PASSWORD
+#end
+#if( $caps.contains(",jwt-auth,") )
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: ${artifactId}-secrets
                   key: JWT_SECRET
+#end
 #end
           resources:
             requests:
