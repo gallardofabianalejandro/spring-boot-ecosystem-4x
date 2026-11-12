@@ -1,0 +1,33 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.oidc.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter OIDC. Ademas requiere app.infra.security.mode=oidc.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.oidc.roles-claims",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Caminos con puntos de los claims que contienen roles (default de Keycloak).",
+      "defaultValue": ["realm_access.roles"]
+    },
+    {
+      "name": "app.infra.oidc.client-id",
+      "type": "java.lang.String",
+      "description": "Si se define, tambien se leen los roles de resource_access.<client-id>.roles."
+    },
+    {
+      "name": "app.infra.oidc.principal-claim",
+      "type": "java.lang.String",
+      "description": "Claim con el nombre de usuario; si falta se usa el subject.",
+      "defaultValue": "preferred_username"
+    },
+    {
+      "name": "app.infra.oidc.authority-prefix",
+      "type": "java.lang.String",
+      "description": "Prefijo de las authorities generadas a partir de los roles.",
+      "defaultValue": "ROLE_"
+    }
+  ]
+}

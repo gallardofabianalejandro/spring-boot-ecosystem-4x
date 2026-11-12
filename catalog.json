@@ -126,7 +126,8 @@
         "api-key-auth",
         "oauth2-resource-server",
         "cors",
-        "auth-mode-switch"
+        "auth-mode-switch",
+        "oidc-mode"
       ],
       "propertyPrefix": "app.infra.security",
       "requiredConfig": [],
@@ -165,6 +166,32 @@
       "companions": [
         "org.springframework.boot:spring-boot-starter-security",
         "org.springframework.security:spring-security-oauth2-jose"
+      ],
+      "compose": null
+    },
+    {
+      "id": "oidc",
+      "starter": "com.nacionservicios.emv:oidc-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "oidc-roles-converter",
+        "oidc-principal-from-claim"
+      ],
+      "propertyPrefix": "app.infra.oidc",
+      "requiredConfig": [
+        "app.infra.security.mode=oidc",
+        "spring.security.oauth2.resourceserver.jwt.issuer-uri"
+      ],
+      "requires": [
+        "core",
+        "security"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/oidc-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server"
       ],
       "compose": null
     },
@@ -718,12 +745,45 @@
         "jwt"
       ],
       "conflictsWith": [
-        "web-ui"
+        "web-ui",
+        "oidc-auth"
       ],
       "advisories": [
         "el archetype aborta la generacion si se combina con web-ui o si falta persistence",
         "el login no iguala el tiempo de respuesta entre usuario inexistente y contrasena erronea",
         "sin revocacion de refresh tokens ni bloqueo por intentos fallidos (fuera de alcance de SDD-004)"
+      ],
+      "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
+    },
+    {
+      "id": "oidc-auth",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "seguridad",
+      "provides": [
+        "resource-server-oidc",
+        "me",
+        "auth-config",
+        "roles-desde-token",
+        "keycloak-local-compose"
+      ],
+      "propertyPrefix": "app.oidc",
+      "requiredConfig": [
+        "app.oidc.issuer-uri (env OIDC_ISSUER_URI, obligatoria fuera de local)",
+        "app.oidc.client-id (env OIDC_CLIENT_ID, por defecto ecosystem-spa)"
+      ],
+      "requires": [
+        "security",
+        "oidc"
+      ],
+      "conflictsWith": [
+        "jwt-auth",
+        "web-ui"
+      ],
+      "advisories": [
+        "OIDC estandar, no atado al banco: Keycloak 26.8.2 corre solo en local (compose.yml, puerto 8180, usuarios user/user y admin/admin)",
+        "sin validacion de audiencia ni probado el arranque automatico de Compose con Keycloak",
+        "con spa los tokens quedan en sessionStorage (compromiso XSS documentado en SDD-004 s12)"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
     },
@@ -745,16 +805,16 @@
         "JWT_SECRET (heredado de jwt-auth)"
       ],
       "requires": [
-        "jwt-auth"
+        "jwt-auth | oidc-auth"
       ],
       "conflictsWith": [
         "web-ui"
       ],
       "advisories": [
-        "el archetype aborta si falta jwt-auth; web-ui queda excluido por jwt-auth",
+        "el archetype aborta si no hay jwt-auth ni oidc-auth; con oidc-auth la pantalla usa Authorization Code + PKCE (oidc-client-ts)",
         "mvn verify descarga Node 24.15 y hace npm ci: usar -Dskip.frontend=true para saltear el front",
         "la lista de rutas del SPA esta duplicada en frontend/src/app/app.routes.ts y api/spa/AngularForwardController",
-        "la autenticacion del front esta aislada en AuthService + 2 interceptores: cambiar a Keycloak/OIDC reescribe esos archivos, no las paginas",
+        "la autenticacion del front esta aislada en AuthService + 2 interceptores: con oidc-auth se superpone frontend-oidc sobre esos archivos",
         "imagen: el Dockerfile multi-etapa y mvn jib:dockerBuild funcionan (verificado por simulacion); el Dockerfile necesita GH_PACKAGES_USER/GH_PACKAGES_TOKEN para leer el ecosistema de GitHub Packages (docs/PUBLICAR_Y_CONSUMIR.md)"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"

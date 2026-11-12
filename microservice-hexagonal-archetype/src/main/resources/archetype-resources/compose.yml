@@ -1,6 +1,30 @@
 #set( $caps = ",${capabilities}," )
 # Dependencias locales segun las capacidades elegidas. `task local-up` o simplemente `task run`.
 services:
+#if( $caps.contains(",oidc-auth,") )
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./local/keycloak/ecosystem-realm.json:/opt/keycloak/data/import/ecosystem-realm.json:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+#end
 #if( $caps.contains(",persistence,") )
   postgres:
 #if( $caps.contains(",vectorstore,") )

@@ -159,6 +159,11 @@
             </dependency>
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>oidc-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>config-spring-boot-starter</artifactId>
                 <version>${platform.version}</version>
             </dependency>

@@ -40,6 +40,7 @@
         <module>starters/http-audit-spring-boot-starter</module>
         <module>starters/security-spring-boot-starter</module>
         <module>starters/jwt-spring-boot-starter</module>
+        <module>starters/oidc-spring-boot-starter</module>
         <module>starters/config-spring-boot-starter</module>
 
         <module>starters/persistence-spring-boot-starter</module>

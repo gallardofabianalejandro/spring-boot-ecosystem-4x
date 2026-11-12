@@ -9,7 +9,7 @@
     {
       "name": "app.infra.security.mode",
       "type": "com.nacionservicios.emv.security.autoconfigure.SecurityProperties$Mode",
-      "description": "Mecanismo de autenticación activo, uno solo a la vez: api-key o jwt. Un valor inválido hace fallar el arranque.",
+      "description": "Mecanismo de autenticación activo, uno solo a la vez: api-key, jwt u oidc. Un valor inválido hace fallar el arranque.",
       "defaultValue": "api-key"
     },
     {

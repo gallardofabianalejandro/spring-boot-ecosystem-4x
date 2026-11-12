@@ -1,0 +1,9 @@
+<section class="mx-auto max-w-sm text-center">
+  <h1 class="text-2xl font-bold">Ingresar</h1>
+  @if (error(); as message) {
+    <p role="alert" class="mt-6 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+    <a routerLink="/" class="mt-4 inline-block text-sm underline">Volver al inicio</a>
+  } @else {
+    <p class="mt-6 text-slate-600">Te estamos llevando al proveedor de login…</p>
+  }
+</section>

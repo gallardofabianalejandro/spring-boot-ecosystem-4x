@@ -101,3 +101,26 @@ Decisión: GitHub Packages del repo privado, publicado por un workflow al crear 
 - **NO verificado**: la autenticación real con GitHub (token clásico con `read:packages`, y que GitHub Packages acepte ese formato de `settings.xml`); el workflow `publish.yml` en GitHub (Java 25 en `setup-java`, tests con Testcontainers en el runner); el consumo desde el CI de otro repositorio (`PACKAGES_TOKEN`); IntelliJ leyendo `.mvn/maven.config`.
 - Limitación: `-s` reemplaza el `~/.m2/settings.xml` del usuario para ese proyecto.
 - Versionado: el repo sigue en `2.0.0-SNAPSHOT`; las versiones fijas existen solo como tags.
+
+## 12. Fase 5 (local): OIDC estándar con Keycloak de pruebas (aprobada 2026-11-12)
+Decisión de la usuaria/del usuario: todavía no se sabe cómo trabaja el banco, así que se prueba **algo estándar, en local**, sin atarlo al banco.
+Por eso la capacidad se llama `oidc` (OpenID Connect genérico); Keycloak es solo el proveedor de pruebas (`docker-local/`).
+- **Alcance:** modo `app.infra.security.mode=oidc` (servicio como *resource server* que valida tokens por `issuer-uri`);
+  `oidc-spring-boot-starter` (convierte los roles del token, por defecto `realm_access.roles` de Keycloak, a `ROLE_*`);
+  opción `oidc` del archetype (cadena de seguridad, `GET /api/me`, `GET /api/auth/config`); variante de `spa` con Authorization Code + PKCE
+  (librería `oidc-client-ts`, sin Angular peer-deps), activada con `spa`+`oidc`.
+- **Fuera de alcance:** el Keycloak o el proveedor del banco, validación de audiencia, registro de usuarios dentro de la app, gestión de roles,
+  cualquier despliegue fuera de local.
+- **Decisiones:** `oidc` es excluyente con `jwt-auth` y `web-ui`; no usa `persistence` (los usuarios viven en el proveedor);
+  `spa` requiere `jwt-auth` u `oidc`; la URL del proveedor sale de una sola property (`app.oidc.issuer-uri`) y el front la lee del backend
+  (`/api/auth/config`), sin recompilar para cambiarla. En modo OIDC los tokens los guarda la librería en `sessionStorage` (práctica estándar
+  de SPA); el modo `jwt-auth` sigue guardándolos solo en memoria.
+- **Criterios de aceptación:** (1) con `mode=oidc` no se registra ni el filtro api-key ni el JWT propio; (2) sin token la API responde 401 y con un
+  token válido de Keycloak `/api/me` devuelve usuario y roles; (3) el login completo desde el navegador (redirección a Keycloak, PKCE, vuelta y
+  logout) funciona contra el Keycloak local; (4) los servicios generados sin `oidc` no cambian; (5) todo con pruebas automáticas.
+
+### Resultados de la fase 5 (2026-11-12)
+- **Pruebas automáticas:** `oidc-spring-boot-starter` 17 (autoconfig, claims, converter); servicio generado con `oidc-auth` 7 pruebas de API (`OidcApiTest`) + ArchUnit; pantalla OIDC 13 pruebas Vitest.
+- **Navegador real contra Keycloak 26.8.2 local:** usuario `user` entra con rol USER; token de cliente/administrador devuelve ADMIN,USER en `/api/me`; token adulterado → 401; logout termina también la sesión SSO de Keycloak.
+- **Regresión del molde:** servicio básico, `web-ui`, `jwt-auth` y `spa`+`jwt-auth` regenerados y probados; combinaciones incompatibles (`oidc-auth` con `jwt-auth`/`web-ui`, `spa` sin ninguno) abortan la generación.
+- **No verificado / limitaciones:** validación de audiencia; `spring.docker.compose.enabled=true` levantando Keycloak solo (las pruebas usaron `--spring.docker.compose.enabled=false`); proveedor real del banco; tokens en `sessionStorage` (riesgo XSS aceptado y documentado); sin bloqueo por intentos ni revocación en `jwt-auth`.

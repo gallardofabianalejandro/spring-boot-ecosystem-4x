@@ -141,6 +141,28 @@ class SecurityAutoConfigurationTest {
                         .isEqualTo(SecurityProperties.Mode.API_KEY));
     }
 
+    @Test
+    void whenModeOidc_thenApiKeyFilterIsNotRegisteredEvenIfEnabled() {
+        contextRunner
+                .withPropertyValues(
+                        "app.infra.security.mode=oidc",
+                        "app.infra.security.api-key.enabled=true",
+                        "app.infra.security.api-key.value=test-key"
+                )
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(ApiKeyAuthFilter.class);
+                });
+    }
+
+    @Test
+    void whenModeOidcWithEnumSpelling_thenStillRecognised() {
+        contextRunner
+                .withPropertyValues("app.infra.security.mode=OIDC")
+                .run(context -> assertThat(context.getBean(SecurityProperties.class).mode())
+                        .isEqualTo(SecurityProperties.Mode.OIDC));
+    }
+
     @Configuration
     static class CustomFilterConfig {
 

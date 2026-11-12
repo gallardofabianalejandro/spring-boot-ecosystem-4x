@@ -13,6 +13,10 @@ app:
   web:
     username: test
     password: test
+#if( $caps.contains(",oidc-auth,") )
+  oidc:
+    issuer-uri: http://localhost:8180/realms/ecosystem
+#end
 #if( $caps.contains(",jwt-auth,") )
   auth:
     secure-cookie: false

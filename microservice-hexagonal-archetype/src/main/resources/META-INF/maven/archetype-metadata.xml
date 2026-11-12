@@ -69,6 +69,18 @@
             </includes>
         </fileSet>
         <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>local</directory>
+            <includes>
+                <include>**/*.json</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>frontend-oidc</directory>
+            <includes>
+                <include>**/*</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
             <directory>.mvn</directory>
             <includes>
                 <include>maven.config</include>

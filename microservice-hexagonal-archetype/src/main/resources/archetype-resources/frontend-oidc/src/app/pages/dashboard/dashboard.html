@@ -1,0 +1,19 @@
+<section>
+  <h1 class="text-2xl font-bold">Dashboard</h1>
+  @if (auth.user(); as user) {
+    <p class="mt-4">Sesión iniciada como <strong>{{ user.username }}</strong>.</p>
+  }
+  @if (serverView(); as view) {
+    <p class="mt-3 text-sm text-slate-600">El servidor te reconoce como <strong>{{ view.username }}</strong> con los roles:</p>
+    <ul class="mt-2 flex flex-wrap gap-2">
+      @for (role of view.roles; track role) {
+        <li class="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium">{{ role }}</li>
+      } @empty {
+        <li class="text-xs text-slate-500">(ninguno)</li>
+      }
+    </ul>
+  }
+  @if (error(); as message) {
+    <p role="alert" class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+  }
+</section>

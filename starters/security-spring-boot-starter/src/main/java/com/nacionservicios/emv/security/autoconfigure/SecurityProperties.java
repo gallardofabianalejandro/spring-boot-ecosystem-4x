@@ -20,7 +20,8 @@ public record SecurityProperties(
     /** Mecanismo de autenticación activo. Solo uno a la vez. */
     public enum Mode {
         API_KEY,
-        JWT
+        JWT,
+        OIDC
     }
 
     public record ApiKey(

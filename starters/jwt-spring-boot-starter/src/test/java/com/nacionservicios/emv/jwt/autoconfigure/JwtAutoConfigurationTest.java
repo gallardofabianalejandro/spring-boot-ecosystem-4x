@@ -44,6 +44,15 @@ class JwtAutoConfigurationTest {
     }
 
     @Test
+    void whenModeOidc_thenNothingJwtRegistered() {
+        runner.withPropertyValues("app.infra.security.mode=oidc", SECRET).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(JwtTokenService.class);
+            assertThat(context).doesNotHaveBean(JwtAuthFilter.class);
+        });
+    }
+
+    @Test
     void whenModeJwtWithoutSecret_thenContextFails() {
         runner.withPropertyValues("app.infra.security.mode=jwt")
                 .run(context -> assertThat(context).hasFailed());

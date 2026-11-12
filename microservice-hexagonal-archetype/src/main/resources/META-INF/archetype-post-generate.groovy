@@ -20,8 +20,11 @@ if (caps.contains(",jwt-auth,") && !caps.contains(",persistence,")) {
     throw new IllegalStateException("jwt-auth requiere la capacidad persistence (usuarios en base de datos)")
 }
 
-if (caps.contains(",spa,") && !caps.contains(",jwt-auth,")) {
-    throw new IllegalStateException("spa requiere la capacidad jwt-auth (el front se autentica contra /api/auth)")
+if (caps.contains(",spa,") && !caps.contains(",jwt-auth,") && !caps.contains(",oidc-auth,")) {
+    throw new IllegalStateException("spa requiere jwt-auth (login propio) u oidc-auth (proveedor OIDC)")
+}
+if (caps.contains(",oidc-auth,") && (caps.contains(",jwt-auth,") || caps.contains(",web-ui,"))) {
+    throw new IllegalStateException("oidc-auth es excluyente con jwt-auth y web-ui: todas definen como se autentica la web")
 }
 
 // Archivos de la capacidad web-ui: se generan siempre y se borran si no se eligio.
@@ -62,12 +65,29 @@ if (!caps.contains(",jwt-auth,")) {
         "src/main/java/${pkg}/api/request/LoginRequest.java",
         "src/main/java/${pkg}/api/request/RegisterRequest.java",
         "src/main/java/${pkg}/api/response/AccessTokenResponse.java",
-        "src/main/java/${pkg}/api/response/MeResponse.java",
         "src/main/resources/db",
         "src/test/java/${pkg}/domain/AuthUseCaseImplTest.java",
         "src/test/java/${pkg}/api/AuthApiTest.java",
         "src/test/java/${pkg}/api/RegistrationApiTest.java",
         "src/test/java/${pkg}/AuthFlowIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// MeResponse la usan jwt-auth y oidc-auth.
+if (!caps.contains(",jwt-auth,") && !caps.contains(",oidc-auth,")) {
+    removePath(dir.resolve("src/main/java/${pkg}/api/response/MeResponse.java").toFile())
+}
+
+// Archivos de la capacidad oidc-auth: idem.
+if (!caps.contains(",oidc-auth,")) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/OidcSecurityConfig.java",
+        "src/main/java/${pkg}/infrastructure/config/OidcClientProperties.java",
+        "src/main/java/${pkg}/api/rest/MeController.java",
+        "src/main/java/${pkg}/api/rest/OidcConfigController.java",
+        "src/main/java/${pkg}/api/response/OidcConfigResponse.java",
+        "src/test/java/${pkg}/api/OidcApiTest.java",
+        "local",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
@@ -86,8 +106,24 @@ if (!caps.contains(",spa,")) {
 } else {
     // El empaquetado descarta .gitignore: viaja como _gitignore. Y el titulo se reemplaza por el artifactId.
     Files.move(dir.resolve("frontend/_gitignore"), dir.resolve("frontend/.gitignore"), StandardCopyOption.REPLACE_EXISTING)
+    // Variante OIDC del front: se superponen sus archivos y se borran los que ya no aplican (registro y refresh propios).
+    def overlay = dir.resolve("frontend-oidc")
+    if (caps.contains(",oidc-auth,") && overlay.toFile().exists()) {
+        Files.walk(overlay).filter { Files.isRegularFile(it) }.each { src ->
+            def target = dir.resolve("frontend").resolve(overlay.relativize(src).toString())
+            Files.createDirectories(target.parent)
+            Files.copy(src, target, StandardCopyOption.REPLACE_EXISTING)
+        }
+        [
+            "frontend/src/app/pages/register",
+            "frontend/src/app/interceptors/refresh-token.interceptor.ts",
+        ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+    }
     ["frontend/src/index.html", "frontend/src/app/components/navbar/navbar.html"].each { rel ->
         def f = dir.resolve(rel).toFile()
         f.text = f.text.replace("Spring Boot + Angular App", request.artifactId)
     }
 }
+
+// La superposicion OIDC se borra siempre: ya se aplico o no corresponde.
+removePath(dir.resolve("frontend-oidc").toFile())

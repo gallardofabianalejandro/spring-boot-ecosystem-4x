@@ -1,3 +1,4 @@
+#set( $caps = ",${capabilities}," )
 package ${package};
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,6 +47,10 @@ class SpaServingIntegrationTest {
         mockMvc.perform(get("/" + script.group(1))).andExpect(status().isOk());
 
         mockMvc.perform(get("/dashboard")).andExpect(forwardedUrl("/index.html"));
+#if( $caps.contains(",oidc-auth,") )
+        mockMvc.perform(get("/api/me")).andExpect(status().isUnauthorized());
+#else
         mockMvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+#end
     }
 }

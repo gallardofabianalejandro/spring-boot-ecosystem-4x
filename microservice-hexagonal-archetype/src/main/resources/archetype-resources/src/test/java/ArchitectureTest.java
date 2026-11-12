@@ -73,6 +73,10 @@ class ArchitectureTest {
                 // HttpSecurity.build() declara throws Exception: no se puede evitar en la config de seguridad.
                 .excludeClasses("${package}.infrastructure.config.JwtSecurityConfig")
 #end
+#if( $caps.contains(",oidc-auth,") )
+                // HttpSecurity.build() declara throws Exception: no se puede evitar en la config de seguridad.
+                .excludeClasses("${package}.infrastructure.config.OidcSecurityConfig")
+#end
                 .java(java -> java.noUsageOfDeprecatedAPIs()
                         .methodsShouldNotDeclareGenericExceptions()
                         .utilityClassesShouldBeFinalAndHavePrivateConstructor()
