@@ -1,0 +1,27 @@
+# Dependencias locales del ecosistema para pruebas manuales. SOLO DESARROLLO, no usar en produccion.
+# Uso: docker compose -f docker-local/compose.yml up -d keycloak     (o: task / make -C docker-local up)
+name: ecosystem-local
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8180:8080"   # 8180 en el host para no chocar con los servicios que usan 8080
+    volumes:
+      - ./keycloak/ecosystem-realm.json:/opt/keycloak/data/import/ecosystem-realm.json:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
