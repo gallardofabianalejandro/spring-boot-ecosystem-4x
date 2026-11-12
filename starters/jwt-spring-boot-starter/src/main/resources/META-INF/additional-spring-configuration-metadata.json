@@ -1,0 +1,38 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.jwt.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el starter JWT. Ademas requiere app.infra.security.mode=jwt.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Clave HS256 de firma, minimo 32 bytes. REQUERIDA con mode=jwt. NUNCA hardcodear: Secret Manager o variable de entorno."
+    },
+    {
+      "name": "app.infra.jwt.issuer",
+      "type": "java.lang.String",
+      "description": "Emisor (claim iss). Un token de otro emisor se rechaza.",
+      "defaultValue": "ecosystem"
+    },
+    {
+      "name": "app.infra.jwt.access-token-ttl",
+      "type": "java.time.Duration",
+      "description": "Vida del access token.",
+      "defaultValue": "15m"
+    },
+    {
+      "name": "app.infra.jwt.refresh-token-ttl",
+      "type": "java.time.Duration",
+      "description": "Vida del refresh token.",
+      "defaultValue": "7d"
+    },
+    {
+      "name": "app.infra.jwt.excluded-paths",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Rutas que no requieren token. Deben llevar / inicial."
+    }
+  ]
+}

@@ -7,6 +7,12 @@
       "defaultValue": true
     },
     {
+      "name": "app.infra.security.mode",
+      "type": "com.nacionservicios.emv.security.autoconfigure.SecurityProperties$Mode",
+      "description": "Mecanismo de autenticación activo, uno solo a la vez: api-key o jwt. Un valor inválido hace fallar el arranque.",
+      "defaultValue": "api-key"
+    },
+    {
       "name": "app.infra.security.api-key.enabled",
       "type": "java.lang.Boolean",
       "description": "Activa la autenticación por API-Key. Solo aplica si apiKey.value está configurado.",

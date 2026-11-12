@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -17,6 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * 2. Es una aplicación web (ConditionalOnWebApplication)
  * 3. La propiedad app.infra.security.enabled = true
  * 4. No hay un ApiKeyAuthFilter customizado (ConditionalOnMissingBean)
+ * 5. app.infra.security.mode = api-key (default). Con mode=jwt el filtro api-key nunca se registra.
  *
  * Nota: El filtro se registra solo si apiKey.enabled=true y apiKey.value está configurado.
  */
@@ -27,18 +29,23 @@ import org.springframework.security.web.SecurityFilterChain;
 @ConditionalOnProperty(prefix = "app.infra.security", name = "enabled", matchIfMissing = true)
 public class SecurityAutoConfiguration {
 
-    @Bean
-    @ConditionalOnMissingBean(ApiKeyAuthFilter.class)
-    @ConditionalOnProperty(prefix = "app.infra.security.api-key", name = "enabled", havingValue = "true")
-    public ApiKeyAuthFilter apiKeyAuthFilter(SecurityProperties properties) {
-        if (properties.apiKey() == null || properties.apiKey().value() == null) {
-            throw new IllegalArgumentException(
-                    "app.infra.security.api-key.value must be configured when api-key.enabled=true");
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnSecurityMode(SecurityProperties.Mode.API_KEY)
+    static class ApiKeyModeConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(ApiKeyAuthFilter.class)
+        @ConditionalOnProperty(prefix = "app.infra.security.api-key", name = "enabled", havingValue = "true")
+        public ApiKeyAuthFilter apiKeyAuthFilter(SecurityProperties properties) {
+            if (properties.apiKey() == null || properties.apiKey().value() == null) {
+                throw new IllegalArgumentException(
+                        "app.infra.security.api-key.value must be configured when api-key.enabled=true");
+            }
+            return new ApiKeyAuthFilter(
+                    properties.apiKey().headerName(),
+                    properties.apiKey().value(),
+                    properties.apiKey().excludedPaths()
+            );
         }
-        return new ApiKeyAuthFilter(
-                properties.apiKey().headerName(),
-                properties.apiKey().value(),
-                properties.apiKey().excludedPaths()
-        );
     }
 }

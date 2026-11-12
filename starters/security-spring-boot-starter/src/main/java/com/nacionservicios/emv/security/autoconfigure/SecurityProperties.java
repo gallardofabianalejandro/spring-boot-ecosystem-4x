@@ -13,8 +13,15 @@ import java.util.List;
 @ConfigurationProperties(prefix = "app.infra.security")
 public record SecurityProperties(
         @DefaultValue("true") boolean enabled,
+        @DefaultValue("api-key") Mode mode,
         ApiKey apiKey
 ) {
+
+    /** Mecanismo de autenticación activo. Solo uno a la vez. */
+    public enum Mode {
+        API_KEY,
+        JWT
+    }
 
     public record ApiKey(
             @DefaultValue("false") boolean enabled,

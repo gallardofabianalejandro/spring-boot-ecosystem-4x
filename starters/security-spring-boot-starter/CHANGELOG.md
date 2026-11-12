@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `app.infra.security.mode` (`api-key` | `jwt`, default `api-key`): un solo mecanismo de autenticacion activo por vez (SDD-004). Con `jwt` el filtro api-key no se registra; valor invalido falla el arranque.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added

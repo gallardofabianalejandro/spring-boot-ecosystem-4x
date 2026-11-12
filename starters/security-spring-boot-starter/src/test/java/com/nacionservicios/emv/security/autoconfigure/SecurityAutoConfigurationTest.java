@@ -94,6 +94,53 @@ class SecurityAutoConfigurationTest {
                 });
     }
 
+    @Test
+    void whenModeJwt_thenApiKeyFilterIsNotRegisteredEvenIfEnabled() {
+        contextRunner
+                .withPropertyValues(
+                        "app.infra.security.mode=jwt",
+                        "app.infra.security.api-key.enabled=true",
+                        "app.infra.security.api-key.value=test-key"
+                )
+                .run(context -> assertThat(context).doesNotHaveBean(ApiKeyAuthFilter.class));
+    }
+
+    @Test
+    void whenModeApiKeyExplicit_thenRegistersFilter() {
+        contextRunner
+                .withPropertyValues(
+                        "app.infra.security.mode=api-key",
+                        "app.infra.security.api-key.enabled=true",
+                        "app.infra.security.api-key.value=test-key"
+                )
+                .run(context -> assertThat(context).hasSingleBean(ApiKeyAuthFilter.class));
+    }
+
+    @Test
+    void whenModeUsesEnumSpelling_thenStillRecognised() {
+        contextRunner
+                .withPropertyValues(
+                        "app.infra.security.mode=API_KEY",
+                        "app.infra.security.api-key.enabled=true",
+                        "app.infra.security.api-key.value=test-key"
+                )
+                .run(context -> assertThat(context).hasSingleBean(ApiKeyAuthFilter.class));
+    }
+
+    @Test
+    void whenModeInvalid_thenContextFailsToStart() {
+        contextRunner
+                .withPropertyValues("app.infra.security.mode=basic")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void whenModeNotSet_thenDefaultsToApiKey() {
+        contextRunner.run(context ->
+                assertThat(context.getBean(SecurityProperties.class).mode())
+                        .isEqualTo(SecurityProperties.Mode.API_KEY));
+    }
+
     @Configuration
     static class CustomFilterConfig {
 

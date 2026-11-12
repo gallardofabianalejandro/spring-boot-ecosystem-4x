@@ -125,7 +125,8 @@
       "provides": [
         "api-key-auth",
         "oauth2-resource-server",
-        "cors"
+        "cors",
+        "auth-mode-switch"
       ],
       "propertyPrefix": "app.infra.security",
       "requiredConfig": [],
@@ -137,6 +138,33 @@
       "docs": "starters/security-spring-boot-starter/README.md",
       "companions": [
         "org.springframework.boot:spring-boot-starter-security"
+      ],
+      "compose": null
+    },
+    {
+      "id": "jwt",
+      "starter": "com.nacionservicios.emv:jwt-spring-boot-starter",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "jwt-access-refresh-tokens",
+        "jwt-auth-filter"
+      ],
+      "propertyPrefix": "app.infra.jwt",
+      "requiredConfig": [
+        "app.infra.security.mode=jwt",
+        "app.infra.jwt.secret"
+      ],
+      "requires": [
+        "core",
+        "security"
+      ],
+      "conflictsWith": [],
+      "testcontainer": null,
+      "docs": "starters/jwt-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-security",
+        "org.springframework.security:spring-security-oauth2-jose"
       ],
       "compose": null
     },

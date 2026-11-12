@@ -65,3 +65,12 @@ curl -H "X-API-Key: tu-clave" http://localhost:8080/api/data
 - `spring-boot-starter-security` ahora `optional=true`.
 - `@ConfigurationProperties` como patrón único (no `@Value`).
 - Prefijo unificado: `app.infra.security` (antes disperso).
+
+## Modo de autenticacion (`app.infra.security.mode`)
+
+Un solo mecanismo activo por vez: `api-key` (default) o `jwt` (starter `jwt-spring-boot-starter`).
+Con `mode=jwt` el filtro api-key no se registra aunque `api-key.enabled=true`. Un valor invalido hace
+fallar el arranque. Se acepta `api-key` y `API_KEY`.
+
+Nota: los `excluded-paths` por defecto del filtro api-key no llevan `/` inicial y por eso no excluyen
+ninguna ruta real (el `getRequestURI()` empieza con `/`). Para excluir rutas, configurarlas con `/`.
