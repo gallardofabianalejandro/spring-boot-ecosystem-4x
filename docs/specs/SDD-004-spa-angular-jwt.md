@@ -1,6 +1,6 @@
 # SDD-004 — Capacidades `spa` (Angular + Tailwind) y `jwt-auth`
 
-Estado: BORRADOR, pendiente de aprobación (2026-11-12). Continúa SDD-002 (que dejó `spa` como opción futura).
+Estado: APROBADO (2026-11-12), decisiones de la sección 5 cerradas. Continúa SDD-002 (que dejó `spa` como opción futura).
 Stack: Java 25 / Boot 4.1.x / Maven. Referencia: `progen` (sivaprasadreddy), generador de proyectos Spring Boot.
 
 ## 1. Objetivo
@@ -20,7 +20,7 @@ manteniendo la arquitectura hexagonal del archetype. Hoy solo existe `web-ui` (T
 - **Capacidad `jwt-auth`**: usuarios con registro y login, access token corto en header `Authorization: Bearer`,
   refresh token en cookie `HttpOnly`, `/api/auth/me`.
   - Starter nuevo `jwt-spring-boot-starter`: firma/validación de tokens, filtro, properties `app.infra.jwt.*`.
-    Decisión pendiente: jjwt (como progen) o Nimbus de Spring Security (ya viene con Boot, una dependencia menos).
+    Librería: Nimbus de Spring Security (ya viene con Boot, sin dependencia externa que versionar).
   - Archetype: dominio `User` y puertos, casos de uso `RegisterUser`/`Login`/`RefreshToken`, adaptador JPA en
     `infrastructure/persistence`, controller en `api/rest`, migración Flyway de la tabla de usuarios.
   - Hash de contraseñas con BCrypt. Sin secreto de firma por defecto: `JWT_SECRET` es obligatorio fuera del perfil
@@ -34,17 +34,25 @@ manteniendo la arquitectura hexagonal del archetype. Hoy solo existe `web-ui` (T
 React/Vue, SSR de Angular, OAuth2/OIDC, roles y permisos más allá de `USER`/`ADMIN`, recuperación de contraseña,
 MFA, revocación de refresh tokens (lista negra), módulo de administración de usuarios.
 
-## 5. Decisiones abiertas
-1. jjwt o Nimbus (ver sección 3).
-2. Refresh token en cookie `HttpOnly` + `SameSite=Strict` (propuesta) frente a `localStorage`. La cookie evita robo
-   por XSS; obliga a pensar en CSRF solo para `/api/auth/refresh`.
-3. Convivencia con `security` (api-key): propuesta, compatibles — api-key para clientes máquina, JWT para
-   usuarios; hay que definir el orden de los filtros y probarlo.
-4. Registro abierto o solo por administrador. Propuesta: abierto en `local`, desactivado por defecto en producción.
+## 5. Decisiones tomadas
+1. **Librería JWT:** Nimbus (Spring Security). No jjwt; el código de progen se adapta, no se copia.
+2. **Refresh token:** cookie `HttpOnly` + `SameSite=Strict`. El access token (corto) viaja en el header. CSRF solo
+   se refuerza en `/api/auth/refresh`.
+3. **Autenticación: un solo mecanismo activo por vez, elegido por configuración.** Property única
+   `app.infra.security.mode` con valores `api-key` o `jwt` (default `api-key`, compatible con lo actual).
+   - Con `mode=api-key` se registra `ApiKeyAuthFilter` (sigue exigiendo `api-key.enabled=true`, sin cambios) y no
+     se registra nada de JWT.
+   - Con `mode=jwt` se registra el filtro JWT y no el api-key.
+   - Un valor inválido hace fallar el arranque. Nunca hay dos filtros de autenticación a la vez.
+   - `spa` fuerza `mode=jwt`. El switch vive en el starter `security`; `jwt-spring-boot-starter` queda
+     condicionado a `mode=jwt`.
+4. **Registro de usuarios:** abierto en el perfil `local`, desactivado por defecto en producción
+   (`app.jwt.registration.enabled`). En producción los usuarios los crea un administrador.
 
 ## 6. Criterios de aceptación
 1. Sin `spa`/`jwt-auth` el servicio generado es idéntico al actual (sin `frontend/`, sin Node en el build).
-2. `jwt-auth`: `mvn verify` en verde con `ArchitectureTest`; registro, login, refresh y `/me` con tests
+2. `jwt-auth`: `mvn verify` en verde con `ArchitectureTest`; `mode=api-key` y `mode=jwt` activan cada uno
+   solo su filtro (test de contexto para ambos y para un valor inválido); registro, login, refresh y `/me` con tests
    `@WebMvcTest` y de integración con Testcontainers; token vencido o alterado devuelve 401.
 3. La app no arranca en producción sin `JWT_SECRET`.
 4. `spa`: `mvn verify` construye el front y `ng test` (Vitest) pasa; la jar sirve `/` y reenvía rutas del SPA;
