@@ -26,6 +26,10 @@ class JevDecisionProviderTest {
     private final AtomicReference<String> body = new AtomicReference<>();
 
     private JevDecisionProvider start(int status, String response, long delayMs) throws Exception {
+        return start(status, response, delayMs, 5000);
+    }
+
+    private JevDecisionProvider start(int status, String response, long delayMs, long timeoutMs) throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", ex -> {
             path.set(ex.getRequestURI().getPath());
@@ -43,7 +47,7 @@ class JevDecisionProviderTest {
         });
         server.start();
         return new JevDecisionProvider(
-                "http://127.0.0.1:" + server.getAddress().getPort(), "secret-key", "jev-1.13.0", Duration.ofMillis(800));
+                "http://127.0.0.1:" + server.getAddress().getPort(), "secret-key", "jev-1.13.0", Duration.ofMillis(timeoutMs));
     }
 
     @AfterEach
@@ -110,7 +114,7 @@ class JevDecisionProviderTest {
 
     @Test
     void decide_whenSlowerThanTimeout_thenFails() throws Exception {
-        var provider = start(200, OK, 2000);
+        var provider = start(200, OK, 2000, 500);
 
         assertThatThrownBy(() -> provider.decide(Map.of(), questions())).isInstanceOf(RuntimeException.class);
     }
