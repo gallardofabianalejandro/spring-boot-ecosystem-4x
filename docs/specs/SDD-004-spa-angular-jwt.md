@@ -86,6 +86,18 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 - No verificado: la imagen Docker del servicio con `spa` (build no-alpine) y `ng serve` con el proxy a 8080; tampoco hay tests de componentes para login/dashboard/navbar (sí para registro).
 
 ## 10. Hallazgos durante la fase 4
-- **El `Dockerfile` multi-etapa del archetype está roto para todos los servicios** (con o sin `jwt-auth`/`spa`): dentro del contenedor Maven no resuelve `platform-parent`, `platform-bom` ni los starters, que solo están en el `~/.m2` local. Es previo a esta fase; se detectó al intentar verificar la imagen de `spa`. Solución de fondo pendiente: publicar los artefactos en un repositorio Maven (GitHub Packages, Artifactory del banco, etc.) — decisión del usuario. Mientras tanto, `jib:dockerBuild` sí funciona y es lo que usa el CI. El `Dockerfile` ahora lo advierte en su cabecera.
+- **El `Dockerfile` multi-etapa del archetype estaba roto para todos los servicios** (con o sin `jwt-auth`/`spa`): dentro del contenedor Maven no resolvía `platform-parent`, `platform-bom` ni los starters, que solo existían en el `~/.m2` local. Se detectó al intentar verificar la imagen de `spa`. **Resuelto (2026-11-12)** publicando el ecosistema en GitHub Packages (ver sección 11).
 - `deployment/base` no define `DB_USERNAME`/`DB_PASSWORD`: en producción un servicio con `persistence` usaría los defaults `postgres/postgres` de `application.yml` salvo que se agreguen. Previo a SDD-004; sin corregir.
 - El CI (`ci.yml`) no necesita cambios para `spa`: `mvn verify` ya instala Node vía `frontend-maven-plugin`. No hay caché de Node entre corridas (se descarga cada vez).
+
+## 11. Publicación en GitHub Packages (2026-11-12)
+Decisión: GitHub Packages del repo privado, publicado por un workflow al crear un tag `vX.Y.Z` (corre en GitHub, no en máquinas locales). Documentación operativa: `docs/PUBLICAR_Y_CONSUMIR.md`.
+- `platform-parent` declara `distributionManagement`; el agregador raíz no se publica (`maven.deploy.skip`).
+- `tools/set_version.py` (6 tests) fija la versión en los 34 archivos que la repiten a mano (poms, plantilla del servicio, `.platform.json`, `catalog.json`, agente); `mvn versions:set` no alcanza.
+- Los servicios generados traen `.mvn/settings.xml` (sin secretos; usuario y token por variables de entorno `GH_PACKAGES_USER` / `GH_PACKAGES_TOKEN`) y `.mvn/maven.config`, porque Maven solo resuelve el `<parent>` con repositorios del `settings.xml`, nunca con los del `pom`. También `.dockerignore`.
+- `Dockerfile`: el token viaja como secreto de BuildKit (`--secret id=GH_PACKAGES_TOKEN,env=...`).
+- **Verificado por simulación, sin token**: copia del árbol con versión `2.0.0`, `mvn deploy` a un repositorio de archivos (28 artefactos: parent, BOM, 25 starters y archetype), servido por HTTP; generación del servicio desde ese repositorio con caché de Maven vacía; `mvn test` con caché vacía (32 tests, 32 descargas); `docker build` multi-etapa con el secreto (imagen de 448 MB, el token no queda en las capas).
+- **Error propio atrapado por la simulación**: `-s .mvn/settings.xml` en una sola línea de `maven.config` se interpreta como un argumento con espacio inicial (`\ .mvn\settings.xml`) y Maven no encuentra el archivo; opción y valor van en líneas separadas.
+- **NO verificado**: la autenticación real con GitHub (token clásico con `read:packages`, y que GitHub Packages acepte ese formato de `settings.xml`); el workflow `publish.yml` en GitHub (Java 25 en `setup-java`, tests con Testcontainers en el runner); el consumo desde el CI de otro repositorio (`PACKAGES_TOKEN`); IntelliJ leyendo `.mvn/maven.config`.
+- Limitación: `-s` reemplaza el `~/.m2/settings.xml` del usuario para ese proyecto.
+- Versionado: el repo sigue en `2.0.0-SNAPSHOT`; las versiones fijas existen solo como tags.

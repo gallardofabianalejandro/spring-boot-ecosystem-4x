@@ -24,6 +24,16 @@
         starters queda siempre en manos del consumidor (ver platform-bom).
     </description>
 
+    <!-- Destino de `mvn deploy`: GitHub Packages del repo (privado). Ver docs/PUBLICAR_Y_CONSUMIR.md.
+         El id `github` debe coincidir con el <server> del settings.xml (usuario + token). -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/gallardofabianalejandro/spring-boot-ecosystem-4x</url>
+        </repository>
+    </distributionManagement>
+
     <properties>
         <!-- Baseline fijo en 25 (LTS, sep-2025). Java 26 (mar-2026) es non-LTS:
              sin soporte extendido, no es baseline de una plataforma compartida. -->

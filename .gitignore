@@ -17,3 +17,7 @@ Thumbs.db
 
 # Archetype integration test scratch
 microservice-hexagonal-archetype/archetype-post-integration-test.groovy
+
+# Python
+__pycache__/
+*.pyc

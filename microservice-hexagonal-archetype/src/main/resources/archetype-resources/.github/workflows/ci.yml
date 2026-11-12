@@ -15,6 +15,10 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    env:
+      # Lectura de platform-parent/starters desde GitHub Packages (.mvn/settings.xml). Crear el secreto PACKAGES_TOKEN.
+      GH_PACKAGES_USER: ${symbol_dollar}{{ github.actor }}
+      GH_PACKAGES_TOKEN: ${symbol_dollar}{{ secrets.PACKAGES_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 

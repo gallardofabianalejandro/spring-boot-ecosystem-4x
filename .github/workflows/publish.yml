@@ -1,0 +1,39 @@
+name: Publish
+
+# Publica parent, BOM, starters y archetype en GitHub Packages al crear un tag vX.Y.Z.
+# Corre en los servidores de GitHub: no consume recursos de ninguna maquina local.
+#   git tag v2.0.0 && git push origin v2.0.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Version desde el tag
+        run: python3 tools/set_version.py "${GITHUB_REF_NAME#v}"
+
+      - name: Tests de las herramientas
+        run: python3 -m unittest tools/test_set_version.py
+
+      - name: Build, tests y publicacion
+        run: mvn -B -ntp deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

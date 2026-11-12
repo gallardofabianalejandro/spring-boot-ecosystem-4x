@@ -19,6 +19,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- El agregador no es un artefacto que consuma nadie: no se publica. Los modulos heredan de platform-parent. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <!--

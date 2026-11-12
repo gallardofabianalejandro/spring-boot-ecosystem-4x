@@ -54,6 +54,7 @@
             <directory></directory>
             <includes>
                 <include>Dockerfile</include>
+                <include>.dockerignore</include>
                 <include>Makefile</include>
                 <include>README.md</include>
                 <include>CLAUDE.md</include>
@@ -65,6 +66,13 @@
                 <include>.mise.toml</include>
                 <include>renovate.json</include>
                 <include>_gitignore</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>.mvn</directory>
+            <includes>
+                <include>maven.config</include>
+                <include>settings.xml</include>
             </includes>
         </fileSet>
         <fileSet filtered="false" packaged="false" encoding="UTF-8">

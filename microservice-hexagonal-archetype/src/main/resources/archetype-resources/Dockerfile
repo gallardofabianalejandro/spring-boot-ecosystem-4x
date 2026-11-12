@@ -1,9 +1,9 @@
 #set( $caps = ",${capabilities}," )
-# ATENCION: este Dockerfile solo funciona si platform-parent, platform-bom y los starters estan publicados en un
-# repositorio Maven que el contenedor pueda alcanzar. Hoy solo existen en el ~/.m2 local, y el build falla en
-# `dependency:go-offline` con "Non-resolvable parent POM: platform-parent" (verificado 2026-11-12).
-# Mientras tanto usar `mvn jib:dockerBuild` (plugin ya en el pom, verificado: la imagen arranca y sirve la API y el SPA).
-# Multi-stage build, para pipelines que no tengan Docker-in-Docker con jib una vez publicados los artefactos.
+# Build multi-etapa. Resuelve platform-parent, el BOM y los starters desde GitHub Packages (ver docs/PUBLICAR_Y_CONSUMIR.md
+# del monorepo del ecosistema). Necesita el usuario y un token con permiso read:packages; el token viaja como secreto de
+# BuildKit y no queda en la imagen:
+#   docker build --build-arg GH_PACKAGES_USER=<usuario> --secret id=GH_PACKAGES_TOKEN,env=GH_PACKAGES_TOKEN .
+# Alternativa que no necesita contenedor de build: `mvn jib:dockerBuild`.
 #if( $caps.contains(",spa,") )
 # Imagen no-alpine: frontend-maven-plugin descarga el Node de glibc, que no corre en musl.
 FROM maven:3.9.11-eclipse-temurin-25 AS build
@@ -11,13 +11,17 @@ FROM maven:3.9.11-eclipse-temurin-25 AS build
 FROM maven:3.9.11-eclipse-temurin-25-alpine AS build
 #end
 WORKDIR /app
+ARG GH_PACKAGES_USER
+COPY .mvn ./.mvn
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -B dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 --mount=type=secret,id=GH_PACKAGES_TOKEN,env=GH_PACKAGES_TOKEN \
+    mvn -B dependency:go-offline
 COPY src ./src
 #if( $caps.contains(",spa,") )
 COPY frontend ./frontend
 #end
-RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 --mount=type=secret,id=GH_PACKAGES_TOKEN,env=GH_PACKAGES_TOKEN \
+    mvn -B -DskipTests package
 
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app

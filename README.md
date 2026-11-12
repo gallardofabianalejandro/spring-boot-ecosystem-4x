@@ -44,6 +44,7 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.1 / Java 25
 
 ## Documentación
 
+- `docs/PUBLICAR_Y_CONSUMIR.md` — cómo se publica el ecosistema en GitHub Packages y cómo lo consumen los servicios.
 - `docs/specs/SDD-001-devex-layer.md` y `SDD-002-web-ui-mail-render.md` — qué genera el archetype y cómo se verificó.
 - `docs/STARTER_CONTRACT.md` — contrato para construir un starter nuevo.
 - `catalog.json` — fuente de verdad de capacidades, dependencias compañeras y compose.
