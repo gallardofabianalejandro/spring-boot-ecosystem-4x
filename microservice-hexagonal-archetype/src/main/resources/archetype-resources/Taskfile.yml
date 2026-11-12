@@ -1,7 +1,11 @@
+#set( $caps = ",${capabilities}," )
 version: '3'
 
 vars:
   MVN: '{{if eq OS "windows"}}mvn.cmd{{else}}mvn{{end}}'
+#if( $caps.contains(",spa,") )
+  NPM: '{{if eq OS "windows"}}npm.cmd{{else}}npm{{end}}'
+#end
   IMAGE_NAME: '{{default "gallardofabian/${artifactId}" .IMAGE_NAME}}'
   VERSION:
     sh: '{{.MVN}} -B -q help:evaluate -Dexpression=project.version -DforceStdout'
@@ -67,6 +71,26 @@ tasks:
     cmds:
       - kubectl apply -k deployment/base
 
+#if( $caps.contains(",spa,") )
+  front_install:
+    desc: Instala las dependencias del front (npm ci). Requiere Node 24 (mise install)
+    dir: frontend
+    cmds:
+      - "{{.NPM}} ci"
+
+  front_dev:
+    desc: Front con recarga en vivo en http://localhost:4200 (proxy de /api al backend en 8080)
+    dir: frontend
+    cmds:
+      - "{{.NPM}} start"
+
+  front_test:
+    desc: Tests de Angular (Vitest)
+    dir: frontend
+    cmds:
+      - "{{.NPM}} test -- --watch=false"
+
+#end
   clean:
     desc: Limpia target/
     cmds:

@@ -754,8 +754,8 @@
         "el archetype aborta si falta jwt-auth; web-ui queda excluido por jwt-auth",
         "mvn verify descarga Node 24.15 y hace npm ci: usar -Dskip.frontend=true para saltear el front",
         "la lista de rutas del SPA esta duplicada en frontend/src/app/app.routes.ts y api/spa/AngularForwardController",
-        "Dockerfile con spa usa imagen no-alpine para el build (el Node de glibc no corre en musl): NO verificado",
-        "la autenticacion del front esta aislada en AuthService + 2 interceptores: cambiar a Keycloak/OIDC reescribe esos archivos, no las paginas"
+        "la autenticacion del front esta aislada en AuthService + 2 interceptores: cambiar a Keycloak/OIDC reescribe esos archivos, no las paginas",
+        "imagen: usar mvn jib:dockerBuild (verificado con spa). El Dockerfile multi-etapa falla en TODOS los servicios mientras platform-parent/starters no esten publicados en un repositorio Maven alcanzable"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
     }

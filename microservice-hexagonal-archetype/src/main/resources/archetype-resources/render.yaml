@@ -15,6 +15,10 @@ services:
       - key: WEB_PASSWORD
         generateValue: true
 #end
+#if( $caps.contains(",jwt-auth,") )
+      - key: JWT_SECRET
+        generateValue: true
+#end
 #if( $caps.contains(",persistence,") )
       - key: DB_HOST
         fromDatabase:

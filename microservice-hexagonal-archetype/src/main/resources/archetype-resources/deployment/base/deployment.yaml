@@ -1,3 +1,4 @@
+#set( $caps = ",${capabilities}," )
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -30,6 +31,15 @@ spec:
           envFrom:
             - configMapRef:
                 name: ${artifactId}-config
+#if( $caps.contains(",jwt-auth,") )
+          env:
+            # El Secret no se versiona: crearlo antes de desplegar (ver README, seccion Autenticacion).
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: ${artifactId}-secrets
+                  key: JWT_SECRET
+#end
           resources:
             requests:
               cpu: 250m
