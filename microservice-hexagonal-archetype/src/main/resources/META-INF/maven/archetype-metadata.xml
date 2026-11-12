@@ -61,6 +61,7 @@
                 <include>render.yaml</include>
                 <include>.platform.json</include>
                 <include>.sdkmanrc</include>
+                <include>.mise.toml</include>
                 <include>renovate.json</include>
                 <include>_gitignore</include>
             </includes>

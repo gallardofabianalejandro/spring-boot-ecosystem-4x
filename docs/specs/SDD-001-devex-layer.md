@@ -23,7 +23,7 @@ lógica de negocio a cada proyecto (esa sigue viviendo en los starters).
 | Taskfile | `Taskfile.yml`: format, test, verify, build_image, start/stop/restart, local-up/down. Compatible Windows (mvnw.cmd). |
 | Spotless | plugin Maven + palantir-java-format, `spotless:apply` en `task test`. |
 | ArchUnit/Taikai | test que impone la hexagonal (domain sin deps externas, sin `infrastructure` desde `domain`, sin Lombok en domain). |
-| SDKMAN | `.sdkmanrc` con `java=25-tem` y maven. |
+| SDKMAN / mise | `.sdkmanrc` con `java=25-tem` y maven (Linux/Mac); `.mise.toml` con las mismas versiones (Windows, mise no lee maven desde `.sdkmanrc`). |
 | Compose local | `compose.yml` armado según `testcontainer` de cada capacidad del catálogo + `spring-boot-docker-compose`. |
 | Testcontainers dev | `TestApplication` con `@ServiceConnection` por capacidad (`SpringApplication.from(...).with(...)`). |
 | GitHub Actions | build/verify en push y PR (Java 25, caché Maven). |

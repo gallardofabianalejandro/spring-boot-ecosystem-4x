@@ -39,10 +39,16 @@ ${symbol_pound}${symbol_pound} Qué trae el entorno
 | `ArchitectureTest` | ArchUnit + Taikai: hexagonal, sin `@Autowired` en campos, sin ciclos |
 | `deployment/base` | kustomize (ConfigMap, Deployment no-preemptible, Service) |
 | `render.yaml` | Blueprint de Render para pruebas (usa `PORT`) |
-| `.github/workflows/ci.yml`, `renovate.json`, `.sdkmanrc` | CI, actualización de dependencias, JDK |
+| `.github/workflows/ci.yml`, `renovate.json`, `.sdkmanrc`, `.mise.toml` | CI, actualización de dependencias, JDK+Maven (`.sdkmanrc` para Linux/Mac con SDKMAN, `.mise.toml` para Windows con mise) |
 
 Cobertura JaCoCo por capa (domain 90 / application 80 / infrastructure 60 / api 70) en modo advertencia
 (`haltOnFailure=false`): pasar a `true` cuando el servicio tenga cobertura real.
+
+**JDK en Windows (sin WSL):** instalar [mise](https://mise.jdx.dev) (`winget install jdx.mise`) y correr
+`mise install` en la raíz del servicio. En IntelliJ 2026.1+ el plugin
+[Mise](https://plugins.jetbrains.com/plugin/24904-mise) debería fijar el SDK del proyecto desde la config
+de mise. Sin probar todavía: si no detecta `.mise.toml` (con punto), elegir el JDK a mano en
+Project Structure → SDK (`%LOCALAPPDATA%\mise\installs\java\`).
 
 ${symbol_pound}${symbol_pound} Agregar un starter
 
