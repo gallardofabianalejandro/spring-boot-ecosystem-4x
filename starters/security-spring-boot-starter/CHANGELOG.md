@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- `excluded-paths` por defecto del filtro api-key no excluian ninguna ruta (sin `/` inicial frente a `getRequestURI()`). Defaults corregidos y patrones configurados sin `/` se normalizan.
+
 ### Added
 - `app.infra.security.mode` (`api-key` | `jwt`, default `api-key`): un solo mecanismo de autenticacion activo por vez (SDD-004). Con `jwt` el filtro api-key no se registra; valor invalido falla el arranque.
 

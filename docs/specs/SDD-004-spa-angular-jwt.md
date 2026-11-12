@@ -67,5 +67,5 @@ MFA, revocación de refresh tokens (lista negra), módulo de administración de 
 4. Integración: catalog, `render.yaml`, `Dockerfile`, README, agente `platform-architect`, prueba end-to-end generando un proyecto.
 
 ## 8. Hallazgos durante la fase 1
-- Los `excluded-paths` por defecto del filtro api-key (`security`) no llevan `/` inicial y no excluyen ninguna ruta real (verificado con una sonda). Falla del lado seguro. Sin corregir; el starter JWT usa `/` inicial.
+- Los `excluded-paths` por defecto del filtro api-key (`security`) no llevan `/` inicial y no excluyen ninguna ruta real (verificado con una sonda). Falla del lado seguro. **Corregido (2026-11-12)**: defaults con `/` inicial y normalización de patrones configurados sin `/`, con 4 tests nuevos.
 - El filtro JWT deja la autenticación en el `SecurityContext` como lo hace el filtro api-key; la integración con una `SecurityFilterChain` de Spring Security corresponde a la fase 2.

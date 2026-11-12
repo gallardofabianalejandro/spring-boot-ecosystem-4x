@@ -28,14 +28,14 @@ public record SecurityProperties(
             @DefaultValue("X-API-Key") String headerName,
             String value,
             @DefaultValue({
-                "swagger-ui.html",
-                "swagger-ui/**",
-                "v3/api-docs/**",
-                "swagger-resources/**",
-                "webjars/**",
-                "swagger-ui/index.html",
-                "v3/api-docs.yaml",
-                "actuator/**"
+                "/swagger-ui.html",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/swagger-resources/**",
+                "/webjars/**",
+                "/swagger-ui/index.html",
+                "/v3/api-docs.yaml",
+                "/actuator/**"
             }) List<String> excludedPaths
     ) {
     }

@@ -33,7 +33,7 @@
       "name": "app.infra.security.api-key.excluded-paths",
       "type": "java.util.List<java.lang.String>",
       "description": "Rutas que NO requieren API-Key (ej: swagger-ui, actuator, etc).",
-      "defaultValue": ["swagger-ui.html", "swagger-ui/**", "v3/api-docs/**", "swagger-resources/**", "webjars/**", "swagger-ui/index.html", "v3/api-docs.yaml", "actuator/**"]
+      "defaultValue": ["/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**", "/swagger-ui/index.html", "/v3/api-docs.yaml", "/actuator/**"]
     }
   ]
 }

@@ -72,5 +72,5 @@ Un solo mecanismo activo por vez: `api-key` (default) o `jwt` (starter `jwt-spri
 Con `mode=jwt` el filtro api-key no se registra aunque `api-key.enabled=true`. Un valor invalido hace
 fallar el arranque. Se acepta `api-key` y `API_KEY`.
 
-Nota: los `excluded-paths` por defecto del filtro api-key no llevan `/` inicial y por eso no excluyen
-ninguna ruta real (el `getRequestURI()` empieza con `/`). Para excluir rutas, configurarlas con `/`.
+Los `excluded-paths` aceptan patrones con o sin `/` inicial (se normalizan). Hasta la correccion del 2026-11-12
+los defaults no llevaban `/` y no excluian ninguna ruta real: swagger y actuator quedaban protegidos por la API-Key.

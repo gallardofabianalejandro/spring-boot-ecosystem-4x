@@ -30,7 +30,13 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
     public ApiKeyAuthFilter(String headerName, String validApiKey, List<String> excludedPaths) {
         this.headerName = headerName != null ? headerName : "X-API-Key";
         this.validApiKey = validApiKey;
-        this.excludedPaths = excludedPaths != null ? excludedPaths : Collections.emptyList();
+        this.excludedPaths = excludedPaths == null ? Collections.emptyList()
+                : excludedPaths.stream().map(ApiKeyAuthFilter::withLeadingSlash).toList();
+    }
+
+    /** getRequestURI() siempre empieza con "/": un patron sin barra inicial nunca podria coincidir. */
+    private static String withLeadingSlash(String pattern) {
+        return pattern.startsWith("/") ? pattern : "/" + pattern;
     }
 
     @Override
