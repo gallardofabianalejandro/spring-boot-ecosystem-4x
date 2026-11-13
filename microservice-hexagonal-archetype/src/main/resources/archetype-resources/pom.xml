@@ -105,10 +105,12 @@
             <groupId>com.nacionservicios.emv</groupId>
             <artifactId>security-spring-boot-starter</artifactId>
         </dependency>
+#if( !$caps.contains(",web-ui,") && !$caps.contains(",jwt-auth,") && !$caps.contains(",oidc-auth,") )
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+#end
 #end
 #if( $caps.contains(",config,") )
         <dependency>
