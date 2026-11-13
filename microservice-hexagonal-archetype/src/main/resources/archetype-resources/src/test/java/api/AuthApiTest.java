@@ -15,6 +15,9 @@ import ${package}.domain.exception.InvalidCredentialsException;
 import ${package}.domain.model.AuthTokens;
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
+import ${package}.domain.port.in.DeleteSampleItemUseCase;
+import ${package}.domain.port.in.ListSampleItemsUseCase;
+import ${package}.domain.port.in.UpdateSampleItemUseCase;
 import ${package}.domain.port.in.GetSampleItemUseCase;
 import ${package}.domain.port.in.LoginUseCase;
 import ${package}.domain.port.in.RefreshTokenUseCase;
@@ -23,7 +26,9 @@ import com.nacionservicios.emv.jwt.autoconfigure.JwtAutoConfiguration;
 import com.nacionservicios.emv.jwt.token.JwtTokenService;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -60,6 +65,17 @@ class AuthApiTest {
 
     @MockitoBean
     private GetSampleItemUseCase getSampleItem;
+
+    @MockitoBean
+    private ListSampleItemsUseCase listSampleItems;
+
+    @MockitoBean
+    private UpdateSampleItemUseCase updateSampleItem;
+
+    @MockitoBean
+    private DeleteSampleItemUseCase deleteSampleItem;
+
+    private static final UUID SAMPLE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     private static final String LOGIN_BODY = "{\"username\":\"ana\",\"password\":\"s3cret-pass\"}";
 
@@ -166,15 +182,15 @@ class AuthApiTest {
 
     @Test
     void sampleItems_whenNoToken_thenUnauthorized() throws Exception {
-        mockMvc.perform(get("/api/v1/sample-items/1")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/sample-items/" + SAMPLE_ID)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void sampleItems_whenAccessToken_thenOk() throws Exception {
-        when(getSampleItem.getById("1")).thenReturn(new SampleItem("1", "ejemplo"));
+        when(getSampleItem.getById(SAMPLE_ID)).thenReturn(new SampleItem(SAMPLE_ID, "ejemplo", null, 1, BigDecimal.TEN));
         var token = tokens.issueAccessToken("ana", List.of("USER"));
 
-        mockMvc.perform(get("/api/v1/sample-items/1").header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/v1/sample-items/" + SAMPLE_ID).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ejemplo"));
     }

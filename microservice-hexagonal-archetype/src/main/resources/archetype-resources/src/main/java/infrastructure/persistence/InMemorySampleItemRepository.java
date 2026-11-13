@@ -1,22 +1,23 @@
 package ${package}.infrastructure.persistence;
 
+import ${package}.domain.model.Paged;
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.out.SampleItemRepository;
-import org.springframework.stereotype.Repository;
-
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Repository;
 
 /**
- * Adaptador de ejemplo -- reemplazar por la implementación real (JPA, Mongo,
- * BigQuery) usando el starter de datos elegido en la entrevista de
- * platform-architect. Este adaptador NO persiste entre reinicios.
+ * Adaptador sin base de datos: NO persiste entre reinicios. Al elegir la capacidad persistence el molde lo reemplaza
+ * por el adaptador JPA con PostgreSQL.
  */
 @Repository
 public class InMemorySampleItemRepository implements SampleItemRepository {
 
-    private final Map<String, SampleItem> store = new ConcurrentHashMap<>();
+    private final Map<UUID, SampleItem> store = new ConcurrentHashMap<>();
 
     @Override
     public SampleItem save(SampleItem item) {
@@ -25,7 +26,24 @@ public class InMemorySampleItemRepository implements SampleItemRepository {
     }
 
     @Override
-    public Optional<SampleItem> findById(String id) {
+    public Optional<SampleItem> findById(UUID id) {
         return Optional.ofNullable(store.get(id));
+    }
+
+    @Override
+    public Optional<SampleItem> findByName(String name) {
+        return store.values().stream().filter(item -> item.name().equals(name)).findFirst();
+    }
+
+    @Override
+    public Paged<SampleItem> findAll(int page, int size) {
+        var sorted = store.values().stream().sorted(Comparator.comparing(SampleItem::name)).toList();
+        var content = sorted.stream().skip((long) page * size).limit(size).toList();
+        return new Paged<>(content, page, size, sorted.size());
+    }
+
+    @Override
+    public boolean deleteById(UUID id) {
+        return store.remove(id) != null;
     }
 }

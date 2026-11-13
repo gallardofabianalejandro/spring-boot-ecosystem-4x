@@ -2,7 +2,9 @@ package ${package}.api.web;
 
 import ${package}.api.response.SampleItemResponse;
 import ${package}.application.dto.SampleItemDto;
+import ${package}.domain.model.SampleItemData;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
+import java.math.BigDecimal;
 import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -42,7 +44,7 @@ public class WebController {
             model.addAttribute("error", "El nombre es obligatorio");
             return "dashboard :: created";
         }
-        var item = createUseCase.create(name);
+        var item = createUseCase.create(new SampleItemData(name, null, 0, BigDecimal.ZERO));
         model.addAttribute("item", SampleItemResponse.from(SampleItemDto.from(item)));
         return "dashboard :: created";
     }

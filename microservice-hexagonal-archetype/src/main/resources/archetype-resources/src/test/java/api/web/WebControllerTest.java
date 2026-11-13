@@ -9,6 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ${package}.domain.model.SampleItem;
+import ${package}.domain.model.SampleItemData;
+import java.math.BigDecimal;
+import java.util.UUID;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import ${package}.infrastructure.config.WebSecurityConfig;
 import org.junit.jupiter.api.Test;
@@ -59,7 +62,8 @@ class WebControllerTest {
     @Test
     @WithMockUser
     void create_whenValidName_thenReturnsFragmentWithItem() throws Exception {
-        when(createUseCase.create("nuevo")).thenReturn(new SampleItem("7", "nuevo"));
+        when(createUseCase.create(org.mockito.ArgumentMatchers.any(SampleItemData.class)))
+                .thenReturn(new SampleItem(UUID.randomUUID(), "nuevo", null, 0, BigDecimal.ZERO));
 
         mockMvc.perform(post("/dashboard/items").param("name", "nuevo").with(csrf()))
                 .andExpect(status().isOk())

@@ -66,11 +66,27 @@ if (!caps.contains(",jwt-auth,")) {
         "src/main/java/${pkg}/api/request/LoginRequest.java",
         "src/main/java/${pkg}/api/request/RegisterRequest.java",
         "src/main/java/${pkg}/api/response/AccessTokenResponse.java",
-        "src/main/resources/db",
+        "src/main/resources/db/migration/V1__create_app_user.sql",
         "src/test/java/${pkg}/domain/AuthUseCaseImplTest.java",
         "src/test/java/${pkg}/api/AuthApiTest.java",
         "src/test/java/${pkg}/api/RegistrationApiTest.java",
         "src/test/java/${pkg}/AuthFlowIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// El CRUD de ejemplo usa JPA + PostgreSQL con persistence; sin ella, un adaptador en memoria.
+if (caps.contains(",persistence,")) {
+    [
+        "src/main/java/${pkg}/infrastructure/persistence/InMemorySampleItemRepository.java",
+        "src/test/java/${pkg}/InMemorySampleItemRepositoryTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+} else {
+    [
+        "src/main/java/${pkg}/infrastructure/persistence/SampleItemEntity.java",
+        "src/main/java/${pkg}/infrastructure/persistence/SampleItemJpaRepository.java",
+        "src/main/java/${pkg}/infrastructure/persistence/JpaSampleItemRepositoryAdapter.java",
+        "src/main/resources/db",
+        "src/test/java/${pkg}/SampleItemRepositoryIntegrationTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 

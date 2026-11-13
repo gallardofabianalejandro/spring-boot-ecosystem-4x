@@ -1,9 +1,11 @@
 package ${package}.domain.exception;
 
-/** Ejemplo de excepción de dominio -- reemplazar por excepciones específicas del negocio real. */
+import java.util.UUID;
+
+/** Ejemplo de excepcion de dominio -- reemplazar por excepciones especificas del negocio real. */
 public class SampleItemNotFoundException extends RuntimeException {
 
-    public SampleItemNotFoundException(String id) {
+    public SampleItemNotFoundException(UUID id) {
         super("SampleItem no encontrado: " + id);
     }
 }

@@ -10,12 +10,14 @@ ${symbol_pound}${symbol_pound} Estructura
 src/main/java/${package}
   domain/{model,port/in,port/out,exception}   sin Lombok, sin deps externas
   application/{usecase,dto}                    records + @Service
-  infrastructure/persistence                   adaptador de SampleItemRepository (in-memory de ejemplo)
+  infrastructure/persistence                   adaptador de SampleItemRepository (JPA + PostgreSQL con persistence; en memoria sin ella)
   api/{rest,request,response}                  controller + records de entrada/salida
 ```
 
-El ejemplo `SampleItem*` demuestra el flujo completo domain → application →
-infrastructure → api. **Reemplazarlo por la lógica de negocio real y borrar
+El ejemplo `SampleItem*` es un CRUD completo (domain → application → infrastructure → api):
+`POST/GET/PUT/DELETE /api/v1/sample-items` y `GET /api/v1/sample-items?page=0&size=20` (paginado, con metadatos).
+Con `persistence` guarda en la tabla `sample_item` (migración `V2__create_sample_item.sql`, con auditoría); el nombre es único (409 si se repite).
+Está escrito con Java 25: records con validación en el constructor, `_` en lambdas y Spring Boot 4. **Reemplazarlo por la lógica de negocio real y borrar
 el ejemplo** una vez que el primer caso de uso real esté andando.
 
 ${symbol_pound}${symbol_pound} Arrancar
