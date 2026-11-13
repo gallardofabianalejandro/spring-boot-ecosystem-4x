@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 version: '3'
 
 vars:

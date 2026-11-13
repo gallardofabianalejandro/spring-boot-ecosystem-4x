@@ -117,7 +117,7 @@ por tanda; varias tandas si hace falta):
 
 **Tanda 3 — Estado, mensajería, seguridad:**
 - Redis: ¿cache / lock distribuido / idempotencia / ninguno?
-- Mensajería: Kafka / JMS (IBM MQ o Rabbit) / Pub/Sub / ninguna. Si hay:
+- Mensajería: Kafka / RabbitMQ (capacidad `rabbitmq`, alias de `jms`) / JMS IBM MQ / Pub/Sub / ninguna. Si hay:
   ¿consume, produce o ambos? ¿necesita DLQ?
 - Seguridad: API-Key / OAuth2 resource server + JWT / ninguna (para una
   demo/prueba local, "ninguna" es razonable — decilo como opción, no lo

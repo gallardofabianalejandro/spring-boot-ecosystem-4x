@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 package ${package};
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;

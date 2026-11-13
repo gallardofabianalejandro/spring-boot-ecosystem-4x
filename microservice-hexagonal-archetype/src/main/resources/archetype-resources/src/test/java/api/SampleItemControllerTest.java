@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 package ${package}.api;
 
 import ${package}.api.rest.SampleItemController;

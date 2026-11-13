@@ -1,6 +1,7 @@
 #set( $symbol_pound = '#' )
 #set( $symbol_dollar = '$' )
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 spring:
   application:
     name: ${artifactId}
@@ -187,6 +188,11 @@ app:
     errors:
       enabled: true
       include-stack-trace: false
+#if( $caps.contains(",jms,") )
+    jms:
+      rabbit:
+        enabled: true
+#end
 #if( $caps.contains(",gcp-bigquery,") )
     gcp:
       big-query:

@@ -402,6 +402,42 @@
       }
     },
     {
+      "id": "rabbitmq",
+      "starter": "com.nacionservicios.emv:jms-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "rabbitmq",
+        "idempotent-rabbit-message-support"
+      ],
+      "propertyPrefix": "app.infra.jms",
+      "requiredConfig": [
+        "spring.rabbitmq.host (RABBITMQ_HOST, por defecto localhost)"
+      ],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "testcontainer": "rabbitmq:3-management-alpine",
+      "docs": "starters/jms-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-amqp"
+      ],
+      "compose": {
+        "service": "rabbitmq",
+        "image": "rabbitmq:3-management-alpine",
+        "ports": [
+          "5672:5672",
+          "15672:15672"
+        ]
+      },
+      "aliasOf": "jms",
+      "advisories": [
+        "nombre claro para la rama RabbitMQ del starter jms: el archetype lo trata igual que jms (starter, amqp, compose y Testcontainers)",
+        "activa app.infra.jms.rabbit.enabled=true; no incluye el cliente de IBM MQ"
+      ]
+    },
+    {
       "id": "pubsub",
       "starter": "com.nacionservicios.emv:pubsub-spring-boot-starter",
       "status": "available",

@@ -10,7 +10,7 @@ Files.move(dir.resolve("_gitignore"), dir.resolve(".gitignore"), StandardCopyOpt
 // File.deleteDir() de Groovy solo borra directorios: los archivos sueltos se borran con delete().
 def removePath = { File f -> f.isDirectory() ? f.deleteDir() : f.delete() }
 
-def caps = ("," + request.properties.get("capabilities") + ",")
+def caps = ("," + request.properties.get("capabilities") + ",").replace(",rabbitmq,", ",jms,")
 def pkg = request.properties.get("package").replace('.', '/')
 
 if (caps.contains(",web-ui,") && caps.contains(",jwt-auth,")) {

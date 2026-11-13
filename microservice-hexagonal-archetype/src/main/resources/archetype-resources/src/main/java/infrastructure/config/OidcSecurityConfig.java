@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 package ${package}.infrastructure.config;
 
 import com.nacionservicios.emv.oidc.converter.OidcJwtAuthenticationConverter;

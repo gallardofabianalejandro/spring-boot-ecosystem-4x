@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 # Blueprint de Render para pruebas. Render inyecta PORT (application.yml ya lo toma).
 # La imagen se publica con `task push_image` (IMAGE_NAME configurable) y Render la descarga.
 services:

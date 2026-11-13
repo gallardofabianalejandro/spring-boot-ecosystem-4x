@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 package ${package}.api.spa;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 # Build multi-etapa. Resuelve platform-parent, el BOM y los starters desde GitHub Packages (ver docs/PUBLICAR_Y_CONSUMIR.md
 # del monorepo del ecosistema). Necesita el usuario y un token con permiso read:packages; el token viaja como secreto de
 # BuildKit y no queda en la imagen:

@@ -1,4 +1,5 @@
 #set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 # Dependencias locales segun las capacidades elegidas. `task local-up` o simplemente `task run`.
 services:
 #if( $caps.contains(",oidc-auth,") )
