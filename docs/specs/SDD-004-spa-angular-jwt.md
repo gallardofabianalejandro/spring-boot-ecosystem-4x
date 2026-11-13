@@ -124,3 +124,11 @@ Por eso la capacidad se llama `oidc` (OpenID Connect genérico); Keycloak es sol
 - **Navegador real contra Keycloak 26.8.2 local:** usuario `user` entra con rol USER; token de cliente/administrador devuelve ADMIN,USER en `/api/me`; token adulterado → 401; logout termina también la sesión SSO de Keycloak.
 - **Regresión del molde:** servicio básico, `web-ui`, `jwt-auth` y `spa`+`jwt-auth` regenerados y probados; combinaciones incompatibles (`oidc-auth` con `jwt-auth`/`web-ui`, `spa` sin ninguno) abortan la generación.
 - **No verificado / limitaciones:** validación de audiencia; `spring.docker.compose.enabled=true` levantando Keycloak solo (las pruebas usaron `--spring.docker.compose.enabled=false`); proveedor real del banco; tokens en `sessionStorage` (riesgo XSS aceptado y documentado); sin bloqueo por intentos ni revocación en `jwt-auth`.
+
+## 13. Fase 6 (pendiente): selector de capacidades con ventana (2026-11-12)
+Decisión: no se hace todavía. Se retoma cuando una primera generación real desde GitHub Packages (`-DarchetypeVersion=2.0.1`) compile y arranque, o apenas otra persona sin Claude necesite generar servicios.
+- **Qué es:** `tools/new_service_ui.py`, ventana `tkinter` (sin dependencias nuevas) que lee `catalog.json`.
+- **Comportamiento:** casilleros por categoría; al tildar una capacidad marca las de `requires` (alternativas `a | b` se resuelven preguntando); las de `conflictsWith` quedan desactivadas con el motivo; campos de nombre y paquete; vista previa del comando; botón Generar que ejecuta `mvn archetype:generate` con `-Dcapabilities` y la versión publicada.
+- **Pruebas:** las reglas (qué se marca y qué se bloquea) se prueban aparte, sin ventana. Hay que detectar si falta `tkinter` y avisar. La ventana la valida una persona.
+- **Fuera de alcance:** página web con servidor (costo de alojar y asegurar; el despliegue del banco no está definido). Una página estática que solo arme el comando es una alternativa más barata y menos útil.
+- **Riesgo:** el catálogo debe seguir siendo la única fuente de reglas; el selector no duplica ninguna.
