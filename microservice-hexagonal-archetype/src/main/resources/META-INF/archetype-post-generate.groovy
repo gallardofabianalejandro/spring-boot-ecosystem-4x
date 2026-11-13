@@ -91,6 +91,14 @@ if (!caps.contains(",oidc-auth,")) {
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
+// Cache sobre Redis: solo con la capacidad redis.
+if (!caps.contains(",redis,")) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/CacheConfig.java",
+        "src/test/java/${pkg}/RedisCacheIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
 // infrastructure/config queda vacio si no se eligio ninguna de las dos.
 def cfg = dir.resolve("src/main/java/${pkg}/infrastructure/config").toFile()
 if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }

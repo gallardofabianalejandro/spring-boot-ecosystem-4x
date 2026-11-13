@@ -18,7 +18,7 @@ in-memory default.
 | Property | Tipo | Default | Descripción |
 |---|---|---|---|
 | `app.infra.redis.enabled` | boolean | `true` | Activa ambos beans (IdempotencyStore + DistributedLock) |
-| `app.infra.redis.cache.default-ttl` | Duration | `PT10M` | TTL por defecto para entradas de cache Redis gestionadas por el consumidor |
+| `app.infra.redis.cache.default-ttl` | Duration | `PT10M` | **Sin efecto.** La cache la gestiona Spring Boot: usar `spring.cache.type=redis` y `spring.cache.redis.time-to-live` (el molde ya lo configura) |
 | `app.infra.redis.distributed-lock.enabled` | boolean | `true` | Activa `DistributedLock` por separado |
 
 ## Ordenamiento de auto-configuraciones

@@ -143,6 +143,10 @@
             <groupId>com.nacionservicios.emv</groupId>
             <artifactId>redis-spring-boot-starter</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
 #end
 #if( $caps.contains(",mongo,") )
         <dependency>

@@ -260,7 +260,7 @@
       "status": "available",
       "category": "datos",
       "provides": [
-        "cache",
+        "cache-spring-boot",
         "distributed-lock",
         "idempotency-store-redis"
       ],
@@ -281,7 +281,11 @@
         "ports": [
           "6379:6379"
         ]
-      }
+      },
+      "advisories": [
+        "la cache la aporta Spring Boot: el archetype agrega spring-boot-starter-cache, @EnableCaching (CacheConfig) y spring.cache.type=redis con TTL spring.cache.redis.time-to-live (env CACHE_TTL, por defecto PT10M)",
+        "app.infra.redis.cache.default-ttl del starter no tiene efecto: usar spring.cache.redis.time-to-live"
+      ]
     },
     {
       "id": "mongo",

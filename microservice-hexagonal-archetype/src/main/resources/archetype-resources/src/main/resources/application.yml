@@ -64,6 +64,10 @@ spring:
     redis:
       host: ${symbol_dollar}{REDIS_HOST:localhost}
       port: ${symbol_dollar}{REDIS_PORT:6379}
+  cache:
+    type: redis
+    redis:
+      time-to-live: ${symbol_dollar}{CACHE_TTL:PT10M}
 #end
 #if( $caps.contains(",mongo,") )
   mongodb:
