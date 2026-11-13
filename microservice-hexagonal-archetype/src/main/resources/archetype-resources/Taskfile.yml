@@ -92,6 +92,35 @@ tasks:
       - "{{.NPM}} test -- --watch=false"
 
 #end
+  coverage:
+    desc: Corre verify y muestra donde quedo el reporte de cobertura (JaCoCo)
+    cmds:
+      - "{{.MVN}} -B -ntp verify"
+      - 'echo "Reporte: target/site/jacoco/index.html"'
+
+  deps_updates:
+    desc: Lista las dependencias con versiones nuevas disponibles
+    cmds:
+      - "{{.MVN}} -B -ntp versions:display-dependency-updates"
+
+  doctor:
+    desc: Muestra las versiones de las herramientas (Java, Maven, Docker, Node)
+    cmds:
+      - java -version
+      - "{{.MVN}} -v"
+      - docker --version
+#if( $caps.contains(",spa,") )
+      - node --version
+#end
+
+#if( $caps.contains(",persistence,") )
+  db_reset:
+    desc: Borra y recrea la base local (pierde los datos locales)
+    cmds:
+      - docker compose down -v postgres
+      - docker compose up -d --wait postgres
+
+#end
   clean:
     desc: Limpia target/
     cmds:

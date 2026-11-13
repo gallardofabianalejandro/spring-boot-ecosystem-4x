@@ -24,7 +24,7 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.1 / Java 25
      -Dcapabilities="core,errors,observability,openapi,persistence,redis" \
      -DimageName=<usuario>/mi-servicio -DinteractiveMode=false
    ```
-   `capabilities`: ids de `catalog.json` más las opciones `web-ui` (interfaz Thymeleaf + HTMX con login; definir `WEB_PASSWORD`) `mail` y `jwt-auth` (usuarios, registro, login y refresh con JWT; requiere `persistence` y `JWT_SECRET`; excluyente con `web-ui`) `oidc-auth` (login estándar OIDC: el servicio valida tokens de un proveedor externo; Keycloak solo en local, `OIDC_ISSUER_URI` fuera de local; excluyente con `jwt-auth` y `web-ui`) y `spa` (front Angular 22 + Tailwind 4; requiere `jwt-auth` u `oidc-auth`; con `oidc-auth` usa Authorization Code + PKCE). Dentro del servicio: `task format` y luego `task test`
+   `capabilities`: ids de `catalog.json` más las opciones `web-ui` (interfaz Thymeleaf + HTMX con login; definir `WEB_PASSWORD`) `mail` y `jwt-auth` (usuarios, registro, login y refresh con JWT; requiere `persistence` y `JWT_SECRET`; excluyente con `web-ui`) `oidc-auth` (login estándar OIDC: el servicio valida tokens de un proveedor externo; Keycloak solo en local, `OIDC_ISSUER_URI` fuera de local; excluyente con `jwt-auth` y `web-ui`) y `bootui` (consola local de desarrollo, solo perfiles dev/local) y `spa` (front Angular 22 + Tailwind 4; requiere `jwt-auth` u `oidc-auth`; con `oidc-auth` usa Authorization Code + PKCE). Dentro del servicio: `task format` y luego `task test`
    (sin Task: `make format` / `make test`). `.platform.json` guarda las capacidades elegidas.
 4. **Con Claude Code** (entrevista guiada, agente `platform-architect` y `/new-service`):
    ```bash

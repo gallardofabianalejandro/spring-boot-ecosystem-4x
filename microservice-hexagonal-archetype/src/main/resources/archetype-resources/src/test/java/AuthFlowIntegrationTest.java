@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -25,10 +26,12 @@ import org.springframework.test.web.servlet.MvcResult;
 class AuthFlowIntegrationTest {
 
     private final MockMvc mockMvc;
+    private final JdbcTemplate jdbc;
 
     @Autowired
-    AuthFlowIntegrationTest(MockMvc mockMvc) {
+    AuthFlowIntegrationTest(MockMvc mockMvc, JdbcTemplate jdbc) {
         this.mockMvc = mockMvc;
+        this.jdbc = jdbc;
     }
 
     private static String credentials(String username, String password) {
@@ -51,6 +54,19 @@ class AuthFlowIntegrationTest {
     private static String accessTokenOf(MvcResult result) throws Exception {
         String body = result.getResponse().getContentAsString();
         return body.replaceAll(".*\"accessToken\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    void register_whenUserCreated_thenAuditColumnsAreFilled() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials("audit-user", "s3cret-pass")))
+                .andExpect(status().isCreated());
+
+        var row = jdbc.queryForMap("select created_by, created_date from app_user where username = 'audit-user'");
+
+        assertThat(row.get("created_by")).isNotNull();
+        assertThat(row.get("created_date")).isNotNull();
     }
 
     @Test

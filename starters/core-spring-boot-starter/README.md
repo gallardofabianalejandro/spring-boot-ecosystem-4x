@@ -59,3 +59,6 @@ En todos los casos el contexto de MDC previo se restaura al salir, nunca `MDC.cl
 ```
 
 (la versión la resuelve `platform-bom`, nunca se pinnea a mano).
+
+## PageResponse
+`com.nacionservicios.emv.core.paging.PageResponse<T>`: pagina con metadatos (`content`, `page` desde 0, `size`, `totalElements`, `totalPages`, `first`, `last`). `PageResponse.of(...)` y `map(...)`. Con Spring Data usar `PageResponses.from(page)` del persistence starter.

@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 public interface CommonErrorCodes {
 
     ErrorCode RESOURCE_NOT_FOUND = ErrorCode.of("RESOURCE_NOT_FOUND", "El recurso solicitado no existe", HttpStatus.NOT_FOUND);
+    ErrorCode BAD_REQUEST = ErrorCode.of("BAD_REQUEST", "La peticion es invalida", HttpStatus.BAD_REQUEST);
     ErrorCode VALIDATION_ERROR = ErrorCode.of("VALIDATION_ERROR", "Los datos enviados no son válidos", HttpStatus.UNPROCESSABLE_ENTITY);
     ErrorCode UNAUTHORIZED = ErrorCode.of("UNAUTHORIZED", "Credenciales inválidas o ausentes", HttpStatus.UNAUTHORIZED);
     ErrorCode FORBIDDEN = ErrorCode.of("FORBIDDEN", "No autorizado para esta operación", HttpStatus.FORBIDDEN);

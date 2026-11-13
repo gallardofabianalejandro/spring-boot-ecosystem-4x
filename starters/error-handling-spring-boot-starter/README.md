@@ -29,3 +29,9 @@ public MiExcepcion miExcepcion() {
         .build();
 }
 ```
+
+## Cambios 2.0.2
+- `BadRequestException` y `CommonErrorCodes.BAD_REQUEST` (400); 400 tambien para cuerpo ilegible, parametro faltante y tipo invalido.
+- Las excepciones de Spring MVC con status propio (404, 405, 415...) conservan su status: antes se devolvian como 500.
+- Si el cliente pide `text/html` (navegador), el handler relanza para que Boot muestre la pagina de error.
+- `jakarta.servlet-api` pasa a `provided`.

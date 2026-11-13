@@ -32,6 +32,7 @@ if (!caps.contains(",web-ui,")) {
     [
         "src/main/java/${pkg}/api/web",
         "src/test/java/${pkg}/api/web",
+        "src/test/java/${pkg}/ErrorPagesIntegrationTest.java",
         "src/main/java/${pkg}/infrastructure/config/WebProperties.java",
         "src/main/java/${pkg}/infrastructure/config/WebSecurityConfig.java",
         "src/main/resources/templates",

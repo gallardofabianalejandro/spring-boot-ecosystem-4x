@@ -271,6 +271,11 @@ spring:
     activate:
       on-profile: production
 
+#if( $caps.contains(",bootui,") )
+bootui:
+  enabled: false
+
+#end
 management:
   endpoint:
     health:

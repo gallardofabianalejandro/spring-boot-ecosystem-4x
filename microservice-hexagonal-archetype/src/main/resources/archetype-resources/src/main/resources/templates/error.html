@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<main class="container">
+    <h1>Ocurrio un error</h1>
+    <p>No pudimos completar la operacion.</p>
+    <p><small>Codigo: <span th:text="${status}">500</span></small></p>
+    <p><a th:href="@{/}">Volver al inicio</a></p>
+</main>
+</body>
+</html>

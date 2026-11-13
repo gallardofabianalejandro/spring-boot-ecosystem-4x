@@ -4,10 +4,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import com.nacionservicios.emv.persistence.audit.BaseAuditableEntity;
 
 @Entity
 @Table(name = "app_user")
-public class UserEntity {
+public class UserEntity extends BaseAuditableEntity {
 
     @Id
     @Column(length = 36)

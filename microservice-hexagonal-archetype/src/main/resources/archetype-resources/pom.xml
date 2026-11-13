@@ -28,6 +28,9 @@
         <jacoco.minimum.application>0.80</jacoco.minimum.application>
         <jacoco.minimum.infrastructure>0.60</jacoco.minimum.infrastructure>
         <jacoco.minimum.api>0.70</jacoco.minimum.api>
+#if( $caps.contains(",bootui,") )
+        <bootui.version>2.4.0</bootui.version>
+#end
 #if( $caps.contains(",spa,") )
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
         <frontend.node.version>v24.15.0</frontend.node.version>
@@ -61,6 +64,14 @@
             <artifactId>error-handling-spring-boot-starter</artifactId>
         </dependency>
 
+#if( $caps.contains(",bootui,") )
+        <!-- Consola de desarrollo: solo se activa en los perfiles dev/local y se apaga en production. -->
+        <dependency>
+            <groupId>com.julien-dubois.bootui</groupId>
+            <artifactId>bootui-spring-boot-starter</artifactId>
+            <version>${symbol_dollar}{bootui.version}</version>
+        </dependency>
+#end
         <!-- Capacidades elegidas (.platform.json). Cada starter marca sus libs como optional:
              el servicio declara acá las que realmente usa. Versiones: siempre desde platform-bom. -->
 #if( $caps.contains(",observability,") )

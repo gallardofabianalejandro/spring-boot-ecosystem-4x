@@ -4,6 +4,7 @@ import com.nacionservicios.emv.errorhandling.autoconfigure.ErrorHandlingProperti
 import com.nacionservicios.emv.errorhandling.domain.BaseDomainException;
 import com.nacionservicios.emv.errorhandling.domain.ValidationException;
 import io.micrometer.tracing.Tracer;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -13,10 +14,14 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
 import java.time.Instant;
@@ -72,8 +77,45 @@ public class GlobalExceptionHandler {
         return ResponseEntity.unprocessableEntity().body(body);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        logWithMdcPreserved(() -> log.warn("Cuerpo de la peticion ilegible: {}", ex.getClass().getSimpleName()));
+        return badRequest("El cuerpo de la peticion no se pudo leer");
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ProblemDetail> handleMissingParameter(MissingServletRequestParameterException ex) {
+        logWithMdcPreserved(() -> log.warn("Falta el parametro {}", ex.getParameterName()));
+        return badRequest("Falta el parametro obligatorio '" + ex.getParameterName() + "'");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        logWithMdcPreserved(() -> log.warn("Tipo invalido en el parametro {}", ex.getName()));
+        return badRequest("El parametro '" + ex.getName() + "' tiene un valor invalido");
+    }
+
+    private ResponseEntity<ProblemDetail> badRequest(String detail) {
+        ProblemDetail body = problemDetail(HttpStatus.BAD_REQUEST, detail, "BAD_REQUEST");
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    /**
+     * Ultimo recurso. Si el cliente es un navegador (Accept text/html) se relanza para que Boot muestre su pagina de error;
+     * las excepciones de Spring MVC con status propio (404, 405, 415...) conservan ese status en vez de volverse 500.
+     */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleGenericException(Exception ex) {
+    public ResponseEntity<ProblemDetail> handleGenericException(Exception ex, HttpServletRequest request) throws Exception {
+        if (prefersHtml(request)) {
+            throw ex;
+        }
+        if (ex instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
+            int status = errorResponse.getStatusCode().value();
+            String code = status == 404 ? "RESOURCE_NOT_FOUND" : "HTTP_" + status;
+            ProblemDetail body = problemDetail(HttpStatus.valueOf(status), errorResponse.getBody().getDetail(), code);
+            logWithMdcPreserved(() -> log.warn("Peticion rechazada ({}): {}", status, ex.getClass().getSimpleName()));
+            return ResponseEntity.status(status).body(body);
+        }
         ProblemDetail body = problemDetail(HttpStatus.INTERNAL_SERVER_ERROR,
                 properties.includeStackTrace() ? ex.getMessage() : "Error interno inesperado",
                 "INTERNAL_SERVER_ERROR");
@@ -82,6 +124,17 @@ public class GlobalExceptionHandler {
         }
         logWithMdcPreserved(() -> log.error("Unhandled exception", ex));
         return ResponseEntity.internalServerError().body(body);
+    }
+
+    private static boolean prefersHtml(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        if (accept == null || accept.isBlank()) {
+            return false;
+        }
+        String lower = accept.toLowerCase(java.util.Locale.ROOT);
+        int html = lower.indexOf("text/html");
+        int json = lower.indexOf("application/json");
+        return html >= 0 && (json < 0 || html < json);
     }
 
     private ProblemDetail problemDetail(HttpStatus status, String detail, String errorCode) {
