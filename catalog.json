@@ -884,6 +884,27 @@
         "viaja dentro del jar aunque este dormida; es un proyecto de terceros joven: revisar su version antes de actualizarla"
       ],
       "docs": "https://www.julien-dubois.com/boot-ui/"
+    },
+    {
+      "id": "new-entity-tool",
+      "kind": "archetype-tool",
+      "status": "available",
+      "category": "desarrollo",
+      "provides": [
+        "crud-por-entidad",
+        "java-tools-NewEntity"
+      ],
+      "propertyPrefix": "tools/NewEntity.java",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "se genera siempre dentro del servicio: java tools/NewEntity.java Entidad campo:Tipo[?]... [--path=segmento]",
+        "con persistence genera entidad JPA y migracion Flyway; sin ella, adaptador en memoria"
+      ],
+      "docs": "docs/specs/SDD-005-crud-y-generador-de-entidades.md"
     }
   ]
 }

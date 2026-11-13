@@ -108,6 +108,12 @@
                 <include>**/*.yaml</include>
             </includes>
         </fileSet>
+        <fileSet filtered="false" encoding="UTF-8">
+            <directory>tools</directory>
+            <includes>
+                <include>**/*.java</include>
+            </includes>
+        </fileSet>
     </fileSets>
 
 </archetype-descriptor>

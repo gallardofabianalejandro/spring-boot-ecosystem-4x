@@ -92,6 +92,11 @@ tasks:
       - "{{.NPM}} test -- --watch=false"
 
 #end
+  new_entity:
+    desc: "Genera un CRUD completo. Ej: task new_entity -- Alumno nombre:String edad:Integer email:String?"
+    cmds:
+      - java tools/NewEntity.java {{.CLI_ARGS}}
+
   coverage:
     desc: Corre verify y muestra donde quedo el reporte de cobertura (JaCoCo)
     cmds:

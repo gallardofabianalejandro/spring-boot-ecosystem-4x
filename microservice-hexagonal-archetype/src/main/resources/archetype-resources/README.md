@@ -75,3 +75,14 @@ que ya resuelve idempotencia, deserialización, MDC, ack/nack y el manejo de
 error. La subclase implementa solo `handle(...)` y `payloadType()`, y delega en
 el caso de uso de `application/usecase` — nunca lleva lógica de negocio, igual
 que un controller. Ver el README del starter correspondiente.
+
+${symbol_pound}${symbol_pound} Agregar una entidad (CRUD completo)
+
+```bash
+task new_entity -- Alumno nombre:String edad:Integer email:String? fechaIngreso:LocalDate
+# o sin Task: java tools/NewEntity.java Alumno nombre:String edad:Integer
+```
+
+Genera dominio, casos de uso, REST paginado (`/api/v1/alumnos`), JPA + migración Flyway (con `persistence`) y pruebas.
+Tipos: String, Integer, Long, BigDecimal, Boolean, LocalDate, Instant, UUID; `?` al final = opcional; `--path=cursos` cambia el endpoint.
+No pisa archivos existentes. Después: `task format` y `task verify`.
