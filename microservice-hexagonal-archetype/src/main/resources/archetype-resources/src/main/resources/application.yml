@@ -54,10 +54,16 @@ spring:
           directory: ${symbol_dollar}{EMBEDDING_CACHE_DIR:${symbol_dollar}{java.io.tmpdir}/spring-ai-onnx-model}
 #end
 #end
-#if( $caps.contains(",vectorstore,") )
+#if( $caps.contains(",persistence,") || $caps.contains(",vectorstore,") )
   flyway:
+    clean-disabled: true
+    validate-on-migrate: true
+    # Los datos de ejemplo (db/seed) solo existen en el perfil local: no es un error que otro perfil no los vea.
+    ignore-migration-patterns: "repeatable:missing"
+#if( $caps.contains(",vectorstore,") )
     locations: classpath:db/migration,classpath:db/vectorstore#if( $caps.contains(",rag,") ),classpath:db/rag#end
 
+#end
 #end
 #if( $caps.contains(",redis,") )
   data:
@@ -168,8 +174,13 @@ app:
 #end
 #if( $caps.contains(",jwt-auth,") )
   auth:
+    enabled: ${symbol_dollar}{AUTH_ENABLED:true}
     secure-cookie: true
     registration-enabled: false
+#end
+#if( $caps.contains(",oidc-auth,") || $caps.contains(",web-ui,") )
+  auth:
+    enabled: ${symbol_dollar}{AUTH_ENABLED:true}
 #end
 #if( $caps.contains(",oidc-auth,") )
   oidc:
@@ -226,6 +237,9 @@ spring:
     cache: false
 #end
 #if( $caps.contains(",persistence,") )
+  flyway:
+    clean-disabled: false
+    locations: classpath:db/migration#if( $caps.contains(",vectorstore,") ),classpath:db/vectorstore#if( $caps.contains(",rag,") ),classpath:db/rag#end#end,classpath:db/seed
   jpa:
     show-sql: true
     properties:

@@ -3,6 +3,7 @@
 package ${package}.infrastructure.config;
 
 import com.nacionservicios.emv.oidc.converter.OidcJwtAuthenticationConverter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /** Servicio como resource server: valida el Bearer contra el proveedor OIDC (issuer-uri) y lee los roles del token. */
 @Configuration
+@ConditionalOnProperty(prefix = "app.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(OidcClientProperties.class)
 public class OidcSecurityConfig {
 

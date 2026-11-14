@@ -257,7 +257,10 @@
         "ports": [
           "5432:5432"
         ]
-      }
+      },
+      "advisories": [
+        "Flyway por perfil: local suma db/seed (datos de ejemplo) y permite clean; production no; repeatable:missing ignorado"
+      ]
     },
     {
       "id": "redis",
@@ -744,7 +747,8 @@
         "jwt-auth"
       ],
       "advisories": [
-        "con 'security' (api-key): compila y carga el contexto, pero el filtro ApiKeyAuthFilter se aplica a todas las requests; comportamiento NO verificado, evitar"
+        "con 'security' (api-key): compila y carga el contexto, pero el filtro ApiKeyAuthFilter se aplica a todas las requests; comportamiento NO verificado, evitar",
+        "app.auth.enabled=false apaga el login web solo para desarrollo; no arranca con perfil production/prod"
       ],
       "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
     },
@@ -796,7 +800,8 @@
       "advisories": [
         "el archetype aborta la generacion si se combina con web-ui o si falta persistence",
         "el login no iguala el tiempo de respuesta entre usuario inexistente y contrasena erronea",
-        "sin revocacion de refresh tokens ni bloqueo por intentos fallidos (fuera de alcance de SDD-004)"
+        "sin revocacion de refresh tokens ni bloqueo por intentos fallidos (fuera de alcance de SDD-004)",
+        "app.auth.enabled=false (AUTH_ENABLED) apaga el login solo para desarrollo; el servicio no arranca con perfil production/prod si esta apagado"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
     },
@@ -828,7 +833,8 @@
       "advisories": [
         "OIDC estandar, no atado al banco: Keycloak 26.8.2 corre solo en local (compose.yml, puerto 8180, usuarios user/user y admin/admin)",
         "sin validacion de audiencia ni probado el arranque automatico de Compose con Keycloak",
-        "con spa los tokens quedan en sessionStorage (compromiso XSS documentado en SDD-004 s12)"
+        "con spa los tokens quedan en sessionStorage (compromiso XSS documentado en SDD-004 s12)",
+        "app.auth.enabled=false (AUTH_ENABLED) apaga el login solo para desarrollo; el servicio no arranca con perfil production/prod si esta apagado"
       ],
       "docs": "docs/specs/SDD-004-spa-angular-jwt.md"
     },

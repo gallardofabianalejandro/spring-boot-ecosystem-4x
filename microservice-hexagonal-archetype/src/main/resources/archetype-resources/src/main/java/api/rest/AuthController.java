@@ -10,6 +10,7 @@ import ${package}.infrastructure.config.AuthProperties;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Sin lógica de negocio: delega en los use cases y arma la cookie del refresh token. */
 @RestController
 @RequestMapping("/api/auth")
+@ConditionalOnProperty(prefix = "app.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class AuthController {
 
     static final String REFRESH_COOKIE = "refresh_token";

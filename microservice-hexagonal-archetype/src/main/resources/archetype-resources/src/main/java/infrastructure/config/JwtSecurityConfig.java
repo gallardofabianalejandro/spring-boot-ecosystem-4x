@@ -8,6 +8,7 @@ import com.nacionservicios.emv.jwt.filter.JwtAuthFilter;
 import com.nacionservicios.emv.jwt.token.JwtTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 #end
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -24,6 +25,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 /** Cadena stateless: access token en Authorization: Bearer; el refresh viaja en cookie HttpOnly. */
 @Configuration
+@ConditionalOnProperty(prefix = "app.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(AuthProperties.class)
 public class JwtSecurityConfig {
 

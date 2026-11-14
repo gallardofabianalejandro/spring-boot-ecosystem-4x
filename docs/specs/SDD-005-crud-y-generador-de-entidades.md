@@ -30,3 +30,10 @@
 - El generador no tiene pruebas automaticas propias: se valida generando servicios y corriendo sus pruebas.
 - La auditoria registra como autor el nombre de la aplicacion, no el usuario autenticado.
 - Pluralizacion del endpoint en espanol simple (`--path=` la reemplaza).
+
+## 6. Addendum 2026-11-13: Flyway por perfil e interruptor del login
+- **Flyway:** base con `clean-disabled: true`, `validate-on-migrate: true` e `ignore-migration-patterns: repeatable:missing`. El perfil `local` suma `classpath:db/seed` (datos de ejemplo) y habilita `clean`. El resto de los perfiles no ve `db/seed`.
+  Hallazgo: sin `repeatable:missing`, cambiar de `local` a `production` sobre la misma base fallaba la validacion de Flyway (el seed aplicado ya no se resolvia). Solo se ignoran las repetibles faltantes; las versionadas siguen validandose.
+- **Login:** `app.auth.enabled` (por defecto true, variable `AUTH_ENABLED`) en jwt-auth, oidc-auth y web-ui. En false no se cargan las cadenas de seguridad ni `AuthController`/`MeController`; `OpenSecurityConfig` deja todo abierto sin CSRF. `AuthDisabledGuard` aborta el arranque con el perfil `production` o `prod`.
+- **Verificado:** pruebas del protector (6) y del interruptor (2) y del seed (2); servicios generados: sin login 45, oidc 60, jwt+persistence 90, web-ui+persistence 65. De punta a punta: local con seed y 401 sin token; local con login apagado (200, `/api/auth/login` 404, POST sin CSRF 201); production sobre la misma base arranca; production con login apagado se niega.
+- **Limitacion:** con `spa` y el login apagado la pantalla de ingreso del front deja de funcionar (no hay `/api/auth/*`).

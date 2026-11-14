@@ -87,6 +87,17 @@ if (caps.contains(",persistence,")) {
         "src/main/java/${pkg}/infrastructure/persistence/JpaSampleItemRepositoryAdapter.java",
         "src/main/resources/db",
         "src/test/java/${pkg}/SampleItemRepositoryIntegrationTest.java",
+        "src/test/java/${pkg}/LocalSeedIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// El interruptor del login (OpenSecurityConfig + guarda) solo tiene sentido si hay alguna capacidad de login.
+if (!caps.contains(",web-ui,") && !caps.contains(",jwt-auth,") && !caps.contains(",oidc-auth,")) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/OpenSecurityConfig.java",
+        "src/main/java/${pkg}/infrastructure/config/AuthDisabledGuard.java",
+        "src/test/java/${pkg}/infrastructure/config/AuthDisabledGuardTest.java",
+        "src/test/java/${pkg}/api/AuthSwitchTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 

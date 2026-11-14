@@ -86,3 +86,16 @@ task new_entity -- Alumno nombre:String edad:Integer email:String? fechaIngreso:
 Genera dominio, casos de uso, REST paginado (`/api/v1/alumnos`), JPA + migración Flyway (con `persistence`) y pruebas.
 Tipos: String, Integer, Long, BigDecimal, Boolean, LocalDate, Instant, UUID; `?` al final = opcional; `--path=cursos` cambia el endpoint.
 No pisa archivos existentes. Después: `task format` y `task verify`.
+
+${symbol_pound}${symbol_pound} Perfiles, Flyway y login
+
+| Perfil | Flyway | Login |
+|---|---|---|
+| `local` | carga `db/migration` + `db/seed` (datos de ejemplo, repetible e idempotente) y permite `clean` | se puede apagar |
+| `test` | solo `db/migration` (sin datos de ejemplo) | segun la prueba |
+| `production` | solo `db/migration`; `clean` prohibido; la validacion sigue activa | **no se puede apagar** |
+
+- Datos de ejemplo: `src/main/resources/db/seed/R__seed_sample_item.sql`. Agregá los tuyos en esa carpeta (solo con perfil local).
+- Rehacer la base local: `task db_reset`.
+- Apagar el login (solo desarrollo): `AUTH_ENABLED=false` o `app.auth.enabled=false`. La API queda abierta y no existen `/api/auth/*`.
+  Con el perfil `production` o `prod` el servicio **no arranca** si el login está apagado.
