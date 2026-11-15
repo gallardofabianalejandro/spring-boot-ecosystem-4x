@@ -131,6 +131,11 @@ if (!caps.contains(",redis,")) {
 def cfg = dir.resolve("src/main/java/${pkg}/infrastructure/config").toFile()
 if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }
 
+// Pedidos .http de login: solo con el login propio (jwt-auth).
+if (!caps.contains(",jwt-auth,")) {
+    removePath(dir.resolve("http/auth.http").toFile())
+}
+
 // Capacidad spa: el front se genera siempre y se borra si no se eligio.
 if (!caps.contains(",spa,")) {
     [

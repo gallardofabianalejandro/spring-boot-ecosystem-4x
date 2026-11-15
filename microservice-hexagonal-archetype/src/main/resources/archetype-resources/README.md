@@ -87,6 +87,16 @@ Genera dominio, casos de uso, REST paginado (`/api/v1/alumnos`), JPA + migració
 Tipos: String, Integer, Long, BigDecimal, Boolean, LocalDate, Instant, UUID; `?` al final = opcional; `--path=cursos` cambia el endpoint.
 No pisa archivos existentes. Después: `task format` y `task verify`.
 
+${symbol_pound}${symbol_pound} Pedidos `.http` para probar el servicio
+
+La carpeta `http/` trae pedidos listos para IntelliJ (cliente HTTP integrado; tambien sirve la extension REST Client de VS Code, sin los scripts de guardado de token). Elegir el entorno `local` y apretar el boton verde de cada pedido.
+
+- `http/api.http`: salud, OpenAPI y el CRUD de ejemplo. Guarda el id creado en `{{itemId}}`.
+- `http/auth.http` (solo con `jwt-auth`): registro, login, `me`, refresh y logout. El login guarda el token en `{{token}}`.
+- `http/http-client.env.json`: direccion y usuario de prueba del entorno `local`.
+
+Orden: arrancar el servicio (perfil `local`), correr registro y login, despues el resto.
+
 ${symbol_pound}${symbol_pound} Perfiles, Flyway y login
 
 | Perfil | Flyway | Login |

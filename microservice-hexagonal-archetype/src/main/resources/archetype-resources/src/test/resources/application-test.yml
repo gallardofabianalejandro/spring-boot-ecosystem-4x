@@ -2,6 +2,11 @@
 #set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 #set( $symbol_dollar = '$' )
 spring:
+#if( $caps.contains(",config,") )
+  cloud:
+    config:
+      enabled: false
+#end
   docker:
     compose:
       enabled: false

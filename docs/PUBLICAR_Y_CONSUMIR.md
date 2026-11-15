@@ -37,12 +37,12 @@ Usa `docs/settings-ecosistema.xml` (ya trae el repositorio y lee tus variables).
 ```powershell
 mvn -s docs\settings-ecosistema.xml archetype:generate `
   "-DarchetypeGroupId=com.nacionservicios.emv" "-DarchetypeArtifactId=microservice-hexagonal-archetype" `
-  "-DarchetypeVersion=2.0.6" "-DgroupId=com.miempresa" "-DartifactId=mi-servicio" "-Dversion=0.0.1-SNAPSHOT" `
+  "-DarchetypeVersion=2.0.7" "-DgroupId=com.miempresa" "-DartifactId=mi-servicio" "-Dversion=0.0.1-SNAPSHOT" `
   "-Dpackage=com.miempresa.miservicio" "-Dcapabilities=core,errors,observability,openapi,security,persistence,jwt-auth,spa" `
   "-DinteractiveMode=false"
 ```
 
-Se ejecuta desde la carpeta donde quieras que se cree `mi-servicio`. Mientras la version 2.0.6 no este publicada se puede usar el
+Se ejecuta desde la carpeta donde quieras que se cree `mi-servicio`. Mientras la version 2.0.7 no este publicada se puede usar el
 molde local: `-DarchetypeCatalog=local` y `-DarchetypeVersion=2.0.0-SNAPSHOT` (sin `-s`).
 
 ## Docker y CI

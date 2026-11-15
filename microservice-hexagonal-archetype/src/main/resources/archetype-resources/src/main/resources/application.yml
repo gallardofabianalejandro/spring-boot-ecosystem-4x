@@ -6,7 +6,7 @@ spring:
   application:
     name: ${artifactId}
   config:
-    import: optional:file:.env.properties
+    import: "optional:file:.env.properties#if( $caps.contains(",config,") ),optional:configserver:#end"
   threads:
     virtual:
       enabled: true
