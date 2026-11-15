@@ -33,6 +33,9 @@ class App(tk.Tk):
             group="com.miempresa", artifact="mi-servicio", package="com.miempresa.miservicio",
             version=DEFAULT_VERSION, out=str(Path.home())).items()}
         self.use_settings = tk.BooleanVar(value=SETTINGS.exists())
+        self.do_verify = tk.BooleanVar(value=True)
+        self.do_idea = tk.BooleanVar(value=True)
+        self.running = False
         self._build()
         self.refresh()
 
@@ -72,7 +75,10 @@ class App(tk.Tk):
         self.cmd.pack(fill="x", padx=8, pady=4)
         bar = ttk.Frame(self, padding=8)
         bar.pack(fill="x")
-        ttk.Button(bar, text="Generar", command=self.generate).pack(side="left")
+        self.btn = ttk.Button(bar, text="Generar", command=self.generate)
+        self.btn.pack(side="left")
+        ttk.Checkbutton(bar, text="correr mvn verify al terminar (necesita Docker, tarda)", variable=self.do_verify).pack(side="left", padx=10)
+        ttk.Checkbutton(bar, text="abrir en IntelliJ", variable=self.do_idea).pack(side="left")
         ttk.Button(bar, text="Copiar comando", command=self.copy).pack(side="left", padx=6)
         logf = ttk.Frame(self)
         logf.pack(fill="both", expand=True, padx=8, pady=(0, 8))
@@ -147,7 +153,45 @@ class App(tk.Tk):
         self.log.see("end")
         self.log.config(state="disabled")
 
+    def hint(self, text):
+        """Explica en castellano los fallos mas comunes a partir de la salida de Maven."""
+        t = text.lower()
+        if "valid docker environment" in t or "docker" in t and "cannot connect" in t:
+            return "Docker Desktop esta apagado. Abrilo, espera a que diga 'running' y repeti."
+        if "401" in t or "unauthorized" in t or "could not transfer artifact" in t:
+            return "No pude bajar paquetes de GitHub Packages: revisa GH_PACKAGES_USER y GH_PACKAGES_TOKEN (y abri una terminal nueva)."
+        if "address already in use" in t or "port is already allocated" in t:
+            return "Un puerto esta ocupado (5432 u 8080): cerra lo que lo use y repeti."
+        if "invalid target release" in t or "release version 25 not supported" in t:
+            return "Maven no esta usando Java 25: revisa 'mvn -v' y JAVA_HOME."
+        return "Mira las ultimas lineas de arriba para ver el motivo."
+
+    def run_step(self, name, cmd, cwd):
+        """Corre un paso mostrando la salida. Devuelve (ok, salida)."""
+        self.after(0, self.write, f"\n=== {name} ===\n> {' '.join(cmd)}\n(en {cwd})\n")
+        lines = []
+        try:
+            p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        except OSError as e:
+            self.after(0, self.write, f"No pude ejecutar: {e}\n")
+            return False, str(e)
+        for line in p.stdout:
+            lines.append(line)
+            self.after(0, self.write, line)
+        return p.wait() == 0, "".join(lines[-200:])
+
+    def fail(self, step, output):
+        msg = f"Fallo el paso: {step}\n\n{self.hint(output)}"
+        self.after(0, self.write, f"\n*** {msg}\n")
+        self.after(0, lambda: messagebox.showerror("Algo fallo", msg))
+
+    def finish(self):
+        self.running = False
+        self.btn.config(state="normal")
+
     def generate(self):
+        if self.running:
+            return
         errs, c = self.command()
         if errs:
             messagebox.showerror("Revisar", "\n".join(errs))
@@ -156,17 +200,37 @@ class App(tk.Tk):
         if not mvn:
             messagebox.showerror("Falta Maven", "No encuentro 'mvn' en el PATH.")
             return
+        idea = shutil.which("idea") or shutil.which("idea.cmd")
+        if self.do_idea.get() and not idea:
+            messagebox.showwarning("IntelliJ", "No encuentro el comando 'idea' en el PATH: genero y verifico, pero no lo abro.")
         c[0] = mvn
         out = self.f["out"].get()
-        self.write(f"\n> {' '.join(c)}\n(en {out})\n")
+        project = Path(out) / self.f["artifact"].get()
+        verify, open_idea = self.do_verify.get(), self.do_idea.get() and bool(idea)
+        self.running = True
+        self.btn.config(state="disabled")
 
         def run():
-            p = subprocess.Popen(c, cwd=out, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
-            for line in p.stdout:
-                self.after(0, self.write, line)
-            code = p.wait()
-            self.after(0, self.write, f"\nTermino con codigo {code}. " + (
-                f"Servicio en {Path(out) / self.f['artifact'].get()}\n" if code == 0 else "Hubo un error, revisa arriba.\n"))
+            try:
+                ok, o = self.run_step("1. Generar", c, out)
+                if not ok:
+                    return self.fail("Generar", o)
+                if verify:
+                    d = subprocess.run(["docker", "info"], capture_output=True) if shutil.which("docker") else None
+                    if d is None or d.returncode != 0:
+                        self.fail("Verificar", "valid docker environment")
+                        self.after(0, self.write, "Generado, pero no verifique: falta Docker.\n")
+                        return
+                    ok, o = self.run_step("2. mvn verify", [mvn, "verify"], str(project))
+                    if not ok:
+                        return self.fail("mvn verify", o)
+                if open_idea:
+                    ok, o = self.run_step("3. Abrir IntelliJ", [idea, str(project)], str(project))
+                    if not ok:
+                        return self.fail("Abrir IntelliJ", o)
+                self.after(0, self.write, f"\nListo. Servicio en {project}\n")
+            finally:
+                self.after(0, self.finish)
         threading.Thread(target=run, daemon=True).start()
 
 
