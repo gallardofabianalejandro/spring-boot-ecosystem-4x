@@ -24,7 +24,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Nuevo servicio - ecosistema Spring Boot")
-        self.geometry("980x720")
+        self.geometry("1200x900")
+        self.minsize(900, 700)
         self.cat = rules.load()
         self.selected = set()
         self.vars, self.checks = {}, {}
@@ -50,7 +51,7 @@ class App(tk.Tk):
         top.columnconfigure(1, weight=1)
 
         body = ttk.Frame(self, padding=8)
-        body.pack(fill="both", expand=True)
+        body.pack(fill="x")
         cats = {}
         for cid, c in self.cat.items():
             cats.setdefault(c["category"], []).append(cid)
@@ -67,14 +68,19 @@ class App(tk.Tk):
 
         self.info = ttk.Label(self, text="", foreground="#a33", wraplength=940, justify="left")
         self.info.pack(fill="x", padx=8)
-        self.cmd = tk.Text(self, height=5, wrap="word")
+        self.cmd = tk.Text(self, height=4, wrap="word", font=("Consolas", 9))
         self.cmd.pack(fill="x", padx=8, pady=4)
         bar = ttk.Frame(self, padding=8)
         bar.pack(fill="x")
         ttk.Button(bar, text="Generar", command=self.generate).pack(side="left")
         ttk.Button(bar, text="Copiar comando", command=self.copy).pack(side="left", padx=6)
-        self.log = tk.Text(self, height=9, state="disabled", bg="#111", fg="#ddd")
-        self.log.pack(fill="both", padx=8, pady=(0, 8))
+        logf = ttk.Frame(self)
+        logf.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        self.log = tk.Text(logf, height=16, state="disabled", bg="#111", fg="#ddd", wrap="word", font=("Consolas", 10))
+        sb = ttk.Scrollbar(logf, command=self.log.yview)
+        self.log.config(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.log.pack(side="left", fill="both", expand=True)
 
     def pick_dir(self):
         d = filedialog.askdirectory(initialdir=self.f["out"].get())
