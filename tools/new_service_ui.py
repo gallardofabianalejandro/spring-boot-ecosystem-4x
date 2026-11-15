@@ -57,13 +57,13 @@ class App(tk.Tk):
             cats.setdefault(c["category"], []).append(cid)
         for col, (cat, ids) in enumerate(cats.items()):
             box = ttk.LabelFrame(body, text=cat, padding=6)
-            box.grid(row=col // 4, column=col % 4, sticky="nsew", padx=4, pady=4)
+            box.grid(row=col // 5, column=col % 5, sticky="nsew", padx=4, pady=4)
             for cid in ids:
                 v = tk.BooleanVar()
                 cb = ttk.Checkbutton(box, text=cid, variable=v, command=lambda x=cid: self.toggle(x))
                 cb.pack(anchor="w")
                 self.vars[cid], self.checks[cid] = v, cb
-        for i in range(4):
+        for i in range(5):
             body.columnconfigure(i, weight=1)
 
         self.info = ttk.Label(self, text="", foreground="#a33", wraplength=940, justify="left")
