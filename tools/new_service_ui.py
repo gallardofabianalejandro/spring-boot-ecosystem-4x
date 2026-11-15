@@ -1,0 +1,168 @@
+"""Selector de capacidades con ventana (SDD-004 s13). Uso: python tools/new_service_ui.py"""
+import shlex
+import shutil
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import capability_rules as rules
+
+try:
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
+except ImportError:
+    sys.exit("Falta tkinter. En Windows se instala con Python (opcion 'tcl/tk and IDLE'); en Linux: sudo apt install python3-tk")
+
+ROOT = Path(__file__).resolve().parent.parent
+SETTINGS = ROOT / "docs" / "settings-ecosistema.xml"
+DEFAULT_VERSION = "2.0.5"
+
+
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Nuevo servicio - ecosistema Spring Boot")
+        self.geometry("980x720")
+        self.cat = rules.load()
+        self.selected = set()
+        self.vars, self.checks = {}, {}
+        self.f = {k: tk.StringVar(value=v) for k, v in dict(
+            group="com.miempresa", artifact="mi-servicio", package="com.miempresa.miservicio",
+            version=DEFAULT_VERSION, out=str(Path.home())).items()}
+        self.use_settings = tk.BooleanVar(value=SETTINGS.exists())
+        self._build()
+        self.refresh()
+
+    def _build(self):
+        top = ttk.Frame(self, padding=8)
+        top.pack(fill="x")
+        for i, (label, key) in enumerate([("groupId", "group"), ("artifactId", "artifact"), ("package", "package"),
+                                          ("version del molde", "version"), ("carpeta destino", "out")]):
+            ttk.Label(top, text=label).grid(row=i, column=0, sticky="w")
+            e = ttk.Entry(top, textvariable=self.f[key], width=60)
+            e.grid(row=i, column=1, sticky="we", padx=6, pady=1)
+            self.f[key].trace_add("write", lambda *_: self.preview())
+        ttk.Button(top, text="Elegir...", command=self.pick_dir).grid(row=4, column=2)
+        ttk.Checkbutton(top, text="usar docs/settings-ecosistema.xml (GitHub Packages)", variable=self.use_settings,
+                        command=self.preview).grid(row=5, column=1, sticky="w")
+        top.columnconfigure(1, weight=1)
+
+        body = ttk.Frame(self, padding=8)
+        body.pack(fill="both", expand=True)
+        cats = {}
+        for cid, c in self.cat.items():
+            cats.setdefault(c["category"], []).append(cid)
+        for col, (cat, ids) in enumerate(cats.items()):
+            box = ttk.LabelFrame(body, text=cat, padding=6)
+            box.grid(row=col // 4, column=col % 4, sticky="nsew", padx=4, pady=4)
+            for cid in ids:
+                v = tk.BooleanVar()
+                cb = ttk.Checkbutton(box, text=cid, variable=v, command=lambda x=cid: self.toggle(x))
+                cb.pack(anchor="w")
+                self.vars[cid], self.checks[cid] = v, cb
+        for i in range(4):
+            body.columnconfigure(i, weight=1)
+
+        self.info = ttk.Label(self, text="", foreground="#a33", wraplength=940, justify="left")
+        self.info.pack(fill="x", padx=8)
+        self.cmd = tk.Text(self, height=5, wrap="word")
+        self.cmd.pack(fill="x", padx=8, pady=4)
+        bar = ttk.Frame(self, padding=8)
+        bar.pack(fill="x")
+        ttk.Button(bar, text="Generar", command=self.generate).pack(side="left")
+        ttk.Button(bar, text="Copiar comando", command=self.copy).pack(side="left", padx=6)
+        self.log = tk.Text(self, height=9, state="disabled", bg="#111", fg="#ddd")
+        self.log.pack(fill="both", padx=8, pady=(0, 8))
+
+    def pick_dir(self):
+        d = filedialog.askdirectory(initialdir=self.f["out"].get())
+        if d:
+            self.f["out"].set(d)
+
+    def choose(self, alts):
+        win = tk.Toplevel(self)
+        win.title("Elegi una opcion")
+        win.transient(self)
+        win.grab_set()
+        ttk.Label(win, text="Esta capacidad necesita una de estas:", padding=8).pack()
+        res = {"v": None}
+        for a in alts:
+            ttk.Button(win, text=a, command=lambda a=a: (res.__setitem__("v", a), win.destroy())).pack(fill="x", padx=12, pady=2)
+        ttk.Button(win, text="Cancelar", command=win.destroy).pack(pady=8)
+        self.wait_window(win)
+        return res["v"]
+
+    def toggle(self, cid):
+        try:
+            if self.vars[cid].get():
+                self.selected, added = rules.select(self.cat, self.selected, cid, self.choose)
+                self.info.config(text=("Se marcaron tambien: " + ", ".join(a for a in added if a != cid)) if len(added) > 1 else "")
+            else:
+                self.selected, removed = rules.deselect(self.cat, self.selected, cid)
+                self.info.config(text=("Se desmarcaron tambien: " + ", ".join(r for r in removed if r != cid)) if len(removed) > 1 else "")
+        except ValueError as e:
+            self.info.config(text=str(e))
+        self.refresh()
+
+    def refresh(self):
+        blocked = rules.conflicts_of(self.cat, self.selected)
+        for cid, cb in self.checks.items():
+            self.vars[cid].set(cid in self.selected)
+            cb.state(["disabled"] if cid in blocked else ["!disabled"])
+        if blocked:
+            self.info.config(text=self.info.cget("text") or "Desactivadas: " + "; ".join(f"{k} ({v})" for k, v in blocked.items()))
+        self.preview()
+
+    def command(self):
+        errs = rules.validate_names(self.f["group"].get(), self.f["artifact"].get(), self.f["package"].get())
+        if not self.selected:
+            errs.append("Tilda al menos una capacidad (core es la base).")
+        return errs, rules.build_command(
+            self.selected, self.cat, group_id=self.f["group"].get(), artifact_id=self.f["artifact"].get(),
+            package=self.f["package"].get(), archetype_version=self.f["version"].get(),
+            settings=(SETTINGS if self.use_settings.get() else None))
+
+    def preview(self):
+        if not hasattr(self, "cmd"):
+            return
+        _, c = self.command()
+        self.cmd.delete("1.0", "end")
+        self.cmd.insert("1.0", " ".join(shlex.quote(x) if " " in x else x for x in c))
+
+    def copy(self):
+        self.clipboard_clear()
+        self.clipboard_append(self.cmd.get("1.0", "end").strip())
+
+    def write(self, text):
+        self.log.config(state="normal")
+        self.log.insert("end", text)
+        self.log.see("end")
+        self.log.config(state="disabled")
+
+    def generate(self):
+        errs, c = self.command()
+        if errs:
+            messagebox.showerror("Revisar", "\n".join(errs))
+            return
+        mvn = shutil.which("mvn") or shutil.which("mvn.cmd")
+        if not mvn:
+            messagebox.showerror("Falta Maven", "No encuentro 'mvn' en el PATH.")
+            return
+        c[0] = mvn
+        out = self.f["out"].get()
+        self.write(f"\n> {' '.join(c)}\n(en {out})\n")
+
+        def run():
+            p = subprocess.Popen(c, cwd=out, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            for line in p.stdout:
+                self.after(0, self.write, line)
+            code = p.wait()
+            self.after(0, self.write, f"\nTermino con codigo {code}. " + (
+                f"Servicio en {Path(out) / self.f['artifact'].get()}\n" if code == 0 else "Hubo un error, revisa arriba.\n"))
+        threading.Thread(target=run, daemon=True).start()
+
+
+if __name__ == "__main__":
+    App().mainloop()

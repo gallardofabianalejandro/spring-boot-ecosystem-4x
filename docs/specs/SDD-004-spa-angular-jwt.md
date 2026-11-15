@@ -125,8 +125,9 @@ Por eso la capacidad se llama `oidc` (OpenID Connect genérico); Keycloak es sol
 - **Regresión del molde:** servicio básico, `web-ui`, `jwt-auth` y `spa`+`jwt-auth` regenerados y probados; combinaciones incompatibles (`oidc-auth` con `jwt-auth`/`web-ui`, `spa` sin ninguno) abortan la generación.
 - **No verificado / limitaciones:** validación de audiencia; `spring.docker.compose.enabled=true` levantando Keycloak solo (las pruebas usaron `--spring.docker.compose.enabled=false`); proveedor real del banco; tokens en `sessionStorage` (riesgo XSS aceptado y documentado); sin bloqueo por intentos ni revocación en `jwt-auth`.
 
-## 13. Fase 6 (pendiente): selector de capacidades con ventana (2026-11-12)
-Decisión: no se hace todavía. Se retoma cuando una primera generación real desde GitHub Packages (`-DarchetypeVersion=2.0.1`) compile y arranque, o apenas otra persona sin Claude necesite generar servicios.
+## 13. Fase 6 (implementada 2026-11-15, ventana validada solo por instanciación): selector de capacidades con ventana
+Implementada: `tools/capability_rules.py` (reglas, 10 pruebas en `tools/test_capability_rules.py`) y `tools/new_service_ui.py` (ventana). Falta que una persona la use una vez de punta a punta.
+Decisión original: no se hace todavía. Se retoma cuando una primera generación real desde GitHub Packages (`-DarchetypeVersion=2.0.1`) compile y arranque, o apenas otra persona sin Claude necesite generar servicios.
 - **Qué es:** `tools/new_service_ui.py`, ventana `tkinter` (sin dependencias nuevas) que lee `catalog.json`.
 - **Comportamiento:** casilleros por categoría; al tildar una capacidad marca las de `requires` (alternativas `a | b` se resuelven preguntando); las de `conflictsWith` quedan desactivadas con el motivo; campos de nombre y paquete; vista previa del comando; botón Generar que ejecuta `mvn archetype:generate` con `-Dcapabilities` y la versión publicada.
 - **Pruebas:** las reglas (qué se marca y qué se bloquea) se prueban aparte, sin ventana. Hay que detectar si falta `tkinter` y avisar. La ventana la valida una persona.

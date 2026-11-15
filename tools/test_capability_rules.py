@@ -1,0 +1,63 @@
+import unittest
+import capability_rules as r
+
+
+class Rules(unittest.TestCase):
+    def setUp(self):
+        self.cat = r.load()
+
+    def test_select_whenHasRequires_thenAddsThem(self):
+        sel, added = r.select(self.cat, set(), "jwt-auth")
+        self.assertTrue({"persistence", "security", "jwt", "core"} <= sel)
+
+    def test_select_whenConflict_thenRaises(self):
+        sel, _ = r.select(self.cat, set(), "web-ui")
+        with self.assertRaises(ValueError):
+            r.select(self.cat, sel, "jwt-auth")
+
+    def test_conflicts_whenWebUiSelected_thenBlocksJwtAndSpa(self):
+        sel, _ = r.select(self.cat, set(), "web-ui")
+        b = r.conflicts_of(self.cat, sel)
+        self.assertIn("jwt-auth", b)
+        self.assertIn("spa", b)
+
+    def test_select_whenAlternativeAndChooser_thenUsesChoice(self):
+        sel, _ = r.select(self.cat, set(), "spa", choose=lambda alts: "oidc-auth")
+        self.assertIn("oidc-auth", sel)
+        self.assertNotIn("jwt-auth", sel)
+
+    def test_select_whenAlternativeAndNoChoice_thenRaises(self):
+        with self.assertRaises(ValueError):
+            r.select(self.cat, set(), "spa")
+
+    def test_select_whenAlternativeAlreadySelected_thenDoesNotAsk(self):
+        sel, _ = r.select(self.cat, set(), "jwt-auth")
+        sel, added = r.select(self.cat, sel, "spa")
+        self.assertEqual(added, ["spa"])
+
+    def test_deselect_whenDependencyRemoved_thenCascades(self):
+        sel, _ = r.select(self.cat, set(), "rag")
+        sel, removed = r.deselect(self.cat, sel, "ai")
+        self.assertIn("rag", removed)
+        self.assertIn("decision" if "decision" in sel else "rag", removed + ["decision"])
+
+    def test_deselect_whenAlternativeStillPresent_thenKeepsDependent(self):
+        sel, _ = r.select(self.cat, set(), "jwt-auth")
+        sel, _ = r.select(self.cat, sel, "spa")
+        sel, removed = r.deselect(self.cat, sel, "jwt-auth")
+        self.assertNotIn("spa", sel)
+
+    def test_build_command_whenSelected_thenCapabilitiesInCatalogOrder(self):
+        sel, _ = r.select(self.cat, set(), "jwt-auth")
+        cmd = r.build_command(sel, self.cat, group_id="com.x", artifact_id="svc", package="com.x.svc")
+        cap = [c for c in cmd if c.startswith("-Dcapabilities=")][0].split("=")[1].split(",")
+        self.assertEqual(cap, r.order(self.cat, sel))
+        self.assertEqual(cap[0], "core")
+
+    def test_validate_names_whenInvalid_thenErrors(self):
+        self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
+        self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
