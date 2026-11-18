@@ -2,6 +2,8 @@
 #set( $symbol_dollar = '$' )
 #set( $caps = ",${capabilities}," )
 #set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
+#set( $webUsers = $caps.contains(",web-ui-users,") )
+#set( $webFixed = $caps.contains(",web-ui,") && !$webUsers && !$caps.contains(",web-ui-hybrid,") )
 spring:
   application:
     name: ${artifactId}
@@ -173,7 +175,7 @@ management:
 #end
 
 app:
-#if( $caps.contains(",web-ui,") )
+#if( $webFixed )
   web:
     username: ${symbol_dollar}{WEB_USERNAME:admin}
     password: ${symbol_dollar}{WEB_PASSWORD}
@@ -184,9 +186,12 @@ app:
     secure-cookie: true
     registration-enabled: false
 #end
-#if( $caps.contains(",oidc-auth,") || $caps.contains(",web-ui,") )
+#if( ($caps.contains(",oidc-auth,") || $caps.contains(",web-ui,")) && !$caps.contains(",jwt-auth,") )
   auth:
     enabled: ${symbol_dollar}{AUTH_ENABLED:true}
+#if( $webUsers )
+    registration-enabled: false
+#end
 #end
 #if( $caps.contains(",oidc-auth,") )
   oidc:
@@ -264,9 +269,13 @@ management:
       show-details: always
 
 app:
-#if( $caps.contains(",web-ui,") )
+#if( $webFixed )
   web:
     password: admin
+#end
+#if( $webUsers )
+  auth:
+    registration-enabled: true
 #end
 #if( $caps.contains(",jwt-auth,") )
   auth:

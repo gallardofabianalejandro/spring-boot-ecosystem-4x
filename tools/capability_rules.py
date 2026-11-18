@@ -28,7 +28,21 @@ def conflicts_of(cat, selected):
         for cid, c in cat.items():
             if sid in c.get("conflictsWith", []):
                 blocked.setdefault(cid, f"incompatible con '{sid}'")
+        for other, marker in cat[sid].get("conflictsUnless", {}).items():
+            if other in cat and marker not in selected:
+                blocked.setdefault(other, f"incompatible con '{sid}' (salvo con '{marker}')")
+        for cid, c in cat.items():
+            marker = c.get("conflictsUnless", {}).get(sid)
+            if marker and marker not in selected:
+                blocked.setdefault(cid, f"incompatible con '{sid}' (salvo con '{marker}')")
     return {k: v for k, v in blocked.items() if k not in selected}
+
+
+def _clashes(cat, sel):
+    """Pares (a, b) tildados a la vez que no pueden convivir, segun conflictsUnless sin su marcador."""
+    return [(sid, other) for sid in sorted(sel)
+            for other, marker in cat[sid].get("conflictsUnless", {}).items()
+            if other in sel and marker not in sel]
 
 
 def select(cat, selected, cap_id, choose=None):
@@ -82,6 +96,11 @@ def deselect(cat, selected, cap_id):
                 sel.discard(cid)
                 removed.append(cid)
                 changed = True
+        # Sin su marcador (p. ej. el modo hibrido) dos capacidades ya no conviven: se conserva la primera del par.
+        for _keep, drop in _clashes(cat, sel):
+            sel.discard(drop)
+            removed.append(drop)
+            changed = True
     return sel, removed
 
 
@@ -90,7 +109,7 @@ def order(cat, selected):
 
 
 def build_command(selected, cat, *, group_id, artifact_id, package, version="0.0.1-SNAPSHOT",
-                  archetype_version="2.0.9", settings=None, image_name=None):
+                  archetype_version="2.0.10", settings=None, image_name=None):
     caps = ",".join(order(cat, selected))
     cmd = ["mvn"]
     if settings:
@@ -126,6 +145,17 @@ def describe_mode(mode):
     for key in MODE_SECTIONS:
         lines += [f"{_SECTION_TITLES[key]}:", f"  {mode[key]}", ""]
     return "\n".join(lines).rstrip()
+
+
+SECURITY_CAPS = ("security", "jwt-auth", "oidc-auth", "web-ui")
+
+
+def security_warning(selected):
+    """Aviso cuando hay capacidades tildadas pero ninguna protege el servicio."""
+    if not selected or any(c in selected for c in SECURITY_CAPS):
+        return ""
+    return ("Ninguna capacidad de seguridad tildada: el servicio queda ABIERTO, sin autenticacion. "
+            "Para protegerlo: security (API key), jwt-auth, oidc-auth o web-ui.")
 
 
 def derive_package(group_id, artifact_id):

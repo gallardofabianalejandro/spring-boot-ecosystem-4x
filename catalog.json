@@ -743,9 +743,10 @@
         "app.web.password (env WEB_PASSWORD, obligatoria fuera de local)"
       ],
       "requires": [],
-      "conflictsWith": [
-        "jwt-auth"
-      ],
+      "conflictsWith": [],
+      "conflictsUnless": {
+        "jwt-auth": "web-ui-hybrid"
+      },
       "advisories": [
         "con 'security' (api-key): compila y carga el contexto, pero el filtro ApiKeyAuthFilter se aplica a todas las requests; comportamiento NO verificado, evitar",
         "app.auth.enabled=false apaga el login web solo para desarrollo; no arranca con perfil production/prod"
@@ -764,7 +765,7 @@
         {
           "id": "web-ui-users",
           "title": "B. Usuarios en base de datos",
-          "status": "planned",
+          "status": "available",
           "genera": "Tabla de usuarios con migracion Flyway, repositorio, UserDetailsService con contrasenas BCrypt y pantalla de registro.",
           "configurar": "Marca sola la capacidad persistence (PostgreSQL). El registro queda abierto solo en el perfil local; fuera de local se crean usuarios por otro medio.",
           "ofrece": "Login, registro y logout por formulario con sesion. /api/** con HTTP Basic contra los mismos usuarios de la base.",
@@ -774,7 +775,7 @@
         {
           "id": "web-ui-hybrid",
           "title": "C. Pantallas + API con JWT",
-          "status": "planned",
+          "status": "available",
           "genera": "Todo lo del modo B, mas dos cadenas de seguridad por ruta: /api/** con JWT sin sesion y el resto con formulario y sesion. Endpoints de login y renovacion de token.",
           "configurar": "Marca solas persistence, security y jwt. JWT_SECRET de al menos 32 bytes fuera de local (en local ya viene uno de desarrollo).",
           "ofrece": "Pantallas web con sesion y, a la vez, una API que consumen apps externas o moviles con token Bearer. Mismos usuarios para las dos.",
@@ -783,6 +784,32 @@
         }
       ],
       "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
+    },
+    {
+      "id": "web-ui-users",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "web",
+      "provides": ["usuarios-jpa", "registro-web", "form-login-db", "http-basic-api-db"],
+      "propertyPrefix": "app.auth",
+      "requiredConfig": ["app.auth.registration-enabled (cerrado por defecto fuera de local)"],
+      "requires": ["web-ui", "persistence"],
+      "conflictsWith": ["web-ui-hybrid"],
+      "advisories": ["modo B de web-ui: usuarios en base con BCrypt, sin JWT; la sesion vive en el servidor", "no usa WEB_PASSWORD"],
+      "docs": "docs/specs/SDD-006-web-auth-modos.md"
+    },
+    {
+      "id": "web-ui-hybrid",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "web",
+      "provides": ["usuarios-jpa", "registro-web", "form-login-db", "securityfilterchain-jwt-api", "refresh-cookie-httponly"],
+      "propertyPrefix": "app.auth",
+      "requiredConfig": ["app.infra.jwt.secret (env JWT_SECRET, minimo 32 bytes, obligatoria fuera de local)", "app.auth.registration-enabled (cerrado por defecto fuera de local)"],
+      "requires": ["web-ui", "jwt-auth"],
+      "conflictsWith": ["web-ui-users"],
+      "advisories": ["modo C de web-ui: /api/** con JWT sin sesion y el resto con formulario y sesion, mismos usuarios", "no se combina con spa ni con oidc-auth", "no usa WEB_PASSWORD"],
+      "docs": "docs/specs/SDD-006-web-auth-modos.md"
     },
     {
       "id": "mail",
@@ -826,7 +853,6 @@
         "jwt"
       ],
       "conflictsWith": [
-        "web-ui",
         "oidc-auth"
       ],
       "advisories": [

@@ -1,3 +1,5 @@
+#set( $caps = ",${capabilities}," )
+#set( $webDb = $caps.contains(",web-ui-users,") || $caps.contains(",web-ui-hybrid,") )
 package ${package}.api.web;
 
 import static org.mockito.Mockito.when;
@@ -14,6 +16,9 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import ${package}.infrastructure.config.WebSecurityConfig;
+#if( $webDb )
+import ${package}.domain.port.out.UserRepository;
+#end
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -34,6 +39,11 @@ class WebControllerTest {
 
     @MockitoBean
     private CreateSampleItemUseCase createUseCase;
+#if( $webDb )
+
+    @MockitoBean
+    private UserRepository users;
+#end
 
     WebControllerTest(MockMvc mockMvc) {
         this.mockMvc = mockMvc;

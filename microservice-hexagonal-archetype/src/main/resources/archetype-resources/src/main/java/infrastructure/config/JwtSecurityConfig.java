@@ -1,5 +1,6 @@
 #set( $caps = ",${capabilities}," )
 #set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
+#set( $hybrid = $caps.contains(",web-ui-hybrid,") )
 package ${package}.infrastructure.config;
 
 import com.nacionservicios.emv.jwt.autoconfigure.JwtProperties;
@@ -13,12 +14,17 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+#if( $hybrid )
+import org.springframework.core.annotation.Order;
+#end
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+#if( !$hybrid )
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+#end
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -30,8 +36,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class JwtSecurityConfig {
 
     @Bean
+#if( $hybrid )
+    @Order(1)
+#end
     SecurityFilterChain jwtFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, JwtProperties jwt)
             throws Exception {
+#if( $hybrid )
+        http.securityMatcher("/api/**");
+#end
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -68,6 +80,7 @@ public class JwtSecurityConfig {
     }
 
 #end
+#if( !$hybrid )
     /**
      * Las credenciales las valida AuthUseCaseImpl, no Spring Security. Declarar este bean evita que Boot cree su
      * usuario por defecto con contraseña aleatoria (que ni se usa ni debería existir).
@@ -79,6 +92,7 @@ public class JwtSecurityConfig {
         };
     }
 
+#end
     /**
      * El filtro vive solo dentro de la cadena de seguridad. Si Boot además lo registrara como filtro de servlet,
      * correría fuera de la cadena y el contexto de seguridad que arma se perdería.

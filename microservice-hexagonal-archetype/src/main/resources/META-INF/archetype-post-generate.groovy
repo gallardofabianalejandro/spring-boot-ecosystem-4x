@@ -13,8 +13,26 @@ def removePath = { File f -> f.isDirectory() ? f.deleteDir() : f.delete() }
 def caps = ("," + request.properties.get("capabilities") + ",").replace(",rabbitmq,", ",jms,")
 def pkg = request.properties.get("package").replace('.', '/')
 
-if (caps.contains(",web-ui,") && caps.contains(",jwt-auth,")) {
-    throw new IllegalStateException("web-ui y jwt-auth son excluyentes: las dos definen la cadena de seguridad web")
+def webUsers = caps.contains(",web-ui-users,")
+def webHybrid = caps.contains(",web-ui-hybrid,")
+def webDb = webUsers || webHybrid
+if (webUsers && webHybrid) {
+    throw new IllegalStateException("web-ui-users y web-ui-hybrid son excluyentes: son dos modos distintos de autenticar la web")
+}
+if (webDb && !caps.contains(",web-ui,")) {
+    throw new IllegalStateException("web-ui-users y web-ui-hybrid son modos de web-ui: requieren la capacidad web-ui")
+}
+if (webUsers && !caps.contains(",persistence,")) {
+    throw new IllegalStateException("web-ui-users requiere la capacidad persistence (usuarios en base de datos)")
+}
+if (webHybrid && !caps.contains(",jwt-auth,")) {
+    throw new IllegalStateException("web-ui-hybrid requiere jwt-auth: la API usa el login JWT propio")
+}
+if (caps.contains(",web-ui,") && caps.contains(",jwt-auth,") && !webHybrid) {
+    throw new IllegalStateException("web-ui y jwt-auth solo se combinan con web-ui-hybrid: sin ese modo las dos definen la cadena de seguridad web")
+}
+if (caps.contains(",spa,") && caps.contains(",web-ui,")) {
+    throw new IllegalStateException("spa no se combina con web-ui: son dos formas distintas de armar la interfaz")
 }
 if (caps.contains(",jwt-auth,") && !caps.contains(",persistence,")) {
     throw new IllegalStateException("jwt-auth requiere la capacidad persistence (usuarios en base de datos)")
@@ -39,26 +57,38 @@ if (!caps.contains(",web-ui,")) {
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
-// Archivos de la capacidad jwt-auth: idem.
+// Modos de web-ui con usuarios en base: solo con web-ui-users o web-ui-hybrid. El modo A usa WebProperties (usuario fijo).
+if (webDb) {
+    removePath(dir.resolve("src/main/java/${pkg}/infrastructure/config/WebProperties.java").toFile())
+} else {
+    [
+        "src/main/java/${pkg}/infrastructure/security/DatabaseUserDetailsService.java",
+        "src/test/java/${pkg}/infrastructure/security",
+        "src/main/java/${pkg}/api/web/WebRegisterController.java",
+        "src/main/resources/templates/register.html",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+if (!webUsers) {
+    [
+        "src/main/java/${pkg}/application/usecase/UserRegistrationService.java",
+        "src/test/java/${pkg}/application",
+        "src/test/java/${pkg}/WebUsersFlowIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+if (!webHybrid) {
+    removePath(dir.resolve("src/test/java/${pkg}/WebHybridFlowIntegrationTest.java").toFile())
+}
+
+// Archivos de la capacidad jwt-auth: idem. Los de usuarios en base (dominio, JPA, BCrypt, migracion) los comparte web-ui-users.
 if (!caps.contains(",jwt-auth,")) {
     [
-        "src/main/java/${pkg}/domain/model/Role.java",
-        "src/main/java/${pkg}/domain/model/AppUser.java",
         "src/main/java/${pkg}/domain/model/AuthTokens.java",
-        "src/main/java/${pkg}/domain/exception/UsernameAlreadyExistsException.java",
         "src/main/java/${pkg}/domain/exception/InvalidCredentialsException.java",
-        "src/main/java/${pkg}/domain/port/in/RegisterUserUseCase.java",
         "src/main/java/${pkg}/domain/port/in/LoginUseCase.java",
         "src/main/java/${pkg}/domain/port/in/RefreshTokenUseCase.java",
-        "src/main/java/${pkg}/domain/port/out/UserRepository.java",
-        "src/main/java/${pkg}/domain/port/out/PasswordHasher.java",
         "src/main/java/${pkg}/domain/port/out/TokenIssuer.java",
         "src/main/java/${pkg}/application/usecase/AuthUseCaseImpl.java",
-        "src/main/java/${pkg}/infrastructure/persistence/UserEntity.java",
-        "src/main/java/${pkg}/infrastructure/persistence/UserJpaRepository.java",
-        "src/main/java/${pkg}/infrastructure/persistence/JpaUserRepositoryAdapter.java",
-        "src/main/java/${pkg}/infrastructure/security",
-        "src/main/java/${pkg}/infrastructure/config/AuthProperties.java",
+        "src/main/java/${pkg}/infrastructure/security/JwtTokenIssuerAdapter.java",
         "src/main/java/${pkg}/infrastructure/config/JwtSecurityConfig.java",
         "src/main/java/${pkg}/api/rest/AuthController.java",
         "src/main/java/${pkg}/api/rest/RegistrationController.java",
@@ -66,13 +96,31 @@ if (!caps.contains(",jwt-auth,")) {
         "src/main/java/${pkg}/api/request/LoginRequest.java",
         "src/main/java/${pkg}/api/request/RegisterRequest.java",
         "src/main/java/${pkg}/api/response/AccessTokenResponse.java",
-        "src/main/resources/db/migration/V1__create_app_user.sql",
         "src/test/java/${pkg}/domain/AuthUseCaseImplTest.java",
         "src/test/java/${pkg}/api/AuthApiTest.java",
         "src/test/java/${pkg}/api/RegistrationApiTest.java",
         "src/test/java/${pkg}/AuthFlowIntegrationTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
+if (!caps.contains(",jwt-auth,") && !webUsers) {
+    [
+        "src/main/java/${pkg}/domain/model/Role.java",
+        "src/main/java/${pkg}/domain/model/AppUser.java",
+        "src/main/java/${pkg}/domain/exception/UsernameAlreadyExistsException.java",
+        "src/main/java/${pkg}/domain/port/in/RegisterUserUseCase.java",
+        "src/main/java/${pkg}/domain/port/out/UserRepository.java",
+        "src/main/java/${pkg}/domain/port/out/PasswordHasher.java",
+        "src/main/java/${pkg}/infrastructure/persistence/UserEntity.java",
+        "src/main/java/${pkg}/infrastructure/persistence/UserJpaRepository.java",
+        "src/main/java/${pkg}/infrastructure/persistence/JpaUserRepositoryAdapter.java",
+        "src/main/java/${pkg}/infrastructure/security/BcryptPasswordHasher.java",
+        "src/main/java/${pkg}/infrastructure/config/AuthProperties.java",
+        "src/main/resources/db/migration/V1__create_app_user.sql",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+// infrastructure/security queda vacio si no se eligio ninguna capacidad que lo use.
+def secDir = dir.resolve("src/main/java/${pkg}/infrastructure/security").toFile()
+if (secDir.exists() && secDir.list().length == 0) { secDir.delete() }
 
 // El CRUD de ejemplo usa JPA + PostgreSQL con persistence; sin ella, un adaptador en memoria.
 if (caps.contains(",persistence,")) {

@@ -1,6 +1,6 @@
 # SDD-006 - Modos de autenticacion de la interfaz web (`web-ui`) y selector explicativo (2026-11-18)
 
-Estado: BORRADOR, pendiente de aprobacion. Continua SDD-002 (web-ui) y SDD-004 (jwt-auth).
+Estado: IMPLEMENTADO (2026-11-18), etapas 1 a 3. Continua SDD-002 (web-ui) y SDD-004 (jwt-auth).
 
 ## 1. Objetivo
 1. Poder generar una app con pantallas Thymeleaf y seguridad real, no solo el usuario fijo de hoy.
@@ -52,3 +52,13 @@ Cada etapa termina con un servicio generado de punta a punta.
 ## 9. Riesgos
 - Dos cadenas de seguridad en un mismo servicio es la parte delicada: un `securityMatcher` mal acotado deja rutas sin proteger. Se prueba con pedidos con y sin credencial en cada ruta.
 - El dialogo y la generacion de los modos B y C no estan verificados todavia: este SDD es un diseno.
+
+## 10. Resultado (2026-11-18)
+- **Etapa 1:** modos en `catalog.json` (`authModes`), dialogo del selector con la explicacion de cada uno y aviso cuando no hay ninguna capacidad de seguridad. 26 pruebas de `capability_rules.py`.
+- **Reglas:** `web-ui` y `jwt-auth` solo conviven con `web-ui-hybrid` (campo nuevo `conflictsUnless`); al destildar el hibrido se conserva `web-ui` y se quita `jwt-auth`.
+- **Modo B (`web-ui-users`):** `UserRegistrationService`, `DatabaseUserDetailsService`, `WebRegisterController` y `register.html`; reutiliza la tabla `app_user`, el dominio y el BCrypt de `jwt-auth`. `PasswordEncoder` BCrypt (el delegating no entiende los hashes sin prefijo).
+- **Modo C (`web-ui-hybrid`):** `JwtSecurityConfig` con `@Order(1)` y `securityMatcher("/api/**")`; `WebSecurityConfig` con `@Order(2)`, sin Basic y con CSRF activo.
+- **Verificado con `mvn verify`:** modo A 65 pruebas, modo B 79, modo C 106, todas en verde (incluidas `ArchitectureTest` y los flujos contra Postgres real).
+- **Verificado con la app corriendo (jar, perfil local, Postgres):** en B y C, registro, registro duplicado, login correcto e incorrecto, `/dashboard` con sesion y anonimo, `/api` con y sin credenciales; en C ademas Bearer 200, Basic 401 y sin sesion creada por la API; en B Basic con usuarios de la base.
+- **Observacion:** en B, igual que en A, `/dashboard` anonimo devuelve 401 si el cliente no pide HTML (Basic gana la negociacion); un navegador recibe la redireccion a `/login`.
+- **No verificado:** despliegue (Render/Kubernetes) de los modos B y C, y sesion compartida entre varias instancias.

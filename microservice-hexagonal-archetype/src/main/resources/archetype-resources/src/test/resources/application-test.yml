@@ -23,6 +23,10 @@ app:
   oidc:
     issuer-uri: http://localhost:8180/realms/ecosystem
 #end
+#if( $caps.contains(",web-ui-users,") )
+  auth:
+    registration-enabled: true
+#end
 #if( $caps.contains(",jwt-auth,") )
   auth:
     secure-cookie: false

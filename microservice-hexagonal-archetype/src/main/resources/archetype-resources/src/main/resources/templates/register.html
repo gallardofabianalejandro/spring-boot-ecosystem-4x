@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrarse')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>Registrarse</h1>
+    <p th:if="${error}"><mark th:text="${error}">Error</mark></p>
+    <form method="post" th:action="@{/register}">
+        <label>Usuario <input type="text" name="username" required maxlength="50" autocomplete="username"/></label>
+        <label>Contraseña (mínimo 8 caracteres) <input type="password" name="password" required minlength="8" autocomplete="new-password"/></label>
+        <button type="submit">Crear cuenta</button>
+    </form>
+    <p><a th:href="@{/login}">Ya tengo cuenta</a></p>
+</main>
+</body>
+</html>

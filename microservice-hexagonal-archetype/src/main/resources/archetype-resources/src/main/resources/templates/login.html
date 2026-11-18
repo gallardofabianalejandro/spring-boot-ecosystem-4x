@@ -7,11 +7,13 @@
     <h1>Ingresar</h1>
     <p th:if="${param.error}"><mark>Usuario o contraseña incorrectos.</mark></p>
     <p th:if="${param.logout}"><ins>Sesión cerrada.</ins></p>
+    <p th:if="${param.registered}"><ins>Cuenta creada. Ya podés ingresar.</ins></p>
     <form method="post" th:action="@{/login}">
         <label>Usuario <input type="text" name="username" required autocomplete="username"/></label>
         <label>Contraseña <input type="password" name="password" required autocomplete="current-password"/></label>
         <button type="submit">Entrar</button>
     </form>
+    <p th:if="${@environment.getProperty('app.auth.registration-enabled') == 'true'}"><a th:href="@{/register}">Crear una cuenta</a></p>
 </main>
 </body>
 </html>

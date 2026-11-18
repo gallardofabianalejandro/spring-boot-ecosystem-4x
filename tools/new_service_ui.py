@@ -19,7 +19,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ROOT / "docs" / "settings-ecosistema.xml"
-DEFAULT_VERSION = "2.0.9"
+DEFAULT_VERSION = "2.0.10"
 
 
 def docker_running():
@@ -162,10 +162,16 @@ class App(tk.Tk):
     def toggle(self, cid):
         try:
             if self.vars[cid].get():
-                if rules.auth_modes(self.cat, cid) and self.choose_mode(cid) is None:
-                    self.info.config(text=f"No se marco {cid}: no elegiste un modo.")
-                    return self.refresh()
+                mode = None
+                if rules.auth_modes(self.cat, cid):
+                    mode = self.choose_mode(cid)
+                    if mode is None:
+                        self.info.config(text=f"No se marco {cid}: no elegiste un modo.")
+                        return self.refresh()
                 self.selected, added = rules.select(self.cat, self.selected, cid, self.choose)
+                if mode and mode != cid:
+                    self.selected, more = rules.select(self.cat, self.selected, mode, self.choose)
+                    added += more
                 self.info.config(text=("Se marcaron tambien: " + ", ".join(a for a in added if a != cid)) if len(added) > 1 else "")
             else:
                 self.selected, removed = rules.deselect(self.cat, self.selected, cid)
@@ -181,6 +187,9 @@ class App(tk.Tk):
             cb.state(["disabled"] if cid in blocked else ["!disabled"])
         if blocked:
             self.info.config(text=self.info.cget("text") or "Desactivadas: " + "; ".join(f"{k} ({v})" for k, v in blocked.items()))
+        warn = rules.security_warning(self.selected)
+        if warn:
+            self.info.config(text=(self.info.cget("text") + "\n" if self.info.cget("text") else "") + warn)
         self.preview()
 
     def command(self):
