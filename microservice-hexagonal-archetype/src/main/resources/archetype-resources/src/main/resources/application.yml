@@ -21,6 +21,9 @@ spring:
     password: ${symbol_dollar}{DB_PASSWORD:postgres}
     hikari:
       auto-commit: false
+      # Con Virtual Threads el pool es el límite real: max_instancias x pool < max_connections de Cloud SQL
+      maximum-pool-size: ${symbol_dollar}{DB_POOL_SIZE:10}
+      connection-timeout: ${symbol_dollar}{DB_CONNECTION_TIMEOUT_MS:5000}
   jpa:
     open-in-view: false
     show-sql: false
@@ -115,7 +118,10 @@ spring:
 server:
   port: ${symbol_dollar}{PORT:8080}
   compression:
-    enabled: true
+    # SERVER_COMPRESSION_ENABLED=false si hay LB/CDN delante que ya comprime
+    enabled: ${symbol_dollar}{SERVER_COMPRESSION_ENABLED:true}
+    min-response-size: 1024
+    mime-types: application/json,application/problem+json,application/xml,text/html,text/plain,text/css,text/javascript
   http2:
     enabled: true
   shutdown: graceful
