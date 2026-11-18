@@ -58,6 +58,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
         self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])
 
+    def test_derive_package_whenHyphens_thenRemovedAndJoined(self):
+        self.assertEqual(r.derive_package("com.acme", "mi-servicio"), "com.acme.miservicio")
+        self.assertEqual(r.derive_package(" com.acme ", "Pagos"), "com.acme.pagos")
+        self.assertEqual(r.derive_package("", "svc"), "svc")
+
 
 if __name__ == "__main__":
     unittest.main()

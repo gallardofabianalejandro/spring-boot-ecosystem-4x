@@ -45,9 +45,12 @@ class App(tk.Tk):
         for i, (label, key) in enumerate([("groupId", "group"), ("artifactId", "artifact"), ("package", "package"),
                                           ("version del molde", "version"), ("carpeta destino", "out")]):
             ttk.Label(top, text=label).grid(row=i, column=0, sticky="w")
-            e = ttk.Entry(top, textvariable=self.f[key], width=60)
+            e = ttk.Entry(top, textvariable=self.f[key], width=60, state="readonly" if key == "package" else "normal")
             e.grid(row=i, column=1, sticky="we", padx=6, pady=1)
             self.f[key].trace_add("write", lambda *_: self.preview())
+        for key in ("group", "artifact"):
+            self.f[key].trace_add("write", lambda *_: self.f["package"].set(
+                rules.derive_package(self.f["group"].get(), self.f["artifact"].get())))
         ttk.Button(top, text="Elegir...", command=self.pick_dir).grid(row=4, column=2)
         ttk.Checkbutton(top, text="usar docs/settings-ecosistema.xml (GitHub Packages)", variable=self.use_settings,
                         command=self.preview).grid(row=5, column=1, sticky="w")

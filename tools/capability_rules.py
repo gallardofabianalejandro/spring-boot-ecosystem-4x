@@ -108,6 +108,11 @@ def build_command(selected, cat, *, group_id, artifact_id, package, version="0.0
     return cmd
 
 
+def derive_package(group_id, artifact_id):
+    artifact = (artifact_id or "").strip().lower().replace("-", "")
+    return ".".join(p for p in ((group_id or "").strip(), artifact) if p)
+
+
 def validate_names(group_id, artifact_id, package):
     import re
     errs = []
