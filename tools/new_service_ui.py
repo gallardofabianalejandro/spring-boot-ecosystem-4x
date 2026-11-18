@@ -1,9 +1,11 @@
 """Selector de capacidades con ventana (SDD-004 s13). Uso: python tools/new_service_ui.py"""
+import os
 import shlex
 import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -18,6 +20,17 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ROOT / "docs" / "settings-ecosistema.xml"
 DEFAULT_VERSION = "2.0.8"
+
+
+def docker_running():
+    if not shutil.which("docker"):
+        return False
+    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+
+
+def docker_exe():
+    p = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Docker" / "Docker" / "Docker Desktop.exe"
+    return p if p.exists() else None
 
 
 class App(tk.Tk):
@@ -210,19 +223,54 @@ class App(tk.Tk):
         out = self.f["out"].get()
         project = Path(out) / self.f["artifact"].get()
         verify, open_idea = self.do_verify.get(), self.do_idea.get() and bool(idea)
+        skip_generate = (project / "pom.xml").exists()
+        if skip_generate and not messagebox.askyesno(
+                "El servicio ya existe",
+                f"Ya hay un proyecto en:\n{project}\n\n"
+                "¿Uso ese y sigo con los pasos que faltan (verify / IntelliJ), sin volver a generar?\n\n"
+                "(Si elegis No, no toco nada: cambia el artifactId o borra esa carpeta.)"):
+            return
+        start_docker = False
+        if verify and not docker_running():
+            if not docker_exe():
+                messagebox.showwarning("Docker", "No encuentro Docker Desktop instalado: sigo sin verificar.")
+                verify = False
+            elif messagebox.askyesno(
+                    "Docker apagado",
+                    "Docker Desktop esta apagado y mvn verify lo necesita.\n\n"
+                    "¿Lo abro ahora y espero a que este listo? (puede tardar 1 o 2 minutos)"):
+                start_docker = True
+            else:
+                verify = False
         self.running = True
         self.btn.config(state="disabled")
 
+        def wait_docker():
+            self.after(0, self.write, "\nAbriendo Docker Desktop y esperando a que este listo...\n")
+            subprocess.Popen([str(docker_exe())])
+            for _ in range(36):
+                if docker_running():
+                    self.after(0, self.write, "Docker listo.\n")
+                    return True
+                time.sleep(5)
+            return False
+
         def run():
             try:
-                ok, o = self.run_step("1. Generar", c, out)
-                if not ok:
-                    return self.fail("Generar", o)
+                if skip_generate:
+                    self.after(0, self.write, f"\n=== 1. Generar ===\nSe omite: ya existe {project}\n")
+                else:
+                    ok, o = self.run_step("1. Generar", c, out)
+                    if not ok:
+                        return self.fail("Generar", o)
                 if verify:
-                    d = subprocess.run(["docker", "info"], capture_output=True) if shutil.which("docker") else None
-                    if d is None or d.returncode != 0:
+                    if start_docker and not wait_docker():
                         self.fail("Verificar", "valid docker environment")
-                        self.after(0, self.write, "Generado, pero no verifique: falta Docker.\n")
+                        self.after(0, self.write, "Docker no arranco en 3 minutos. Repeti cuando diga 'running': se reutiliza el servicio ya generado.\n")
+                        return
+                    if not docker_running():
+                        self.fail("Verificar", "valid docker environment")
+                        self.after(0, self.write, "No verifique: falta Docker. Al repetir se reutiliza el servicio ya generado.\n")
                         return
                     ok, o = self.run_step("2. mvn verify", [mvn, "verify"], str(project))
                     if not ok:
