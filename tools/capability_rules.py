@@ -108,6 +108,26 @@ def build_command(selected, cat, *, group_id, artifact_id, package, version="0.0
     return cmd
 
 
+MODE_SECTIONS = ("genera", "configurar", "ofrece", "limitaciones", "cuando")
+_SECTION_TITLES = {"genera": "Que se genera", "configurar": "Que hay que configurar", "ofrece": "Que ofrece",
+                   "limitaciones": "Limitaciones", "cuando": "Cuando elegirlo"}
+
+
+def auth_modes(cat, cap_id):
+    """Modos de autenticacion que ofrece una capacidad (SDD-006). Lista vacia si no tiene."""
+    return list(cat.get(cap_id, {}).get("authModes", []))
+
+
+def describe_mode(mode):
+    """Texto explicativo del modo para el dialogo del selector."""
+    lines = [mode["title"], ""]
+    if mode.get("status") != "available":
+        lines += ["(En desarrollo: todavia no se puede generar)", ""]
+    for key in MODE_SECTIONS:
+        lines += [f"{_SECTION_TITLES[key]}:", f"  {mode[key]}", ""]
+    return "\n".join(lines).rstrip()
+
+
 def derive_package(group_id, artifact_id):
     artifact = (artifact_id or "").strip().lower().replace("-", "")
     return ".".join(p for p in ((group_id or "").strip(), artifact) if p)

@@ -122,9 +122,49 @@ class App(tk.Tk):
         self.wait_window(win)
         return res["v"]
 
+    def choose_mode(self, cid):
+        """Dialogo con los modos de una capacidad y que implica cada uno. Devuelve el id elegido o None."""
+        modes = rules.auth_modes(self.cat, cid)
+        win = tk.Toplevel(self)
+        win.title(f"Modo de {cid}")
+        win.geometry("760x560")
+        win.transient(self)
+        win.grab_set()
+        ttk.Label(win, text="Como se va a autenticar la interfaz web? Elegi un modo y lee que implica:", padding=8).pack(anchor="w")
+        pick = tk.StringVar(value=modes[0]["id"])
+        text = tk.Text(win, wrap="word", height=18, font=("Segoe UI", 10), padx=8, pady=6)
+        by_id = {m["id"]: m for m in modes}
+
+        def show(mode_id):
+            text.config(state="normal")
+            text.delete("1.0", "end")
+            text.insert("1.0", rules.describe_mode(by_id[mode_id]))
+            text.config(state="disabled")
+
+        for m in modes:
+            ready = m.get("status") == "available"
+            label = m["title"] + ("" if ready else "  (en desarrollo)")
+            rb = ttk.Radiobutton(win, text=label, value=m["id"], variable=pick, command=lambda i=m["id"]: show(i))
+            rb.pack(anchor="w", padx=16)
+            rb.bind("<Enter>", lambda _e, i=m["id"]: show(i))
+            if not ready:
+                rb.state(["disabled"])
+        res = {"v": None}
+        bar = ttk.Frame(win, padding=8)
+        bar.pack(side="bottom", fill="x")
+        ttk.Button(bar, text="Cancelar", command=win.destroy).pack(side="right", padx=4)
+        ttk.Button(bar, text="Usar este modo", command=lambda: (res.__setitem__("v", pick.get()), win.destroy())).pack(side="right")
+        text.pack(fill="both", expand=True, padx=8, pady=4)
+        show(modes[0]["id"])
+        self.wait_window(win)
+        return res["v"]
+
     def toggle(self, cid):
         try:
             if self.vars[cid].get():
+                if rules.auth_modes(self.cat, cid) and self.choose_mode(cid) is None:
+                    self.info.config(text=f"No se marco {cid}: no elegiste un modo.")
+                    return self.refresh()
                 self.selected, added = rules.select(self.cat, self.selected, cid, self.choose)
                 self.info.config(text=("Se marcaron tambien: " + ", ".join(a for a in added if a != cid)) if len(added) > 1 else "")
             else:

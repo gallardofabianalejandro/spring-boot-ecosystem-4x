@@ -750,6 +750,38 @@
         "con 'security' (api-key): compila y carga el contexto, pero el filtro ApiKeyAuthFilter se aplica a todas las requests; comportamiento NO verificado, evitar",
         "app.auth.enabled=false apaga el login web solo para desarrollo; no arranca con perfil production/prod"
       ],
+      "authModes": [
+        {
+          "id": "web-ui",
+          "title": "A. Usuario fijo (el mas simple)",
+          "status": "available",
+          "genera": "Pantallas Thymeleaf + HTMX (inicio, login, dashboard y paginas de error), WebSecurityConfig y WebProperties. Todo el servicio queda protegido, tambien /api/**.",
+          "configurar": "WEB_PASSWORD (obligatoria fuera de local; en el perfil local es admin/admin) y, si queres, WEB_USERNAME (por defecto admin).",
+          "ofrece": "Login por formulario con un usuario fijo en memoria, sesion y logout. /api/** con HTTP Basic. Crear items desde el dashboard.",
+          "limitaciones": "Un solo usuario y una sola contrasena compartida. Sin registro ni usuarios en la base.",
+          "cuando": "Herramienta interna, demo o prueba con un unico acceso. Es lo mas simple y no necesita base de datos para autenticar."
+        },
+        {
+          "id": "web-ui-users",
+          "title": "B. Usuarios en base de datos",
+          "status": "planned",
+          "genera": "Tabla de usuarios con migracion Flyway, repositorio, UserDetailsService con contrasenas BCrypt y pantalla de registro.",
+          "configurar": "Marca sola la capacidad persistence (PostgreSQL). El registro queda abierto solo en el perfil local; fuera de local se crean usuarios por otro medio.",
+          "ofrece": "Login, registro y logout por formulario con sesion. /api/** con HTTP Basic contra los mismos usuarios de la base.",
+          "limitaciones": "Sin roles, recuperacion de contrasena ni bloqueo por intentos fallidos. La sesion vive en la memoria del servidor: con varias instancias hace falta compartirla.",
+          "cuando": "App con pantallas y usuarios propios, sin API para otros clientes."
+        },
+        {
+          "id": "web-ui-hybrid",
+          "title": "C. Pantallas + API con JWT",
+          "status": "planned",
+          "genera": "Todo lo del modo B, mas dos cadenas de seguridad por ruta: /api/** con JWT sin sesion y el resto con formulario y sesion. Endpoints de login y renovacion de token.",
+          "configurar": "Marca solas persistence, security y jwt. JWT_SECRET de al menos 32 bytes fuera de local (en local ya viene uno de desarrollo).",
+          "ofrece": "Pantallas web con sesion y, a la vez, una API que consumen apps externas o moviles con token Bearer. Mismos usuarios para las dos.",
+          "limitaciones": "Es la mas compleja: hay que probar cada ruta con y sin credencial. No se combina con spa. El refresh token no se puede revocar.",
+          "cuando": "Pantallas propias y ademas una API para otros clientes."
+        }
+      ],
       "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
     },
     {

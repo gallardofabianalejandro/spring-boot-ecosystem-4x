@@ -58,6 +58,27 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
         self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])
 
+    def test_authModes_whenWebUi_thenThreeModesWithAllSections(self):
+        modes = r.auth_modes(self.cat, "web-ui")
+        self.assertEqual([m["id"] for m in modes], ["web-ui", "web-ui-users", "web-ui-hybrid"])
+        for m in modes:
+            for s in r.MODE_SECTIONS:
+                self.assertTrue(m.get(s), f"{m['id']} sin '{s}'")
+
+    def test_authModes_whenCapWithoutModes_thenEmpty(self):
+        self.assertEqual(r.auth_modes(self.cat, "persistence"), [])
+
+    def test_describeMode_whenPlanned_thenSaysNotAvailableYet(self):
+        planned = [m for m in r.auth_modes(self.cat, "web-ui") if m["status"] != "available"]
+        self.assertTrue(planned)
+        for m in planned:
+            self.assertIn("en desarrollo", r.describe_mode(m).lower())
+
+    def test_describeMode_whenAvailable_thenListsEverySection(self):
+        text = r.describe_mode(r.auth_modes(self.cat, "web-ui")[0])
+        for title in ("Que se genera", "Que hay que configurar", "Que ofrece", "Limitaciones", "Cuando elegirlo"):
+            self.assertIn(title, text)
+
     def test_derive_package_whenHyphens_thenRemovedAndJoined(self):
         self.assertEqual(r.derive_package("com.acme", "mi-servicio"), "com.acme.miservicio")
         self.assertEqual(r.derive_package(" com.acme ", "Pagos"), "com.acme.pagos")
