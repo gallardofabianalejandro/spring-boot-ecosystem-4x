@@ -134,6 +134,49 @@ if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }
 // Pedidos .http de login: solo con el login propio (jwt-auth).
 if (!caps.contains(",jwt-auth,")) {
     removePath(dir.resolve("http/auth.http").toFile())
+} else {
+    // Con jwt-auth, api.http abre con Registro y Login para que "Run all" funcione de arriba hacia abajo.
+    def api = dir.resolve("http/api.http").toFile()
+    def login = '''# Pedidos de la API. Con "Run all requests in file" corren de arriba hacia abajo: Registro, Login y luego el resto.
+# Registro solo existe con el perfil local; si el usuario ya existe (409) no pasa nada. Login guarda {{token}}.
+
+### Registro del usuario de prueba (idempotente)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.test("usuario creado o ya existente", function () {
+    client.assert([200, 201, 409].includes(response.status), "vino " + response.status);
+  });
+%}
+
+### Login (guarda el token en {{token}})
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.global.set("token", response.body.accessToken);
+  client.test("login devuelve token", function () {
+    client.assert(response.status === 200, "esperaba 200, vino " + response.status);
+  });
+%}
+
+'''
+    def original = '# Pedidos de la API. Si el servicio tiene login (jwt-auth), correr antes "Login" en auth.http.\n'
+    def text = api.text.replace("\r\n", "\n")
+    if (text.contains(original)) {
+        api.text = text.replace(original, login)
+    }
 }
 
 // Capacidad spa: el front se genera siempre y se borra si no se eligio.
