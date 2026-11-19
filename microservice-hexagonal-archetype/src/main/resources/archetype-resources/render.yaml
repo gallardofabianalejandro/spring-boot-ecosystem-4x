@@ -21,6 +21,11 @@ services:
       - key: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
         value: "false"
 #end
+#if( $caps.contains(",config,") )
+      # Sin Config Server en Render: sin esto intenta conectarse a localhost:8888 al arrancar.
+      - key: SPRING_CLOUD_CONFIG_ENABLED
+        value: "false"
+#end
 #if( $caps.contains(",web-ui,") && !$caps.contains(",web-ui-users,") && !$caps.contains(",web-ui-hybrid,") )
       - key: WEB_PASSWORD
         generateValue: true

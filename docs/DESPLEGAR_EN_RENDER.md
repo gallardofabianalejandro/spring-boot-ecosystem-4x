@@ -46,10 +46,17 @@ Conclusiones:
 - Con Basic en `/api/**` (modo B) cada pedido paga BCrypt (4 s). Para probar APIs conviene el modo C: se loguea una vez y despues usa Bearer.
 - Este limite es una emulacion con cgroups; Render puede comportarse distinto. No se midio el tiempo que Render espera antes de dar el despliegue por fallido.
 
+### Servicio con login propio y front Angular (`jwt-auth` + `spa` + `config`), mismos limites
+- Arranque hasta `readiness` UP: 189 a 200 s. Memoria: 242 a 267 MiB de 512. Sin `OOMKilled`.
+- Con Bearer: `GET /api/...` 0,9 s, crear item 1,6 s (el login paga BCrypt una sola vez, 11 s el primer registro).
+- **La imagen no traia el front** (`/` y `/login` daban 404) porque `jib:build` solo, sin `package`, no ejecuta el build de Angular. Corregido en el `Taskfile` y el `Makefile` del molde (`package jib:build` y `package jib:dockerBuild`); con `package`, `/` y `/login` dan 200.
+- Con la capacidad `config` el arranque intentaba conectarse a `localhost:8888` (Config Server). El `render.yaml` generado ahora define `SPRING_CLOUD_CONFIG_ENABLED=false`; con eso desaparece.
+
 ## 5. Que hace el `render.yaml` generado
 - `plan: free` en el servicio, la base y el Key Value.
 - `JAVA_TOOL_OPTIONS` con opciones de JVM para 512 MB (`MaxRAMPercentage=65`, GC serial, compilacion liviana, pilas chicas).
 - Metricas OTLP apagadas (no hay colector en Render).
+- `SPRING_CLOUD_CONFIG_ENABLED=false` si el servicio tiene la capacidad `config`.
 - `WEB_PASSWORD` solo en el modo de usuario fijo; `JWT_SECRET` con `jwt-auth`.
 - Registro abierto solo para pruebas (`jwt-auth` y `web-ui-users`).
 
