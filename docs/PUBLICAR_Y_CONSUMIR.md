@@ -57,3 +57,16 @@ molde local: `-DarchetypeCatalog=local` y `-DarchetypeVersion=2.0.0-SNAPSHOT` (s
 
 Cambiar la `<url>` y el `<id>` en `platform-parent/pom.xml` (`distributionManagement`) y en `.mvn/settings.xml` de la plantilla.
 Nada más del ecosistema depende de GitHub.
+
+## Publicar una version (CHANGELOG y fechas automaticos)
+
+```
+python tools/release.py 2.0.13 --dry-run   # ver las notas y que archivos cambian, sin tocar nada
+python tools/release.py 2.0.13 --push      # escribe, hace commit y tag, y sube (dispara la publicacion)
+```
+
+`tools/release.py` arma la seccion del `CHANGELOG.md` con los mensajes de commit desde el ultimo tag
+(`feat`, `fix` y el resto agrupados), actualiza la version por defecto del selector y de las guias, pone la fecha
+en `catalog.json` (`updatedAt`), hace el commit `chore(release): X.Y.Z` y crea el tag `vX.Y.Z`. Sin `--push` no
+sube nada. Al subir el tag, el workflow publica los paquetes y crea la publicacion (Release) en GitHub con las
+notas de esa version. Por eso conviene escribir los commits como `tipo(scope): descripcion`.

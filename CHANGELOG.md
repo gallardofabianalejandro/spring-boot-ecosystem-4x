@@ -1,0 +1,132 @@
+# Changelog
+
+Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
+
+## [2.0.12] - 2026-11-19
+
+### Novedades
+- spa: pruebas e2e con Playwright, ruta /items en AngularForwardController y e2e.yml manual (SDD-008)
+- spa: acceso desde el dashboard a Items en las dos variantes del front
+
+## [2.0.11] - 2026-11-19
+
+### Novedades
+- archetype: pantalla de Items en el front Angular, render.yaml free, package antes de jib, task en mise (SDD-007)
+- archetype: render.yaml en plan free con JVM para 512 MB y registro de prueba; guia de despliegue en Render
+
+### Correcciones
+- archetype: la imagen incluye el front (package antes de jib) y Config Server apagado en Render
+
+## [2.0.10] - 2026-11-18
+
+### Novedades
+- archetype: web-ui con tres modos de autenticacion (usuario fijo, usuarios en base, pantallas + API JWT) y selector explicativo (SDD-006)
+- tools: selector explica los modos de autenticacion de web-ui (SDD-006 etapa 1)
+
+### Otros cambios
+- docs: SDD-006 modos de autenticacion de web-ui (borrador)
+
+## [2.0.9] - 2026-11-18
+
+### Novedades
+- tools: selector reutiliza el servicio ya generado y abre Docker si esta apagado
+- tools: package de solo lectura, derivado de groupId y artifactId
+
+### Correcciones
+- archetype: puerto OTLP 4317 en lgtm y api.http con registro y login para jwt-auth
+
+### Otros cambios
+- chore(tools): version por defecto del selector a 2.0.8
+
+## [2.0.8] - 2026-11-17
+
+### Novedades
+- archetype: pool Hikari y compresion configurables por entorno
+- tools: selector encadena generar, mvn verify y abrir IntelliJ, con mensajes de error
+
+### Otros cambios
+- docs: lanzador Nuevo-Servicio.bat, guia para otra maquina y PDF de la guia
+
+## [2.0.7] - 2026-11-15
+
+### Correcciones
+- archetype: spring.config.import con capacidad config; feat: pedidos .http (http/)
+- tools: selector en 5 columnas para dar mas alto a la salida
+- tools: area de salida del selector mas grande, con scroll y fuente monoespaciada
+
+## [2.0.6] - 2026-11-15
+
+### Novedades
+- tools: selector de capacidades con ventana tkinter (fase 6 SDD-004)
+
+### Otros cambios
+- docs: version vigente 2.0.6
+
+## [2.0.5] - 2026-11-15
+
+### Novedades
+- archetype: Flyway por perfil (seed local) e interruptor del login app.auth.enabled con guarda para production
+
+### Otros cambios
+- docs: version vigente 2.0.5
+- docs: version vigente 2.0.4
+
+## [2.0.4] - 2026-11-13
+
+### Correcciones
+- archetype: una sola declaracion de spring-boot-starter-security en el pom generado
+
+## [2.0.3] - 2026-11-13
+
+### Novedades
+- archetype: generador de entidades tools/NewEntity.java (task new_entity) y SDD-005
+- archetype: CRUD completo de ejemplo (SampleItem) con JPA, paginacion y pruebas
+
+## [2.0.2] - 2026-11-13
+
+### Novedades
+- PageResponse, 400 y pasaje de status de Spring MVC, paginas de error web, auditoria en usuarios, bootui, comandos Task y CodeQL
+- archetype: cache con Redis (spring-boot-starter-cache, @EnableCaching, spring.cache.type=redis)
+- archetype: capacidad rabbitmq como alias de jms y rabbit habilitado por defecto
+
+### Otros cambios
+- docs: plan de fase 6 (selector de capacidades con ventana), pendiente
+- docs: version publicada 2.0.1
+
+## [2.0.1] - 2026-11-12
+
+### Correcciones
+- publish: distributionManagement en el archetype para publicar en GitHub Packages
+
+## [2.0.0] - 2026-11-12
+
+### Novedades
+- oidc: modo oidc estÃ¡ndar con Keycloak local (fase 5 SDD-004)
+- archetype: credenciales de base de datos desde Secret en Kubernetes y pruebas de componentes del front
+- publish: publicacion en GitHub Packages y consumo desde servicios generados (SDD-004)
+- archetype: integracion de jwt-auth/spa en Render, Kubernetes y Taskfile (SDD-004 fase 4)
+- archetype: capacidad spa, front Angular 22 + Tailwind 4 con login propio JWT (SDD-004 fase 3)
+- archetype: capacidad jwt-auth, usuarios JPA, registro, login y refresh por cookie (SDD-004 fase 2)
+- jwt: jwt-spring-boot-starter y switch app.infra.security.mode (SDD-004 fase 1)
+- docker-local: Keycloak 26.8.2 con realm ecosystem importable para pruebas locales
+- ai: capacidades ai, vectorstore, rag y decision (SDD-003, ADR-004/005) y sample ai-rag
+- archetype: .mise.toml para gestionar JDK y Maven en Windows sin WSL
+- archetype: capacidades web-ui y mail, soporte Render con Postgres/Redis
+- archetype: capa devex por capacidades, manifiesto .platform.json y properties base
+- starters: mejoras en core, grpc, kafka, observability y pubsub + ADRs
+- monorepo inicial spring-boot-ecosystem-4x (Boot 4.1.1 / Java 25)
+
+### Correcciones
+- security: excluded-paths del filtro api-key no excluian ninguna ruta
+- docker-local: firstName/lastName en usuarios del realm y start_period de 120s, verificado contra Keycloak real
+
+### Otros cambios
+- docs: settings-ecosistema.xml listo para generar el primer servicio desde GitHub Packages
+- test(decision): timeout de 5s en tests normales, el test de timeout conserva uno corto
+- chore(deps): Spring Boot 4.1.1 -> 4.1.2 en platform-parent
+- docs(sdd): SDD-004 aprobado, un solo mecanismo de auth por vez via app.infra.security.mode
+- docs(sdd): SDD-004 borrador capacidades spa (Angular + Tailwind) y jwt-auth
+- docs(diagrams): jerarquia, combinaciones y formas de uso del ecosistema (Archify)
+- docs: README raiz con instalacion en otra maquina
+- chore: forzar LF en scripts .sh
+- docs(claude): versionar agente platform-architect y comando /new-service

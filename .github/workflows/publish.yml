@@ -31,9 +31,29 @@ jobs:
         run: python3 tools/set_version.py "${GITHUB_REF_NAME#v}"
 
       - name: Tests de las herramientas
-        run: python3 -m unittest tools/test_set_version.py
+        run: python3 -m unittest discover -s tools -p "test_*.py"
 
       - name: Build, tests y publicacion
         run: mvn -B -ntp deploy
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Crea la publicacion (Release) en GitHub con las notas del CHANGELOG. Si falla, los paquetes ya estan publicados.
+  release-notes:
+    needs: publish
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release con las notas del CHANGELOG
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if python3 tools/release.py --notes "${GITHUB_REF_NAME#v}" > notes.md; then
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
