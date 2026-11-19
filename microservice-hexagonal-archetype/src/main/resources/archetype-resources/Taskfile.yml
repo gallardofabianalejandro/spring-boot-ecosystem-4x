@@ -108,6 +108,12 @@ tasks:
     cmds:
       - "{{.NPM}} test"
 
+  e2e_report:
+    desc: Abre el reporte HTML de la ultima corrida de e2e en el navegador (Ctrl+C para cerrarlo)
+    dir: e2e
+    cmds:
+      - "{{.NPM}} run report"
+
 #end
   new_entity:
     desc: "Genera un CRUD completo. Ej: task new_entity -- Alumno nombre:String edad:Integer email:String?"

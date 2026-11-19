@@ -21,7 +21,7 @@ La pantalla de Items y el flujo de login se verificaban solo con Vitest (logica)
 ## 4. Como se dispara
 | Contexto | Comando |
 |---|---|
-| Local (app empaquetada corriendo en 8080) | `task e2e_install` una vez y `task e2e` |
+| Local (app empaquetada corriendo en 8080) | `task e2e_install` una vez, `task e2e` y `task e2e_report` para abrir el reporte |
 | Contra Render | `task e2e E2E_ENV=render` (URL en `e2e/environments.json`) |
 | GitHub Actions | pestana Actions, workflow `E2E`, `Run workflow`, con la URL |
 
