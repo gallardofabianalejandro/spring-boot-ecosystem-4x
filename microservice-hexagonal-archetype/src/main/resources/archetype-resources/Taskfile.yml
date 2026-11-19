@@ -50,7 +50,7 @@ tasks:
   push_image:
     desc: Construye y publica la imagen (requiere login previo al registry)
     cmds:
-      - "{{.MVN}} -B -DskipTests package jib:build -Djib.to.image={{.IMAGE_NAME}}:{{.VERSION}}"
+      - "{{.MVN}} -B -DskipTests package jib:build -Djib.to.image={{.IMAGE_NAME}}:{{.VERSION}} -Djib.to.tags=latest"
 
   local-up:
     desc: Levanta las dependencias locales (compose.yml)

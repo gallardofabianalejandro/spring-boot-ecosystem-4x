@@ -13,7 +13,7 @@ image:
 	mvn -B -DskipTests package jib:dockerBuild
 
 push:
-	mvn -B -DskipTests package jib:build
+	mvn -B -DskipTests package jib:build -Djib.to.tags=latest
 
 format:
 	mvn -B spotless:apply

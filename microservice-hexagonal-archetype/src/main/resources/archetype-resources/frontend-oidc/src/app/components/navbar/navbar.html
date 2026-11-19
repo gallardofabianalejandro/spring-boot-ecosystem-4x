@@ -4,6 +4,7 @@
     <div class="flex items-center gap-4 text-sm">
       @if (auth.isAuthenticated()) {
         <a routerLink="/dashboard" class="text-slate-700 hover:text-slate-900">Dashboard</a>
+        <a routerLink="/items" class="text-slate-700 hover:text-slate-900">Items</a>
         <span class="text-slate-500">{{ auth.user()?.username }}</span>
         <button type="button" (click)="logout()" class="rounded bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-700">
           Salir
