@@ -95,6 +95,12 @@
             </includes>
         </fileSet>
         <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>e2e</directory>
+            <includes>
+                <include>**/*</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
             <directory>frontend</directory>
             <includes>
                 <include>**/*</include>

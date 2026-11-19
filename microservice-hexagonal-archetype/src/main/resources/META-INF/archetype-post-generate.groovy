@@ -227,6 +227,14 @@ Content-Type: application/json
     }
 }
 
+// Pruebas e2e (Playwright): solo con el front propio (spa + jwt-auth); con OIDC el login lo hace un proveedor externo.
+if (!(caps.contains(",spa,") && caps.contains(",jwt-auth,"))) {
+    [
+        "e2e",
+        ".github/workflows/e2e.yml",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
 // Capacidad spa: el front se genera siempre y se borra si no se eligio.
 if (!caps.contains(",spa,")) {
     [

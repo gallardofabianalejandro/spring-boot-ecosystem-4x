@@ -25,6 +25,7 @@ Limites del plan gratis (docs.render.com/docs/free): 512 MB de RAM y 0,1 CPU seg
 5. **Crear el Blueprint en Render:** *New > Blueprint*, conectar el repositorio, revisar que los recursos digan *Free* y aplicar.
 6. **Esperar el despliegue** y abrir `https://<servicio>.onrender.com`. La primera carga tarda porque el servicio arranca (0,1 CPU).
 7. **Probar:** `/actuator/health`, y el login segun el modo elegido. Con `jwt-auth` o `web-ui-users` el Blueprint deja el registro abierto (`APP_AUTH_REGISTRATION_ENABLED=true`) para poder crear el primer usuario; quitar esa variable cuando ya no haga falta.
+   Con `spa` + `jwt-auth` tambien se puede correr la prueba automatica en navegador: `task e2e_install` una vez y despues `BASE_URL=https://<servicio>.onrender.com task e2e` (SDD-008). Crea un usuario `e2e-...` y un item que borra al final.
 8. **Actualizar:** volver a correr `task push_image` y pedir un *Manual Deploy* en Render; con la etiqueta `latest` no se redespliega solo.
 
 ## 4. Prueba local con los limites del plan gratis (2026-11-19)
