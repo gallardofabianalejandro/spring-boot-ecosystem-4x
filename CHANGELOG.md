@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.13] - 2026-11-19
+
+### Novedades
+- e2e: task e2e_report abre el reporte HTML desde la raiz del servicio
+- release: script de publicacion con CHANGELOG automatico, fechas y notas de la Release en GitHub
+- e2e: ambientes con nombre en environments.json y E2E_ENV (SDD-008)
+
+### Correcciones
+- ci: el ci.yml generado usa java-version 25 explicito (setup-java no lee .sdkmanrc)
+
 ## [2.0.12] - 2026-11-19
 
 ### Novedades
