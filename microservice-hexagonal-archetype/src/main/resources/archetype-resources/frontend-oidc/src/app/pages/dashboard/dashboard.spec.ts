@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Dashboard } from './dashboard';
 
@@ -13,6 +14,7 @@ describe('Dashboard (OIDC)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { user: () => ({ username: 'ana', roles: [] }) } },
       ],
     });
@@ -45,6 +47,16 @@ describe('Dashboard (OIDC)', () => {
     http.expectOne('/api/me').flush({ username: 'ana', roles: [] });
 
     expect(text(fixture)).toContain('(ninguno)');
+  });
+
+  it('render_whenRendered_thenOffersAShortcutToItems', () => {
+    const fixture = setup();
+    http.expectOne('/api/me').flush({ username: 'ana', roles: [] });
+    fixture.detectChanges();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/items"]');
+
+    expect(link?.textContent).toContain('Items');
   });
 
   it('init_whenServerRejectsTheToken_thenShowsAnErrorMessage', () => {
