@@ -6,19 +6,34 @@ services:
   - type: web
     name: ${artifactId}
     runtime: image
+    plan: free
     image:
       url: docker.io/${imageName}:latest
     healthCheckPath: /actuator/health/readiness
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: production
-#if( $caps.contains(",web-ui,") )
+      # Plan free: 512 MB y 0,1 CPU. Serial GC y pocos hilos del compilador para que la JVM entre y arranque.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+#if( $caps.contains(",observability,") )
+      # En Render no hay colector OTLP: sin esto las metricas fallan a cada intervalo contra localhost.
+      - key: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+        value: "false"
+#end
+#if( $caps.contains(",web-ui,") && !$caps.contains(",web-ui-users,") && !$caps.contains(",web-ui-hybrid,") )
       - key: WEB_PASSWORD
         generateValue: true
 #end
 #if( $caps.contains(",jwt-auth,") )
       - key: JWT_SECRET
         generateValue: true
+#end
+#if( $caps.contains(",jwt-auth,") || $caps.contains(",web-ui-users,") )
+      # Solo para pruebas: fuera de local el registro esta cerrado y sin esto nadie puede crear el primer usuario.
+      # Quitar esta variable (o ponerla en false) cuando ya haya usuarios.
+      - key: APP_AUTH_REGISTRATION_ENABLED
+        value: "true"
 #end
 #if( $caps.contains(",persistence,") )
       - key: DB_HOST
