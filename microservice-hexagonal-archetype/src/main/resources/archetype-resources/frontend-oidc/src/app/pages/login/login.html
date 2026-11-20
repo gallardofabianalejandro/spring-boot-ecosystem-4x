@@ -1,9 +1,12 @@
-<section class="mx-auto max-w-sm text-center">
-  <h1 class="text-2xl font-bold">Ingresar</h1>
+<section class="card card-auth" style="text-align: center">
+  <h1>Ingresar</h1>
   @if (error(); as message) {
-    <p role="alert" class="mt-6 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
-    <a routerLink="/" class="mt-4 inline-block text-sm underline">Volver al inicio</a>
+    <p role="alert" class="alert" style="margin-top: 24px; text-align: left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      {{ message }}
+    </p>
+    <a routerLink="/" class="btn btn-ghost" style="margin-top: 16px">Volver al inicio</a>
   } @else {
-    <p class="mt-6 text-slate-600">Te estamos llevando al proveedor de login…</p>
+    <p class="muted" style="margin-top: 16px">Te estamos llevando al proveedor de login…</p>
   }
 </section>

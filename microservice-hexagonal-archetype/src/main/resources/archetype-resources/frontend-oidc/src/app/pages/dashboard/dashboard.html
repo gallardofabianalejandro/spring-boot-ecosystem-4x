@@ -1,20 +1,36 @@
-<section>
-  <h1 class="text-2xl font-bold">Dashboard</h1>
-  @if (auth.user(); as user) {
-    <p class="mt-4">Sesión iniciada como <strong>{{ user.username }}</strong>.</p>
-  }
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    @if (auth.user(); as user) {
+      <p class="muted" style="margin-top: 6px">Sesión iniciada como <strong style="color: var(--fg)">{{ user.username }}</strong>.</p>
+    }
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p role="alert" class="alert" style="margin-bottom: 20px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    {{ message }}
+  </p>
+}
+
+<div class="grid-cards">
   @if (serverView(); as view) {
-    <p class="mt-3 text-sm text-slate-600">El servidor te reconoce como <strong>{{ view.username }}</strong> con los roles:</p>
-    <ul class="mt-2 flex flex-wrap gap-2">
-      @for (role of view.roles; track role) {
-        <li class="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium">{{ role }}</li>
-      } @empty {
-        <li class="text-xs text-slate-500">(ninguno)</li>
-      }
-    </ul>
+    <section class="card stack" style="background-image: var(--grad-soft)">
+      <h2>Tu sesión</h2>
+      <p class="muted" style="font-size: 14px">El servidor te reconoce como <strong style="color: var(--fg)">{{ view.username }}</strong> con los roles:</p>
+      <ul class="roles">
+        @for (role of view.roles; track role) {
+          <li><span class="badge">{{ role }}</span></li>
+        } @empty {
+          <li class="muted" style="font-size: 13px">(ninguno)</li>
+        }
+      </ul>
+    </section>
   }
-  @if (error(); as message) {
-    <p role="alert" class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
-  }
-  <p class="mt-6"><a routerLink="/items" class="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Ir a Items</a></p>
-</section>
+  <section class="card stack">
+    <h2>Items</h2>
+    <p class="muted" style="font-size: 14px">Creá, editá y eliminá los items de ejemplo.</p>
+    <a routerLink="/items" class="btn btn-primary">Ir a Items</a>
+  </section>
+</div>

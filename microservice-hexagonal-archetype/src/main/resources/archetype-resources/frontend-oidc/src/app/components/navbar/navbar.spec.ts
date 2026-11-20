@@ -38,6 +38,18 @@ describe('Navbar (OIDC)', () => {
     expect(text(fixture)).toContain('Salir');
   });
 
+  it('themeToggle_whenClicked_thenSwitchesTheTheme', () => {
+    localStorage.setItem('theme', 'light');
+    const fixture = setup(null);
+    const toggle = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(
+      (b) => b.getAttribute('aria-label') === 'Cambiar tema',
+    ) as HTMLButtonElement;
+
+    toggle.click();
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
   it('logout_whenClickingExit_thenAsksTheProviderToCloseTheSession', () => {
     const fixture = setup({ username: 'ana', roles: [] });
 
