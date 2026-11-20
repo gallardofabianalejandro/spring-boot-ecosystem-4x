@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.15] - 2026-11-20
+
+### Novedades
+- k8s: overlay de minikube con Skaffold parametrizado
+
+### Correcciones
+- ci: CodeQL tambien escucha la rama master
+
 ## [2.0.14] - 2026-11-19
 
 ### Novedades
