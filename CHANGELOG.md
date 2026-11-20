@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.14] - 2026-11-19
+
+### Novedades
+- e2e: accesibilidad con axe, diseno en celular y login incorrecto
+- spa: rediseno verde y turquesa con tema claro y oscuro, y paginas 403, 404 y 500
+
+### Correcciones
+- spa: el backend entrega /forbidden y /server-error al SPA
+
 ## [2.0.13] - 2026-11-19
 
 ### Novedades
