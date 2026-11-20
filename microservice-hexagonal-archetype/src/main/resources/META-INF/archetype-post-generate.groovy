@@ -135,6 +135,7 @@ if (caps.contains(",persistence,")) {
         "src/main/java/${pkg}/infrastructure/persistence/JpaSampleItemRepositoryAdapter.java",
         "src/main/resources/db",
         "src/test/java/${pkg}/SampleItemRepositoryIntegrationTest.java",
+        "src/test/resources/cleanup-sample-item.sql",
         "src/test/java/${pkg}/LocalSeedIntegrationTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }

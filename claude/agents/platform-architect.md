@@ -197,7 +197,7 @@ mvn -B -q archetype:generate \
 esa lista, ya genera: dependencias (starter + las libs `optional` que cada uno exige, ver
 `companions` en `catalog.json`), `application.yml` con properties de buenas prácticas por
 capacidad y perfiles `local`/`production`, `compose.yml`, `TestcontainersConfig`/`TestApplication`,
-`ArchitectureTest` (ArchUnit+Taikai), Taskfile + Makefile, Spotless, `.sdkmanrc`, CI, Renovate,
+`ArchitectureTest` (ArchUnit+Taikai), skill `.claude/skills/spring-boot-hexagonal` (criterio de testing, arquitectura y persistencia), Taskfile + Makefile, Spotless, `.sdkmanrc`, CI, Renovate,
 manifests kustomize (`deployment/base`), `render.yaml`, `CLAUDE.md` del servicio y el manifiesto
 `.platform.json`. **No lo regeneres a mano ni dupliques esas piezas.** El `.gitignore` también se genera (script post-generación).
 
