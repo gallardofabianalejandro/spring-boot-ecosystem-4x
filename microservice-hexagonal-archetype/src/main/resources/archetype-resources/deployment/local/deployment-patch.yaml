@@ -1,0 +1,54 @@
+#set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${artifactId}
+spec:
+  replicas: 1
+  template:
+    spec:
+#if( $caps.contains(",persistence,") )
+      initContainers:
+        # Espera a Postgres: sin esto, en la primera corrida el servicio arranca antes que la base,
+        # termina con codigo 1 y skaffold lo toma como fallo definitivo.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo esperando postgres; sleep 2; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+#end
+      containers:
+        - name: ${artifactId}
+          env:
+            # JDK_JAVA_OPTIONS y no JAVA_TOOL_OPTIONS: Cloud Code agrega ahi el JDWP del debug.
+            - name: JDK_JAVA_OPTIONS
+              value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+#if( $caps.contains(",observability,") )
+            - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+              value: "false"
+#end
+#if( $caps.contains(",config,") )
+            - name: SPRING_CLOUD_CONFIG_ENABLED
+              value: "false"
+#end
+#if( $caps.contains(",jwt-auth,") )
+            - name: APP_AUTH_REGISTRATION_ENABLED
+              value: "true"
+#end
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            failureThreshold: 90
+            periodSeconds: 2

@@ -1,0 +1,31 @@
+#set( $caps = ",${capabilities}," )
+#set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
+# Overlay solo para minikube (no usar en ningun otro ambiente): la base con ajustes de desarrollo y, si el servicio
+# tiene base de datos, Postgres como pod y secretos de desarrollo falsos.
+resources:
+  - ../base
+#if( $caps.contains(",persistence,") )
+  - postgres.yaml
+#end
+#if( $caps.contains(",persistence,") || $caps.contains(",jwt-auth,") )
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+secretGenerator:
+  - name: ${artifactId}-secrets
+    literals:
+#if( $caps.contains(",persistence,") )
+      - DB_USERNAME=${artifactId}
+      - DB_PASSWORD=${artifactId}
+#end
+#if( $caps.contains(",jwt-auth,") )
+      - JWT_SECRET=local-dev-only-jwt-secret-change-me-0123456789abcdef
+#end
+#end
+
+patches:
+#if( $caps.contains(",persistence,") || $caps.contains(",observability,") )
+  - path: configmap-patch.yaml
+#end
+  - path: deployment-patch.yaml

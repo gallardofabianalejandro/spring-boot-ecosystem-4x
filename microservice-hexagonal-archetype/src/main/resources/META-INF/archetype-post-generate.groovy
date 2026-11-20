@@ -265,5 +265,21 @@ if (!caps.contains(",spa,")) {
     }
 }
 
+// Overlay de minikube (deployment/local + skaffold.yaml): se genera siempre y se borra si el servicio necesita algo que no
+// levanta (su unico componente propio es Postgres): otra infraestructura, o un proveedor de login (oidc-auth) o la web con
+// usuario fijo (web-ui, pide WEB_PASSWORD). Sin persistence tampoco hay Postgres ni parche de configuracion que aplicar.
+def overlayBlockers = [",oidc-auth,", ",web-ui,", ",redis,", ",mongo,", ",kafka,", ",jms,", ",pubsub,", ",gcp-bigquery,",
+                       ",mail,", ",ai,", ",vectorstore,", ",rag,"]
+if (overlayBlockers.any { caps.contains(it) }) {
+    ["deployment/local", "skaffold.yaml"].each { rel -> removePath(dir.resolve(rel).toFile()) }
+} else {
+    if (!caps.contains(",persistence,")) {
+        removePath(dir.resolve("deployment/local/postgres.yaml").toFile())
+    }
+    if (!caps.contains(",persistence,") && !caps.contains(",observability,")) {
+        removePath(dir.resolve("deployment/local/configmap-patch.yaml").toFile())
+    }
+}
+
 // La superposicion OIDC se borra siempre: ya se aplico o no corresponde.
 removePath(dir.resolve("frontend-oidc").toFile())

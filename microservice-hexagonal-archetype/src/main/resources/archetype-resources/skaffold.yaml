@@ -1,0 +1,32 @@
+# Desarrollo local en Kubernetes (Cloud Code o skaffold dev) contra minikube. Los manifiestos de GKE (deployment/base) no se tocan.
+# Ver la seccion "Kubernetes local" del README antes del primer uso.
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: ${artifactId}
+build:
+  local:
+    push: false
+  artifacts:
+    - image: ${imageName}
+      # jib:dockerBuild no corre "package": sin esto la imagen sale sin el front Angular (404 en /).
+      hooks:
+        before:
+          - command: ["cmd", "/c", "mvn", "-B", "-DskipTests", "package"]
+            os: [windows]
+          - command: ["mvn", "-B", "-DskipTests", "package"]
+            os: [linux, darwin]
+      jib:
+        type: maven
+        args: ["-DskipTests"]
+manifests:
+  kustomize:
+    paths:
+      - deployment/local
+deploy:
+  kubectl: {}
+portForward:
+  - resourceType: service
+    resourceName: ${artifactId}
+    port: 80
+    localPort: 8080
