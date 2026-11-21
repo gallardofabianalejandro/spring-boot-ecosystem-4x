@@ -1,7 +1,5 @@
 package com.nacionservicios.emv.gcp.bigquery.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageOptions;
@@ -9,6 +7,8 @@ import com.nacionservicios.emv.gcp.bigquery.model.GcsLocation;
 import com.nacionservicios.emv.gcp.bigquery.model.LoadResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,8 +32,13 @@ public abstract class AbstractGcsJsonLoader implements AutoCloseable {
     private final ExecutorService virtualThreadExecutor;
 
     protected AbstractGcsJsonLoader(ObjectMapper objectMapper) {
+        this(objectMapper, StorageOptions.getDefaultInstance().getService());
+    }
+
+    /** Permite inyectar el cliente de Storage (tests, emulador o credenciales propias). */
+    protected AbstractGcsJsonLoader(ObjectMapper objectMapper, Storage storage) {
         this.objectMapper = objectMapper;
-        this.storage = StorageOptions.getDefaultInstance().getService();
+        this.storage = storage;
         this.virtualThreadExecutor = Executors.newVirtualThreadPerTaskExecutor();
     }
 
