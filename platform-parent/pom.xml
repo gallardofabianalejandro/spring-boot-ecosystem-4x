@@ -78,6 +78,9 @@
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
         <taikai.version>1.69.0</taikai.version>
         <archunit.version>1.5.1</archunit.version>
+        <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
+        <errorprone.version>2.50.0</errorprone.version>
+        <nullaway.version>0.13.7</nullaway.version>
         <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
 
         <!-- Imagen base de jib -->

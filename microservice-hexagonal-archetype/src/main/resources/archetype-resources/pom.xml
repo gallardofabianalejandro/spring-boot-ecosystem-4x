@@ -43,6 +43,11 @@
 
     <dependencyManagement>
         <dependencies>
+        <!-- Solo anotaciones (@NullMarked, @Nullable); el BOM de Boot fija la version. Permitido en domain/. -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+        </dependency>
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>platform-bom</artifactId>
@@ -475,6 +480,31 @@
 
     <build>
         <plugins>
+            <!-- NullAway solo revisa los paquetes con @NullMarked (OnlyNullMarked): se migra paquete por paquete.
+                 Orden de procesadores: Lombok, MapStruct, Error Prone. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths combine.children="append">
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${symbol_dollar}{errorprone.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.uber.nullaway</groupId>
+                            <artifactId>nullaway</artifactId>
+                            <version>${symbol_dollar}{nullaway.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-XDcompilePolicy=simple</arg>
+                        <arg>--should-stop=ifError=FLOW</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

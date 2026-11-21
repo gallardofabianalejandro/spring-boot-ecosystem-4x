@@ -99,6 +99,7 @@
             <directory>.mvn</directory>
             <includes>
                 <include>maven.config</include>
+                <include>jvm.config</include>
                 <include>settings.xml</include>
             </includes>
         </fileSet>
