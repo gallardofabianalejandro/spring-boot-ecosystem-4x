@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.19] - 2026-11-21
+
+### Correcciones
+- archetype: render.yaml sin el apagado de metricas y con las variables de Grafana Cloud cuando hay obs-cloud
+
 ## [2.0.18] - 2026-11-21
 
 ### Novedades
