@@ -2,6 +2,19 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.16] - 2026-11-20
+
+### Novedades
+- archetype: NullAway con JSpecify en modo onlyNullMarked para domain y application
+- archetype: customManagers de Renovate, skill apply-renovate-prs y target sbom
+- archetype: skill spring-boot-hexagonal, reglas Taikai y JaCoCo estricto
+
+### Correcciones
+- persistence: reclamo condicional de claves vencidas en JdbcIdempotencyStore
+
+### Otros cambios
+- docs(batch): como reanudar un job tras un reinicio
+
 ## [2.0.15] - 2026-11-20
 
 ### Novedades

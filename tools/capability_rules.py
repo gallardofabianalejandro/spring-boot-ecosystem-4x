@@ -109,7 +109,7 @@ def order(cat, selected):
 
 
 def build_command(selected, cat, *, group_id, artifact_id, package, version="0.0.1-SNAPSHOT",
-                  archetype_version="2.0.15", settings=None, image_name=None):
+                  archetype_version="2.0.16", settings=None, image_name=None):
     caps = ",".join(order(cat, selected))
     cmd = ["mvn"]
     if settings:
