@@ -12,14 +12,21 @@ services:
     healthCheckPath: /actuator/health/readiness
     envVars:
       - key: SPRING_PROFILES_ACTIVE
+#if( $caps.contains(",obs-cloud,") )
+        value: production,grafana-cloud
+#else
         value: production
+#end
       # Plan free: 512 MB y 0,1 CPU. Serial GC y pocos hilos del compilador para que la JVM entre y arranque.
       - key: JAVA_TOOL_OPTIONS
         value: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
-#if( $caps.contains(",observability,") )
-      # En Render no hay colector OTLP: sin esto las metricas fallan a cada intervalo contra localhost.
-      - key: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
-        value: "false"
+#if( $caps.contains(",obs-cloud,") )
+      # Grafana Cloud: GRAFANA_OTLP_ENDPOINT termina en /otlp; GRAFANA_OTLP_AUTH es "Basic <base64 de instanceId:token>".
+      # Los valores se cargan en el panel de Render (sync: false); sin ellos el perfil grafana-cloud no arranca.
+      - key: GRAFANA_OTLP_ENDPOINT
+        sync: false
+      - key: GRAFANA_OTLP_AUTH
+        sync: false
 #end
 #if( $caps.contains(",config,") )
       # Sin Config Server en Render: sin esto intenta conectarse a localhost:8888 al arrancar.
