@@ -91,6 +91,7 @@ public class MyRepository extends AbstractBigQueryRepository {
 ```java
 @Service
 public class ConfigLoader extends AbstractGcsJsonLoader {
+    // ObjectMapper de Jackson 3 (tools.jackson.databind), el que expone Boot 4 por defecto
     public ConfigLoader(ObjectMapper objectMapper) {
         super(objectMapper);
     }
