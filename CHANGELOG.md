@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.18] - 2026-11-21
+
+### Novedades
+- selector: opcion obs-cloud en el catalogo con pruebas de dependencia y orden
+- archetype: logs por OTLP, observabilidad opcional y opcion obs-cloud para Grafana Cloud
+
 ## [2.0.17] - 2026-11-20
 
 ### Novedades
