@@ -147,6 +147,24 @@ if (caps.contains(",web-ui,") || caps.contains(",jwt-auth,") || caps.contains(",
     removePath(dir.resolve("src/test/java/${pkg}/SampleItemApiEndToEndTest.java").toFile())
 }
 
+// Observabilidad: el instalador del appender de logs y logback-spring.xml solo van con la capacidad; la opcion obs-cloud la exige.
+if (caps.contains(",obs-cloud,") && !caps.contains(",observability,")) {
+    throw new IllegalStateException("obs-cloud requiere la capacidad observability")
+}
+if (!caps.contains(",observability,")) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/OpenTelemetryLogAppenderInstaller.java",
+        "src/test/java/${pkg}/infrastructure/config/OpenTelemetryLogAppenderInstallerTest.java",
+        "src/main/resources/logback-spring.xml",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+if (!caps.contains(",obs-cloud,")) {
+    [
+        "src/main/resources/application-grafana-cloud.yml",
+        "tools/grafana_auth.py",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
 // El interruptor del login (OpenSecurityConfig + guarda) solo tiene sentido si hay alguna capacidad de login.
 if (!caps.contains(",web-ui,") && !caps.contains(",jwt-auth,") && !caps.contains(",oidc-auth,")) {
     [

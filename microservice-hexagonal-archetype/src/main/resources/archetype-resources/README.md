@@ -63,6 +63,28 @@ Project Structure → SDK (`%LOCALAPPDATA%\mise\installs\java\`).
 **Kubernetes local (minikube + Skaffold):** `skaffold.yaml` y `deployment/local/` levantan el servicio en un minikube sin tocar `deployment/base` (GKE). Sirve para probar la imagen y los manifiestos antes de desplegar de verdad; los secretos son falsos y no valen para otro ambiente. Pasos: (1) Docker corriendo y `minikube start --driver=docker --container-runtime=docker --memory=2560 --cpus=2` (con el runtime `containerd`, que es el de por defecto, Skaffold no puede construir dentro de minikube); (2) comprobar que `kubectl config current-context` imprime `minikube`: Skaffold despliega en el contexto activo, aunque sea el de un cluster real; (3) `skaffold dev`, o en IntelliJ la configuracion "Develop on Kubernetes" de Cloud Code; el servicio queda en `http://localhost:8080`. Si solo cambias `frontend/`, Skaffold reutiliza la imagen anterior: borra su cache (`~/.skaffold/cache`) para reconstruirla. Este overlay solo se genera si el servicio no necesita infraestructura que no levanta (aparte de Postgres: Redis, Mongo, Kafka, un proveedor OIDC, etc.).
 #end
 
+#if( $k8sCaps.contains(",observability,") )
+${symbol_pound}${symbol_pound} Observabilidad opcional (Grafana, Loki, Tempo, Prometheus)
+
+La telemetria esta apagada por defecto. `OBSERVABILITY_ENABLED=true` enciende a la vez metricas, trazas y logs por OTLP.
+
+| Destino | Como se arranca | Que hace falta |
+|---|---|---|
+| **Grafana local** (profile `observability` del compose) | `task run_obs` | Docker. Grafana en http://localhost:3000 (admin / admin) |
+#if( $k8sCaps.contains(",obs-cloud,") )
+| **Grafana Cloud** | `task run_cloud` | Variables de entorno de usuario: `GRAFANA_OTLP_ENDPOINT` (termina en `/otlp`), `GRAFANA_OTLP_INSTANCE_ID` y `GRAFANA_OTLP_TOKEN` |
+#end
+
+`task obs_up` / `task obs_down` suben y bajan solo la pila local; las demas dependencias siguen.
+#if( $k8sCaps.contains(",obs-cloud,") )
+
+- `run_cloud` arma la cabecera `Authorization` con `tools/grafana_auth.py` y activa el perfil `grafana-cloud` (`application-grafana-cloud.yml`). El token nunca se escribe en un archivo.
+- En un servidor (por ejemplo Render): perfil `grafana-cloud`, `GRAFANA_OTLP_ENDPOINT` y `GRAFANA_OTLP_AUTH` (`Basic <base64 de instanceId:token>`, como variable secreta).
+- Sin esas variables la app no arranca con ese perfil, a proposito.
+#end
+- Los logs salen por el appender de logback de `logback-spring.xml`. Con `spring.main.lazy-initialization` (perfil local) el instalador esta marcado `@Lazy(false)` para que se cree igual.
+
+#end
 ${symbol_pound}${symbol_pound} Agregar un starter
 
 Ver `catalog.json` en la raíz del monorepo `spring-boot-ecosystem-4x` para la

@@ -42,6 +42,36 @@ tasks:
     cmds:
       - "{{.MVN}} -B spring-boot:test-run -Dspring-boot.run.profiles=local"
 
+#if( $caps.contains(",observability,") )
+  obs_up:
+    desc: Levanta Grafana, Loki, Tempo y Prometheus (profile observability) en http://localhost:3000
+    cmds:
+      - docker compose --profile observability up -d --wait lgtm
+
+  obs_down:
+    desc: Baja la pila de observabilidad (no toca las demas dependencias)
+    cmds:
+      - docker compose --profile observability stop lgtm
+
+  run_obs:
+    desc: Levanta la pila de observabilidad y la app con la telemetria activada
+    env:
+      OBSERVABILITY_ENABLED: "true"
+    cmds:
+      - task: obs_up
+      - "{{.MVN}} -B spring-boot:run -Dspring-boot.run.profiles=local"
+
+#end
+#if( $caps.contains(",obs-cloud,") )
+  run_cloud:
+    desc: "Levanta la app enviando la telemetria a Grafana Cloud (requiere GRAFANA_OTLP_ENDPOINT, GRAFANA_OTLP_INSTANCE_ID y GRAFANA_OTLP_TOKEN)"
+    env:
+      GRAFANA_OTLP_AUTH:
+        sh: python tools/grafana_auth.py
+    cmds:
+      - "{{.MVN}} -B spring-boot:run -Dspring-boot.run.profiles=local,grafana-cloud"
+
+#end
   build_image:
     desc: Construye la imagen con Jib (IMAGE_NAME configurable)
     cmds:

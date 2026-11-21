@@ -42,6 +42,7 @@
                 <include>templates/**/*.html</include>
                 <include>db/migration/**/*.sql</include>
                 <include>db/seed/**/*.sql</include>
+                <include>logback-spring.xml</include>
             </includes>
         </fileSet>
         <fileSet filtered="true" encoding="UTF-8">
@@ -140,6 +141,7 @@
             <directory>tools</directory>
             <includes>
                 <include>**/*.java</include>
+                <include>**/*.py</include>
             </includes>
         </fileSet>
     </fileSets>

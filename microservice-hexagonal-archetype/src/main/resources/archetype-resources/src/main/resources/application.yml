@@ -156,12 +156,13 @@ management:
 #if( $caps.contains(",observability,") )
   tracing:
     export:
-      enabled: ${symbol_dollar}{TRACING_ENABLED:false}
+      enabled: ${symbol_dollar}{TRACING_ENABLED:${symbol_dollar}{OBSERVABILITY_ENABLED:false}}
     sampling:
       probability: ${symbol_dollar}{TRACING_SAMPLING:1.0}
   otlp:
     metrics:
       export:
+        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:false}
         url: ${symbol_dollar}{METRICS_EXPORT_URL:http://localhost:4318/v1/metrics}
   opentelemetry:
     tracing:
@@ -172,6 +173,10 @@ management:
       export:
         otlp:
           endpoint: ${symbol_dollar}{LOGS_EXPORT_URL:http://localhost:4318/v1/logs}
+  logging:
+    export:
+      otlp:
+        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:false}
 #end
 
 app:

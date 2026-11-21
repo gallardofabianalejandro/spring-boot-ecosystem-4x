@@ -79,6 +79,8 @@
         <taikai.version>1.69.0</taikai.version>
         <archunit.version>1.5.1</archunit.version>
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
+        <!-- Appender de logback de OpenTelemetry: la linea 2.28.x usa el SDK 1.62.x que trae Spring Boot 4.1 -->
+        <opentelemetry-instrumentation.version>2.28.0-alpha</opentelemetry-instrumentation.version>
         <errorprone.version>2.50.0</errorprone.version>
         <nullaway.version>0.13.7</nullaway.version>
         <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
