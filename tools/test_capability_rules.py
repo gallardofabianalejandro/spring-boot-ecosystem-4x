@@ -54,6 +54,23 @@ class Rules(unittest.TestCase):
         self.assertEqual(cap, r.order(self.cat, sel))
         self.assertEqual(cap[0], "core")
 
+    def test_select_whenObsCloud_thenAddsObservabilityAndCore(self):
+        sel, added = r.select(self.cat, set(), "obs-cloud")
+        self.assertTrue({"observability", "core", "obs-cloud"} <= sel)
+
+    def test_deselect_whenObservabilityRemoved_thenObsCloudCascades(self):
+        sel, _ = r.select(self.cat, set(), "obs-cloud")
+        sel, removed = r.deselect(self.cat, sel, "observability")
+        self.assertIn("obs-cloud", removed)
+        self.assertNotIn("obs-cloud", sel)
+
+    def test_buildCommand_whenObsCloud_thenCapabilityListedAfterObservability(self):
+        sel, _ = r.select(self.cat, set(), "obs-cloud")
+        cmd = r.build_command(sel, self.cat, group_id="com.x", artifact_id="svc", package="com.x.svc")
+        cap = [c for c in cmd if c.startswith("-Dcapabilities=")][0].split("=")[1].split(",")
+        self.assertIn("obs-cloud", cap)
+        self.assertLess(cap.index("observability"), cap.index("obs-cloud"))
+
     def test_validate_names_whenInvalid_thenErrors(self):
         self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
         self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])

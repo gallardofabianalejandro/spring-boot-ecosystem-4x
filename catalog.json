@@ -969,6 +969,33 @@
         "con persistence genera entidad JPA y migracion Flyway; sin ella, adaptador en memoria"
       ],
       "docs": "docs/specs/SDD-005-crud-y-generador-de-entidades.md"
+    },
+    {
+      "id": "obs-cloud",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "observabilidad",
+      "provides": [
+        "perfil-grafana-cloud",
+        "tarea-run_cloud",
+        "cabecera-basic-otlp"
+      ],
+      "propertyPrefix": "management.otlp / management.opentelemetry (perfil grafana-cloud)",
+      "requiredConfig": [
+        "GRAFANA_OTLP_ENDPOINT (termina en /otlp)",
+        "GRAFANA_OTLP_INSTANCE_ID",
+        "GRAFANA_OTLP_TOKEN (secreto; en servidores, GRAFANA_OTLP_AUTH = Basic base64(instanceId:token))"
+      ],
+      "requires": [
+        "observability"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "agrega el perfil grafana-cloud y `task run_cloud`; la pila local (lgtm) sigue disponible con `task run_obs`",
+        "el plan gratuito de Grafana Cloud tiene tope de series, logs y trazas y 14 dias de retencion: ver https://grafana.com/pricing/",
+        "el token nunca va en archivos; sin las variables el perfil no arranca a proposito"
+      ],
+      "docs": "README.md del servicio generado (seccion Observabilidad opcional)"
     }
   ]
 }
