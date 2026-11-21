@@ -100,6 +100,20 @@ El `LockProvider` real (ej. Redis) es quien maneja la exclusión mutua. Este sta
 
 Si no hay `LockProvider`, la auto-configuración simplemente no se activa, y `@SchedulerLock` no hace nada (la tarea se ejecuta sin lock).
 
+## Reanudar un job tras un reinicio
+
+El lock de este starter evita que dos réplicas corran la misma tarea, pero **no guarda el progreso de un job**.
+Para que un job de Spring Batch pueda reanudarse desde el último paso tras un reinicio, la metadata del
+`JobRepository` tiene que persistirse en una base. En Boot 4 el starter `spring-boot-starter-batch` trae solo
+`spring-boot-batch`; el módulo JDBC (`spring-boot-batch-jdbc`) llega con **`spring-boot-starter-batch-jdbc`**
+(verificado en sus poms de la versión 4.1.2). Según la documentación de Boot 4, sin ese módulo la metadata no
+queda en la base y un job interrumpido arranca de cero. En un servicio con reinicios esperables:
+
+- usar `spring-boot-starter-batch-jdbc` en lugar de `spring-boot-starter-batch`;
+- crear el esquema con una migración Flyway y poner `spring.batch.jdbc.initialize-schema=never`;
+- `spring.batch.job.enabled=false` si los jobs los dispara un `@Scheduled` o un trigger y no el arranque;
+- en un reader paginado, un `ORDER BY` único y estable, o se saltean o repiten filas.
+
 ## Notas
 
 - Esta auto-configuración **no proporciona beans de Batch**. Spring Boot ya lo hace (via `spring-boot-starter-batch`).
