@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.17] - 2026-11-20
+
+### Novedades
+- archetype: tests de ejemplo con slice DataJpaTest y e2e con RestTestClient
+
+### Correcciones
+- gcp-bigquery: AbstractGcsJsonLoader pasa a Jackson 3 y acepta Storage inyectable
+
 ## [2.0.16] - 2026-11-20
 
 ### Novedades
