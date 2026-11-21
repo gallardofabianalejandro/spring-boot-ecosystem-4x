@@ -27,7 +27,7 @@ import org.testcontainers.rabbitmq.RabbitMQContainer;
 
 /** Dependencias reales (Testcontainers) segun las capacidades del servicio; las comparten los tests y TestApplication. */
 @TestConfiguration(proxyBeanMethods = false)
-class TestcontainersConfig {
+public class TestcontainersConfig {
 #if( $caps.contains(",persistence,") )
 
     @Bean

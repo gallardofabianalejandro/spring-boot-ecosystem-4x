@@ -135,9 +135,16 @@ if (caps.contains(",persistence,")) {
         "src/main/java/${pkg}/infrastructure/persistence/JpaSampleItemRepositoryAdapter.java",
         "src/main/resources/db",
         "src/test/java/${pkg}/SampleItemRepositoryIntegrationTest.java",
+        "src/test/java/${pkg}/infrastructure/persistence/SampleItemJpaRepositoryTest.java",
+        "src/test/java/${pkg}/SampleItemApiEndToEndTest.java",
         "src/test/resources/cleanup-sample-item.sql",
         "src/test/java/${pkg}/LocalSeedIntegrationTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// El e2e de ejemplo llama sin credenciales: con login lo cubren los tests de cada capacidad.
+if (caps.contains(",web-ui,") || caps.contains(",jwt-auth,") || caps.contains(",oidc-auth,")) {
+    removePath(dir.resolve("src/test/java/${pkg}/SampleItemApiEndToEndTest.java").toFile())
 }
 
 // El interruptor del login (OpenSecurityConfig + guarda) solo tiene sentido si hay alguna capacidad de login.
