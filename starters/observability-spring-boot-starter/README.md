@@ -103,3 +103,13 @@ Se elimino en 2.1.0 (ver `docs/adr/ADR-003-native-structured-logging.md`):
 `readinessStateHealthIndicator` con `management.endpoint.health.probes.enabled=true`
 sin intervencion de este starter -- agregar un bean propio solo duplicaria lo
 que Boot ya resuelve.
+
+## Exportar logs por OTLP
+
+Boot no trae el appender de logback de OpenTelemetry. El servicio lo declara y este starter lo conecta:
+
+1. Dependencia (version desde `platform-bom`): `io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0`.
+2. En `logback-spring.xml`, un appender `io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender` agregado al logger raiz.
+3. `management.opentelemetry.logging.export.otlp.endpoint` y `management.logging.export.otlp.enabled=true`.
+
+`OpenTelemetryLogAppenderAutoConfiguration` registra un bean `@Lazy(false)` que llama a `OpenTelemetryAppender.install(openTelemetry)` al arrancar. Es no perezoso a proposito: con `spring.main.lazy-initialization=true` nadie pide ese bean y los logs no salian. Se apaga con `app.infra.observability.enabled=false`.

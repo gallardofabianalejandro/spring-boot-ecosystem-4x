@@ -56,6 +56,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Appender de logback de OpenTelemetry (version desde platform-bom): solo si el consumidor lo declara. -->
+        <dependency>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <artifactId>opentelemetry-logback-appender-1.0</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Probes de liveness/readiness: solo si el consumidor trae actuator. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

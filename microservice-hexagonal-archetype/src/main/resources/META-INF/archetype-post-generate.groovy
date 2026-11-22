@@ -153,8 +153,6 @@ if (caps.contains(",obs-cloud,") && !caps.contains(",observability,")) {
 }
 if (!caps.contains(",observability,")) {
     [
-        "src/main/java/${pkg}/infrastructure/config/OpenTelemetryLogAppenderInstaller.java",
-        "src/test/java/${pkg}/infrastructure/config/OpenTelemetryLogAppenderInstallerTest.java",
         "src/main/resources/logback-spring.xml",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }

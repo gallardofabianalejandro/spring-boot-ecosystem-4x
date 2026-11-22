@@ -1,1 +1,2 @@
 com.nacionservicios.emv.observability.autoconfigure.ObservabilityAutoConfiguration
+com.nacionservicios.emv.observability.autoconfigure.OpenTelemetryLogAppenderAutoConfiguration

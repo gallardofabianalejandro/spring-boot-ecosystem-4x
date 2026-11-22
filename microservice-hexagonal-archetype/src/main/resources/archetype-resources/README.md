@@ -89,7 +89,7 @@ Por defecto la telemetria esta **apagada**: `OBSERVABILITY_ENABLED=true` la enci
 - En un servidor (por ejemplo Render): perfil `grafana-cloud`, `GRAFANA_OTLP_ENDPOINT` y `GRAFANA_OTLP_AUTH` (`Basic <base64 de instanceId:token>`, como variable secreta).
 - Sin esas variables la app no arranca con ese perfil, a proposito.
 #end
-- Los logs salen por el appender de logback de `logback-spring.xml`. Con `spring.main.lazy-initialization` (perfil local) el instalador esta marcado `@Lazy(false)` para que se cree igual.
+- Los logs salen por el appender de logback de `logback-spring.xml`; el starter de observabilidad le entrega la instancia de OpenTelemetry al arrancar (tambien con `spring.main.lazy-initialization`).
 
 #end
 ${symbol_pound}${symbol_pound} Agregar un starter
