@@ -56,10 +56,10 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- RabbitMQ via AMQP. optional=true: el consumidor decide si usa Rabbit. -->
+        <!-- RabbitMQ (Spring Boot 4.2: spring-boot-starter-rabbitmq; amqp pasó a ser AMQP 1.0 generico). optional=true: el consumidor decide si usa Rabbit. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
+            <artifactId>spring-boot-starter-rabbitmq</artifactId>
             <optional>true</optional>
         </dependency>
 
