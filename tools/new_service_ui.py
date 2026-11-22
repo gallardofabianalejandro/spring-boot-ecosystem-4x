@@ -81,10 +81,14 @@ class App(tk.Tk):
                 v = tk.BooleanVar()
                 cb = ttk.Checkbutton(box, text=cid, variable=v, command=lambda x=cid: self.toggle(x))
                 cb.pack(anchor="w")
+                cb.bind("<Enter>", lambda _e, x=cid: self.describe(x))
                 self.vars[cid], self.checks[cid] = v, cb
         for i in range(5):
             body.columnconfigure(i, weight=1)
 
+        self.desc = ttk.Label(self, text="Pasa el mouse sobre una opcion para ver que hace.", foreground="#555",
+                              wraplength=940, justify="left")
+        self.desc.pack(fill="x", padx=8)
         self.info = ttk.Label(self, text="", foreground="#a33", wraplength=940, justify="left")
         self.info.pack(fill="x", padx=8)
         self.cmd = tk.Text(self, height=4, wrap="word", font=("Consolas", 9))
@@ -179,6 +183,9 @@ class App(tk.Tk):
         except ValueError as e:
             self.info.config(text=str(e))
         self.refresh()
+
+    def describe(self, cid):
+        self.desc.config(text=rules.describe(self.cat, cid))
 
     def refresh(self):
         blocked = rules.conflicts_of(self.cat, self.selected)

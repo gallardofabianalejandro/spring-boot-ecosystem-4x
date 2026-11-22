@@ -127,6 +127,18 @@ def build_command(selected, cat, *, group_id, artifact_id, package, version="0.0
     return cmd
 
 
+def describe(cat, cap_id, max_advisories=2):
+    """Texto corto para mostrar al pasar el mouse sobre una casilla. Vacio si el id no existe."""
+    c = cat.get(cap_id)
+    if not c:
+        return ""
+    lines = [f"{cap_id}: " + ", ".join(c.get("provides", []))]
+    if c.get("requires"):
+        lines.append("Requiere: " + ", ".join(c["requires"]))
+    lines += [f"- {a}" for a in c.get("advisories", [])[:max_advisories]]
+    return "\n".join(lines)
+
+
 MODE_SECTIONS = ("genera", "configurar", "ofrece", "limitaciones", "cuando")
 _SECTION_TITLES = {"genera": "Que se genera", "configurar": "Que hay que configurar", "ofrece": "Que ofrece",
                    "limitaciones": "Limitaciones", "cuando": "Cuando elegirlo"}

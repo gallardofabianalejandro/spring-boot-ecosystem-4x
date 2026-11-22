@@ -71,6 +71,18 @@ class Rules(unittest.TestCase):
         self.assertIn("obs-cloud", cap)
         self.assertLess(cap.index("observability"), cap.index("obs-cloud"))
 
+    def test_describe_whenObsCloud_thenMentionsWhatItProvidesAndRequires(self):
+        text = r.describe(self.cat, "obs-cloud")
+        self.assertIn("obs-cloud", text)
+        self.assertIn("perfil-grafana-cloud", text)
+        self.assertIn("observability", text)
+
+    def test_describe_whenUnknownId_thenEmpty(self):
+        self.assertEqual(r.describe(self.cat, "no-existe"), "")
+
+    def test_category_whenObsCloud_thenSameGroupAsObservability(self):
+        self.assertEqual(self.cat["obs-cloud"]["category"], self.cat["observability"]["category"])
+
     def test_validate_names_whenInvalid_thenErrors(self):
         self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
         self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])

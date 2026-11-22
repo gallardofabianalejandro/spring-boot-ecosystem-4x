@@ -974,7 +974,7 @@
       "id": "obs-cloud",
       "kind": "archetype-option",
       "status": "available",
-      "category": "observabilidad",
+      "category": "base",
       "provides": [
         "perfil-grafana-cloud",
         "tarea-run_cloud",
