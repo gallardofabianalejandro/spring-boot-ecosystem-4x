@@ -1,5 +1,7 @@
 # Contrato de starter + gotchas verificados de Boot 4.1.1 / Java 25
 
+> Nota 2026-11-22: los gotchas de abajo se verificaron contra Boot 4.1.1. El reactor completo (parent, BOM, 20 starters y archetype) compila y pasa sus tests tambien con Boot 4.2.0 y Spring Cloud 2026.0.0; la unica ruptura fue `spring-boot-starter-amqp` -> `spring-boot-starter-rabbitmq` en el starter JMS.
+
 Referencia única para construir cualquier starter de este ecosistema — evita
 repetir este texto en cada prompt de delegación. Los dos starters ya
 construidos y validados (`core-spring-boot-starter`,

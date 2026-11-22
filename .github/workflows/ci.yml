@@ -36,3 +36,23 @@ jobs:
 
       - name: Build y tests del reactor
         run: mvn -B -ntp verify
+
+  # Genera un servicio real desde el archetype y le corre `mvn verify`: detecta desfases de versiones que el reactor
+  # no ve (p. ej. un BOM que fija opentelemetry-api distinto del SDK de Boot). Solo en PR y master para ahorrar minutos.
+  archetype-smoke:
+    name: Archetype smoke
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Generar un servicio y verificarlo
+        run: python3 tools/smoke_archetype.py

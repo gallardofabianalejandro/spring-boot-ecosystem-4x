@@ -26,6 +26,15 @@
     <dependencyManagement>
         <dependencies>
             <!-- ===== BOMs externos ===== -->
+            <!-- Primero de todos: spring-cloud-gcp-dependencies fija opentelemetry-api (1.62.0) y, si gana, queda desfasado del SDK que gestiona Boot.
+                 Se importa el opentelemetry-bom de Boot (propiedad opentelemetry.version) para que API y SDK vayan siempre juntos. -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Primero: gana sobre el protobuf que fija libraries-bom -->
             <dependency>
                 <groupId>com.google.protobuf</groupId>

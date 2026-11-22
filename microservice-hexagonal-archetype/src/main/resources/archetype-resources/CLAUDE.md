@@ -1,7 +1,7 @@
 #set( $symbol_pound = '#' )
 ${symbol_pound} ${artifactId}
 
-Servicio generado con `microservice-hexagonal-archetype` (Spring Boot 4.1 / Java 25). Capacidades: `${capabilities}` (ver `.platform.json`).
+Servicio generado con `microservice-hexagonal-archetype` (Spring Boot 4.2 / Java 25). Capacidades: `${capabilities}` (ver `.platform.json`).
 
 ${symbol_pound}${symbol_pound} Comandos
 - `task test` formatea y corre todo - `task run` levanta con perfil `local` + `compose.yml`

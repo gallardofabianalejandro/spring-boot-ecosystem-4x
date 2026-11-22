@@ -41,7 +41,7 @@
     {
       "id": "spring",
       "type": "external",
-      "label": "Spring Boot 4.1.1",
+      "label": "Spring Boot 4.2.0",
       "sublabel": "starter-parent",
       "pos": [
         60,
