@@ -2,7 +2,7 @@
 # ${artifactId}
 
 Generado por `microservice-hexagonal-archetype` sobre `platform-parent` +
-`platform-bom` (Spring Boot 4.1 / Java 25).
+`platform-bom` (Spring Boot 4.2 / Java 25).
 
 ${symbol_pound}${symbol_pound} Estructura
 

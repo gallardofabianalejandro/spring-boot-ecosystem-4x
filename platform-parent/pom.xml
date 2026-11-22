@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -46,27 +46,27 @@
         <platform.version>2.0.0-SNAPSHOT</platform.version>
 
         <!-- Librerías externas -->
-        <spring-cloud.version>2025.1.3</spring-cloud.version>
-        <spring-cloud-gcp.version>8.1.1</spring-cloud-gcp.version>
-        <google-cloud-libraries-bom.version>26.55.0</google-cloud-libraries-bom.version>
-        <springdoc.version>3.1.0</springdoc.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <spring-cloud-gcp.version>8.3.1</spring-cloud-gcp.version>
+        <google-cloud-libraries-bom.version>26.94.0</google-cloud-libraries-bom.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <resilience4j.version>2.4.0</resilience4j.version>
-        <spring-ai.version>2.0.1</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <shedlock.version>6.3.0</shedlock.version>
 
         <!-- Plugins -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <sonar-maven-plugin.version>3.10.0.2594</sonar-maven-plugin.version>
-        <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
-        <flatten-maven-plugin.version>1.8.0</flatten-maven-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <flatten-maven-plugin.version>1.9.0</flatten-maven-plugin.version>
         <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
-        <openapi-generator-maven-plugin.version>7.25.0</openapi-generator-maven-plugin.version>
+        <openapi-generator-maven-plugin.version>7.27.0</openapi-generator-maven-plugin.version>
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
-        <spotless-maven-plugin.version>3.10.4</spotless-maven-plugin.version>
-        <palantir-java-format.version>2.102.0</palantir-java-format.version>
+        <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
+        <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <git-commit-id-maven-plugin.version>10.0.1</git-commit-id-maven-plugin.version>
 
         <!-- Librerías de calidad/diagnóstico de los servicios generados -->
@@ -79,8 +79,8 @@
         <taikai.version>1.69.0</taikai.version>
         <archunit.version>1.5.1</archunit.version>
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
-        <!-- Appender de logback de OpenTelemetry: la linea 2.28.x usa el SDK 1.62.x que trae Spring Boot 4.1 -->
-        <opentelemetry-instrumentation.version>2.28.0-alpha</opentelemetry-instrumentation.version>
+        <!-- Appender de logback de OpenTelemetry: la linea 2.34.x usa el SDK 1.68.x que trae Spring Boot 4.2 -->
+        <opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
         <errorprone.version>2.50.0</errorprone.version>
         <nullaway.version>0.13.7</nullaway.version>
         <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
