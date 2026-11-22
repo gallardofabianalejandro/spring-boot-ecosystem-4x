@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.20] - 2026-11-21
+
+### Novedades
+- archetype: tareas por fase (dev, post_deploy, mantenimiento, fin) adaptadas a las capacidades
+- selector: obs-cloud junto a observability y descripcion de cada opcion al pasar el mouse
+- archetype: guia de tareas y tareas padre (setup, up, down, ship, e2e_render, obs_check)
+
 ## [2.0.19] - 2026-11-21
 
 ### Correcciones
