@@ -162,6 +162,8 @@ if (!caps.contains(",obs-cloud,")) {
     [
         "src/main/resources/application-grafana-cloud.yml",
         "tools/grafana_auth.py",
+        "tools/grafana_check.py",
+        "tools/test_grafana_check.py",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 

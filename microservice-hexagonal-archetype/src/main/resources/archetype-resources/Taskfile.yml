@@ -13,9 +13,92 @@ vars:
 
 tasks:
   default:
+    desc: Muestra la guia de tareas (usa `task test` para correr las pruebas)
+    silent: true
     cmds:
-      - task: test
+      - task: ayuda
 
+  ayuda:
+    desc: Guia rapida de las tareas, de lo mas usado a lo menos usado
+    silent: true
+    cmds:
+      - 'echo ""'
+      - 'echo "ALTA - el dia a dia"'
+      - 'echo "  task test         formatea y corre todos los tests con cobertura"'
+      - 'echo "  task run          levanta la app local (dependencias por compose)"'
+      - 'echo "  task verify       lo mismo que hace el CI (sin formatear)"'
+      - 'echo ""'
+      - 'echo "MEDIA - flujos que juntan varias tareas"'
+#if( $caps.contains(",spa,") )
+      - 'echo "  task setup        primera vez: instala el front en paralelo y revisa herramientas"'
+#end
+#if( $caps.contains(",observability,") )
+      - 'echo "  task up / down    sube o baja todo lo local (dependencias y Grafana)"'
+#end
+      - 'echo "  task ship         verifica y publica la imagen (pide confirmacion)"'
+#if( $caps.contains(",spa,") && $caps.contains(",jwt-auth,") )
+      - 'echo "  task e2e_render   pruebas de punta a punta contra Render"'
+#end
+#if( $caps.contains(",observability,") )
+      - 'echo ""'
+      - 'echo "OBSERVABILIDAD"'
+      - 'echo "  task run_obs      app + Grafana local (http://localhost:3000)"'
+#if( $caps.contains(",obs-cloud,") )
+      - 'echo "  task run_cloud    app enviando a Grafana Cloud"'
+      - 'echo "  task obs_check    comprueba el acceso a Grafana Cloud"'
+#end
+#end
+      - 'echo ""'
+      - 'echo "Lista completa con descripciones: task --list"'
+
+#if( $caps.contains(",spa,") )
+  setup:
+    desc: "Primera vez en una maquina: instala las dependencias del front (y e2e) en paralelo y revisa las herramientas"
+#if( $caps.contains(",jwt-auth,") )
+    deps: [front_install, e2e_install]
+#else
+    deps: [front_install]
+#end
+    cmds:
+      - task: doctor
+
+#end
+#if( $caps.contains(",observability,") )
+  up:
+    desc: Sube todo lo local en una sola orden (dependencias y la pila de Grafana)
+    cmds:
+      - docker compose --profile observability up -d --wait
+
+  down:
+    desc: Baja todo lo local en una sola orden (conserva los datos)
+    cmds:
+      - docker compose --profile observability stop
+
+#end
+  ship:
+    desc: "Publica una version: verifica (tests y cobertura) y sube la imagen. Despues, desplegar donde corresponda"
+    prompt: "Esto publica {{.IMAGE_NAME}}:{{.VERSION}} en el registro. Continuar?"
+    cmds:
+      - task: verify
+      - task: push_image
+      - 'echo "Imagen publicada. Siguiente - desplegar la nueva version"'
+
+#if( $caps.contains(",spa,") && $caps.contains(",jwt-auth,") )
+  e2e_render:
+    desc: Pruebas de punta a punta contra el servicio publicado en Render
+    cmds:
+      - task: e2e
+        vars:
+          E2E_ENV: render
+
+#end
+#if( $caps.contains(",obs-cloud,") )
+  obs_check:
+    desc: "Comprueba el acceso a Grafana Cloud (requiere GRAFANA_OTLP_ENDPOINT, GRAFANA_OTLP_INSTANCE_ID y GRAFANA_OTLP_TOKEN)"
+    cmds:
+      - python tools/grafana_check.py
+
+#end
   format:
     desc: Formatea el código (Spotless / palantir-java-format)
     cmds:
