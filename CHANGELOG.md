@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.0.21] - 2026-11-22
+
+### Novedades
+- observability: el starter instala el appender de logs de OpenTelemetry (tambien con inicializacion perezosa)
+- archetype: opcion obs-default-on para elegir si la telemetria nace encendida o apagada
+
+### Otros cambios
+- test(archetype): SampleItemControllerTest con MockMvcTester
+
 ## [2.0.20] - 2026-11-21
 
 ### Novedades
