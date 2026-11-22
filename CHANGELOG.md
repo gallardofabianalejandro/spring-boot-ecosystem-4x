@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.1.0] - 2026-11-22
+
+### Otros cambios
+- chore(deps): Spring Cloud 2026.0.0 y demas dependencias estables; corrige opentelemetry-api desfasado; smoke del archetype
+- chore(deps): Spring Boot 4.1.2 -> 4.2.0 (GA 2026-11-19)
+- ci: agrega verificacion del reactor en cada cambio y fija las actions por SHA
+
 ## [2.0.21] - 2026-11-22
 
 ### Novedades
