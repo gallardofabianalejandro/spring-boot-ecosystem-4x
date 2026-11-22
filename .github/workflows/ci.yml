@@ -1,0 +1,38 @@
+name: CI
+
+# Compila y prueba todo el reactor (parent, BOM, starters, archetype) en cada cambio. No publica nada: eso es publish.yml.
+on:
+  push:
+    branches: [ "master", "chore/*", "feat/*", "fix/*" ]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Tests de las herramientas
+        run: python3 -m unittest discover -s tools -p "test_*.py"
+
+      - name: Build y tests del reactor
+        run: mvn -B -ntp verify
