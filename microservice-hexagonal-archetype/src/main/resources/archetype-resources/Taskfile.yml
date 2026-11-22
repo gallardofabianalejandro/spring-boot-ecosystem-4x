@@ -19,37 +19,28 @@ tasks:
       - task: ayuda
 
   ayuda:
-    desc: Guia rapida de las tareas, de lo mas usado a lo menos usado
+    desc: Guia rapida de las tareas, ordenadas por fase de trabajo
     silent: true
     cmds:
       - 'echo ""'
-      - 'echo "ALTA - el dia a dia"'
-      - 'echo "  task test         formatea y corre todos los tests con cobertura"'
-      - 'echo "  task run          levanta la app local (dependencias por compose)"'
-      - 'echo "  task verify       lo mismo que hace el CI (sin formatear)"'
-      - 'echo ""'
-      - 'echo "MEDIA - flujos que juntan varias tareas"'
+      - 'echo "FASES DEL TRABAJO - lo que mas vas a usar"'
 #if( $caps.contains(",spa,") )
-      - 'echo "  task setup        primera vez: instala el front en paralelo y revisa herramientas"'
+      - 'echo "  1. task setup          primera vez en una maquina (instala el front en paralelo y revisa herramientas)"'
 #end
 #if( $caps.contains(",observability,") )
-      - 'echo "  task up / down    sube o baja todo lo local (dependencias y Grafana)"'
+      - 'echo "  2. task dev            desarrollar: levanta la app (DESTINO=local para ver Grafana)"'
+#else
+      - 'echo "  2. task dev            desarrollar: levanta la app"'
 #end
-      - 'echo "  task ship         verifica y publica la imagen (pide confirmacion)"'
-#if( $caps.contains(",spa,") && $caps.contains(",jwt-auth,") )
-      - 'echo "  task e2e_render   pruebas de punta a punta contra Render"'
+      - 'echo "  3. task test           validar: formatea y corre todos los tests con cobertura"'
+      - 'echo "  4. task ship           publicar: verifica y sube la imagen (pide confirmacion)"'
+#if( ($caps.contains(",spa,") && $caps.contains(",jwt-auth,")) || $caps.contains(",obs-cloud,") )
+      - 'echo "  5. task post_deploy    despues de desplegar: comprobaciones en paralelo"'
 #end
-#if( $caps.contains(",observability,") )
+      - 'echo "  6. task mantenimiento  revision periodica: dependencias y SBOM (en paralelo)"'
+      - 'echo "  7. task fin            cerrar el dia: baja contenedores, Docker Desktop y WSL (pide confirmacion)"'
       - 'echo ""'
-      - 'echo "OBSERVABILIDAD"'
-      - 'echo "  task run_obs      app + Grafana local (http://localhost:3000)"'
-#if( $caps.contains(",obs-cloud,") )
-      - 'echo "  task run_cloud    app enviando a Grafana Cloud"'
-      - 'echo "  task obs_check    comprueba el acceso a Grafana Cloud"'
-#end
-#end
-      - 'echo ""'
-      - 'echo "Lista completa con descripciones: task --list"'
+      - 'echo "Las demas tareas siguen disponibles; lista completa con descripciones: task --list"'
 
 #if( $caps.contains(",spa,") )
   setup:
@@ -75,6 +66,61 @@ tasks:
       - docker compose --profile observability stop
 
 #end
+  dev:
+#if( $caps.contains(",observability,") )
+#if( $caps.contains(",obs-cloud,") )
+    desc: "Desarrollar: levanta la app. DESTINO=local (Grafana local) o DESTINO=cloud (Grafana Cloud); sin DESTINO, sin telemetria"
+#else
+    desc: "Desarrollar: levanta la app. DESTINO=local (Grafana local); sin DESTINO, sin telemetria"
+#end
+    vars:
+      DESTINO: '{{default "ninguno" .DESTINO}}'
+    cmds:
+#if( $caps.contains(",obs-cloud,") )
+      - task: '{{if eq .DESTINO "local"}}run_obs{{else if eq .DESTINO "cloud"}}run_cloud{{else}}run{{end}}'
+#else
+      - task: '{{if eq .DESTINO "local"}}run_obs{{else}}run{{end}}'
+#end
+#else
+    desc: Desarrollar - levanta la app con perfil local
+    cmds:
+      - task: run
+#end
+
+#if( ($caps.contains(",spa,") && $caps.contains(",jwt-auth,")) || $caps.contains(",obs-cloud,") )
+  post_deploy:
+    desc: "Despues de desplegar: comprobaciones en paralelo"
+#if( $caps.contains(",spa,") && $caps.contains(",jwt-auth,") && $caps.contains(",obs-cloud,") )
+    deps: [e2e_render, obs_check]
+#elseif( $caps.contains(",obs-cloud,") )
+    deps: [obs_check]
+#else
+    deps: [e2e_render]
+#end
+
+#end
+  mantenimiento:
+    desc: "Revision periodica: actualizaciones de dependencias y SBOM (en paralelo) y estado de las herramientas"
+    deps: [deps_updates, sbom]
+    cmds:
+      - task: doctor
+
+  fin:
+    desc: "Cerrar el dia: baja contenedores, apaga Docker Desktop y WSL (pide confirmacion)"
+    prompt: "Esto baja los contenedores, apaga Docker Desktop y ejecuta wsl --shutdown. Continuar?"
+    cmds:
+#if( $caps.contains(",observability,") )
+      - task: down
+#else
+      - task: local-down
+#end
+      - cmd: docker desktop stop
+        ignore_error: true
+      - cmd: wsl --shutdown
+        platforms: [windows]
+        ignore_error: true
+      - 'echo "Listo: contenedores, Docker Desktop y WSL apagados"'
+
   ship:
     desc: "Publica una version: verifica (tests y cobertura) y sube la imagen. Despues, desplegar donde corresponda"
     prompt: "Esto publica {{.IMAGE_NAME}}:{{.VERSION}} en el registro. Continuar?"
