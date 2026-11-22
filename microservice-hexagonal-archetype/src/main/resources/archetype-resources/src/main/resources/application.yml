@@ -3,6 +3,10 @@
 #set( $caps = ",${capabilities}," )
 #set( $caps = $caps.replace(",rabbitmq,", ",jms,") )
 #set( $webUsers = $caps.contains(",web-ui-users,") )
+#set( $obsDefault = "false" )
+#if( $caps.contains(",obs-default-on,") )
+#set( $obsDefault = "true" )
+#end
 #set( $webFixed = $caps.contains(",web-ui,") && !$webUsers && !$caps.contains(",web-ui-hybrid,") )
 spring:
   application:
@@ -156,13 +160,13 @@ management:
 #if( $caps.contains(",observability,") )
   tracing:
     export:
-      enabled: ${symbol_dollar}{TRACING_ENABLED:${symbol_dollar}{OBSERVABILITY_ENABLED:false}}
+      enabled: ${symbol_dollar}{TRACING_ENABLED:${symbol_dollar}{OBSERVABILITY_ENABLED:${obsDefault}}}
     sampling:
       probability: ${symbol_dollar}{TRACING_SAMPLING:1.0}
   otlp:
     metrics:
       export:
-        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:false}
+        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:${obsDefault}}
         url: ${symbol_dollar}{METRICS_EXPORT_URL:http://localhost:4318/v1/metrics}
   opentelemetry:
     tracing:
@@ -176,7 +180,7 @@ management:
   logging:
     export:
       otlp:
-        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:false}
+        enabled: ${symbol_dollar}{OBSERVABILITY_ENABLED:${obsDefault}}
 #end
 
 app:

@@ -76,6 +76,13 @@ La telemetria esta apagada por defecto. `OBSERVABILITY_ENABLED=true` enciende a 
 #end
 
 `task obs_up` / `task obs_down` suben y bajan solo la pila local; las demas dependencias siguen.
+#if( $k8sCaps.contains(",obs-default-on,") )
+
+Este servicio se genero con la **telemetria encendida por defecto** (`obs-default-on`): sin colector local veras avisos de exportacion; usa `task dev DESTINO=local` o `OBSERVABILITY_ENABLED=false`. Las pruebas la apagan.
+#else
+
+Por defecto la telemetria esta **apagada**: `OBSERVABILITY_ENABLED=true` la enciende.
+#end
 #if( $k8sCaps.contains(",obs-cloud,") )
 
 - `run_cloud` arma la cabecera `Authorization` con `tools/grafana_auth.py` y activa el perfil `grafana-cloud` (`application-grafana-cloud.yml`). El token nunca se escribe en un archivo.

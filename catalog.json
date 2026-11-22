@@ -996,6 +996,28 @@
         "el token nunca va en archivos; sin las variables el perfil no arranca a proposito"
       ],
       "docs": "README.md del servicio generado (seccion Observabilidad opcional)"
+    },
+    {
+      "id": "obs-default-on",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "base",
+      "provides": [
+        "telemetria-encendida-por-defecto",
+        "pruebas-sin-exportar"
+      ],
+      "propertyPrefix": "OBSERVABILITY_ENABLED (valor por defecto true)",
+      "requiredConfig": [],
+      "requires": [
+        "observability"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "sin esta opcion la telemetria nace APAGADA y se enciende con OBSERVABILITY_ENABLED=true (o con task dev DESTINO=local|cloud)",
+        "con esta opcion nace ENCENDIDA: sin un colector disponible (Grafana local o Grafana Cloud) la app avisa de errores de exportacion cada minuto",
+        "las pruebas del servicio apagan la exportacion en application-test.yml"
+      ],
+      "docs": "README.md del servicio generado (seccion Observabilidad opcional)"
     }
   ]
 }

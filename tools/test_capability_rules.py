@@ -83,6 +83,18 @@ class Rules(unittest.TestCase):
     def test_category_whenObsCloud_thenSameGroupAsObservability(self):
         self.assertEqual(self.cat["obs-cloud"]["category"], self.cat["observability"]["category"])
 
+    def test_select_whenObsDefaultOn_thenAddsObservabilityAndCore(self):
+        sel, _ = r.select(self.cat, set(), "obs-default-on")
+        self.assertTrue({"observability", "core", "obs-default-on"} <= sel)
+
+    def test_deselect_whenObservabilityRemoved_thenObsDefaultOnCascades(self):
+        sel, _ = r.select(self.cat, set(), "obs-default-on")
+        sel, removed = r.deselect(self.cat, sel, "observability")
+        self.assertIn("obs-default-on", removed)
+
+    def test_describe_whenObsDefaultOn_thenWarnsAboutExportErrorsWithoutCollector(self):
+        self.assertIn("avisa de errores", r.describe(self.cat, "obs-default-on", max_advisories=3))
+
     def test_validate_names_whenInvalid_thenErrors(self):
         self.assertEqual(len(r.validate_names("Com.X", "Mi_Svc", "com.mi-svc")), 3)
         self.assertEqual(r.validate_names("com.x", "mi-svc", "com.x.misvc"), [])
