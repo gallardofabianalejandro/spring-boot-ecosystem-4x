@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.1.1] - 2026-11-23
+
+### Novedades
+- archetype: los servicios nuevos nacen con infrastructure y api @NullMarked
+
+### Otros cambios
+- docs(samples): ai-rag-sample en Spring Boot 4.2
+
 ## [2.1.0] - 2026-11-22
 
 ### Otros cambios
