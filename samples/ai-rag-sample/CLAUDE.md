@@ -1,6 +1,6 @@
 # ai-rag-sample
 
-Servicio generado con `microservice-hexagonal-archetype` (Spring Boot 4.1 / Java 25). Capacidades: `core,errors,observability,openapi,persistence,resilience,ai,vectorstore,rag,decision` (ver `.platform.json`).
+Servicio generado con `microservice-hexagonal-archetype` (Spring Boot 4.2 / Java 25). Capacidades: `core,errors,observability,openapi,persistence,resilience,ai,vectorstore,rag,decision` (ver `.platform.json`).
 
 ## Comandos
 - `task test` formatea y corre todo - `task run` levanta con perfil `local` + `compose.yml`

@@ -2,7 +2,7 @@
 
 Ejemplo de las capabilities de IA del ecosistema (ADR-004 / ADR-005, SDD-003): `ai`, `vectorstore`, `rag` y `decision`.
 Generado con el archetype (`-Dcapabilities=core,errors,observability,openapi,persistence,resilience,ai,vectorstore,rag,decision`)
-sobre `platform-parent` + `platform-bom` (Spring Boot 4.1 / Java 25).
+sobre `platform-parent` + `platform-bom` (Spring Boot 4.2 / Java 25).
 
 ## Probarlo sin credenciales (perfil `offline`)
 
