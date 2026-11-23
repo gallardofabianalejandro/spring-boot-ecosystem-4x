@@ -498,7 +498,7 @@
 
     <build>
         <plugins>
-            <!-- NullAway solo revisa los paquetes con @NullMarked (OnlyNullMarked): se migra paquete por paquete.
+            <!-- NullAway solo revisa los paquetes con @NullMarked (OnlyNullMarked). El template ya los trae todos marcados; NullMarkedPackagesTest falla si un paquete nuevo no lleva su package-info.
                  Orden de procesadores: Lombok, MapStruct, Error Prone. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

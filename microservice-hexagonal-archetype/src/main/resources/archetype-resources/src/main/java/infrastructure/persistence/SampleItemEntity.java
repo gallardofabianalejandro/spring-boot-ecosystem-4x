@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Entidad JPA. Es una clase y no un record porque JPA necesita un constructor sin argumentos y campos mutables; el
@@ -24,7 +25,7 @@ public class SampleItemEntity extends BaseAuditableEntity {
     private String name;
 
     @Column(length = 500)
-    private String description;
+    private @Nullable String description;
 
     @Column(nullable = false)
     private int quantity;
