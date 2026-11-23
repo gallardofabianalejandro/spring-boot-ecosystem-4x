@@ -10,6 +10,9 @@ Files.move(dir.resolve("_gitignore"), dir.resolve(".gitignore"), StandardCopyOpt
 // File.deleteDir() de Groovy solo borra directorios: los archivos sueltos se borran con delete().
 def removePath = { File f -> f.isDirectory() ? f.deleteDir() : f.delete() }
 
+// Un paquete que solo conserva su package-info.java (@NullMarked) ya no tiene clases: se trata como vacio.
+def isEmptyPackage = { File d -> d.exists() && d.list().every { it == "package-info.java" } }
+
 def caps = ("," + request.properties.get("capabilities") + ",").replace(",rabbitmq,", ",jms,")
 def pkg = request.properties.get("package").replace('.', '/')
 
@@ -120,7 +123,7 @@ if (!caps.contains(",jwt-auth,") && !webUsers) {
 }
 // infrastructure/security queda vacio si no se eligio ninguna capacidad que lo use.
 def secDir = dir.resolve("src/main/java/${pkg}/infrastructure/security").toFile()
-if (secDir.exists() && secDir.list().length == 0) { secDir.delete() }
+if (isEmptyPackage(secDir)) { secDir.deleteDir() }
 
 // El CRUD de ejemplo usa JPA + PostgreSQL con persistence; sin ella, un adaptador en memoria.
 if (caps.contains(",persistence,")) {
@@ -203,7 +206,7 @@ if (!caps.contains(",redis,")) {
 
 // infrastructure/config queda vacio si no se eligio ninguna de las dos.
 def cfg = dir.resolve("src/main/java/${pkg}/infrastructure/config").toFile()
-if (cfg.exists() && cfg.list().length == 0) { cfg.delete() }
+if (isEmptyPackage(cfg)) { cfg.deleteDir() }
 
 // Pedidos .http de login: solo con el login propio (jwt-auth).
 if (!caps.contains(",jwt-auth,")) {
