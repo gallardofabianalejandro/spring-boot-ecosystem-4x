@@ -83,7 +83,7 @@ Package renames confirmados abriendo los jars reales de Maven Central — no adi
 Starters modularizados confirmados existentes en Maven Central para 4.1.1 (no inventar nombres, verificar contra `https://repo1.maven.org/maven2/org/springframework/boot/<artifact>/maven-metadata.xml` si hay dudas):
 `spring-boot-starter-webmvc`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-kafka`, `spring-boot-starter-data-mongodb`, `spring-boot-starter-data-redis`, `spring-boot-starter-oauth2-resource-server`, `spring-boot-starter-batch`, `spring-boot-starter-amqp`, `spring-boot-starter-artemis`, `spring-boot-starter-data-jpa`, `spring-boot-starter-opentelemetry`, `spring-boot-starter-security`, `spring-boot-starter-oauth2-client`.
 
-Otras coordenadas verificadas: `springdoc-openapi-starter-webmvc-ui:3.1.0`, `resilience4j-spring-boot4:2.4.0`, `org.springframework.grpc:spring-grpc-{server,client}-spring-boot-starter:1.1.1`, `net.javacrumbs.shedlock:shedlock-spring:7.10.0`, `com.ibm.mq:com.ibm.mq.jakarta.client:9.4.5.1`, `org.testcontainers:testcontainers-bom:1.21.4`, `flyway-core:13.5.0`.
+Otras coordenadas verificadas: `springdoc-openapi-starter-webmvc-ui:3.1.0`, `resilience4j-spring-boot4:2.4.0`, `org.springframework.grpc:spring-grpc-{server,client}-spring-boot-starter:1.1.1`, `net.javacrumbs.shedlock:shedlock-spring:7.10.0`, `com.ibm.mq:com.ibm.mq.jakarta.client:9.4.5.1`, `org.testcontainers:testcontainers-bom:2.0.5` (gestionado por Spring Boot), `flyway-core:13.5.0`.
 
 ## Errores de proceso a evitar (ya nos pasaron)
 
