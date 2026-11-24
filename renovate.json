@@ -63,10 +63,17 @@
       "groupName": "template-npm"
     },
     {
-      "description": "Postgres no se actualiza por bot: un salto de version mayor (16 a 19) se decide a mano; Renovate lo preparaba sin pedir aprobacion (aparecia en Pending Status Checks).",
+      "description": "Las imagenes del compose con tag flotante de version mayor (postgres:16-alpine, redis:7-alpine, mongo:7, rabbitmq, pgvector) solo pueden cambiar con un salto de version mayor, y eso se decide a mano; Renovate no las trataba como majors (redis v8 y postgres v19 se saltearon la aprobacion).",
       "matchPackageNames": [
         "postgres",
-        "docker.io/postgres"
+        "docker.io/postgres",
+        "redis",
+        "docker.io/redis",
+        "mongo",
+        "docker.io/library/mongo",
+        "rabbitmq",
+        "docker.io/library/rabbitmq",
+        "pgvector/pgvector"
       ],
       "enabled": false
     }
