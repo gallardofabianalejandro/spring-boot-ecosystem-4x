@@ -111,7 +111,9 @@ class ArchitectureTest {
                         .imports(ImportsConfigurer::shouldHaveNoCycles)
                         .naming(naming -> naming.constantsShouldFollowConventions()
                                 .interfacesShouldNotHavePrefixI()))
-                .test(test -> test.junit(junit -> junit.classesShouldBePackagePrivate(".*Test(s)?")
+                .test(test -> test.junit(junit -> junit.classesShouldBePackagePrivate(
+                        JavaClass.Predicates.simpleNameEndingWith("Test")
+                                .or(JavaClass.Predicates.simpleNameEndingWith("Tests")))
                         .classesShouldNotBeAnnotatedWithDisabled()
                         .methodsShouldNotBeAnnotatedWithDisabled()))
                 .spring(spring -> spring.noAutowiredFields()

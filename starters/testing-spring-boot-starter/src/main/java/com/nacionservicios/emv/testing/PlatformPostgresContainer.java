@@ -1,6 +1,6 @@
 package com.nacionservicios.emv.testing;
 
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * PostgreSQL container for integration tests using Testcontainers.
@@ -21,7 +21,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * }
  * </pre>
  */
-public class PlatformPostgresContainer extends PostgreSQLContainer<PlatformPostgresContainer> {
+public class PlatformPostgresContainer extends PostgreSQLContainer {
 
     public PlatformPostgresContainer() {
         super("postgres:16-alpine");

@@ -76,7 +76,7 @@
         <htmx.org.version>4.0.2</htmx.org.version>
         <pico.version>2.1.1</pico.version>
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
-        <taikai.version>1.69.0</taikai.version>
+        <taikai.version>3.0.0</taikai.version>
         <archunit.version>1.5.1</archunit.version>
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
         <!-- Appender de logback de OpenTelemetry: la linea 2.34.x usa el SDK 1.68.x que trae Spring Boot 4.2 -->

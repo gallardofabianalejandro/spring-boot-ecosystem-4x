@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -26,7 +26,7 @@ import com.nacionservicios.emv.vectorstore.autoconfigure.SpringAiSemanticStore;
 class PgVectorSemanticStoreTest {
 
     @Container
-    static PostgreSQLContainer<?> pg = new PostgreSQLContainer<>(
+    static PostgreSQLContainer pg = new PostgreSQLContainer(
             DockerImageName.parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"));
 
     static JdbcTemplate jdbc;
