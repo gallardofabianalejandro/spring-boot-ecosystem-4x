@@ -1,42 +1,74 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
   "minimumReleaseAge": "3 days",
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
-  "labels": ["dependencies"],
-  "ignorePaths": ["**/target/**", "**/node_modules/**"],
+  "labels": [
+    "dependencies"
+  ],
+  "ignorePaths": [
+    "**/target/**",
+    "**/node_modules/**"
+  ],
   "packageRules": [
     {
       "description": "Spring Boot y Spring Cloud van juntos: cada tren de Spring Cloud se construye contra una version de Boot (2026.0 con 4.2.0).",
-      "matchPackageNames": ["org.springframework.boot:**", "org.springframework.cloud:**"],
+      "matchPackageNames": [
+        "org.springframework.boot:**",
+        "org.springframework.cloud:**"
+      ],
       "groupName": "spring-boot-y-cloud"
     },
     {
       "description": "Testcontainers se actualiza como un conjunto.",
-      "matchPackageNames": ["org.testcontainers:**"],
+      "matchPackageNames": [
+        "org.testcontainers:**"
+      ],
       "groupName": "testcontainers"
     },
     {
       "description": "Cambios mayores solo con aprobacion manual en el Dependency Dashboard: rompen compatibilidad y el reactor no alcanza para detectarlo (ver el smoke del archetype).",
-      "matchUpdateTypes": ["major"],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "dependencyDashboardApproval": true
     },
     {
       "description": "opentelemetry-instrumentation debe coincidir con el SDK de OpenTelemetry que gestiona Boot; se sube a mano junto con Boot (ver platform-bom). Un desfase dejo sin arrancar a un servicio generado.",
-      "matchPackageNames": ["io.opentelemetry.instrumentation:**"],
+      "matchPackageNames": [
+        "io.opentelemetry.instrumentation:**"
+      ],
       "enabled": false
     },
     {
       "description": "Los artefactos propios de la plataforma se versionan con release.py, no con Renovate.",
-      "matchPackageNames": ["com.nacionservicios.emv:**"],
+      "matchPackageNames": [
+        "com.nacionservicios.emv:**"
+      ],
       "enabled": false
     },
     {
       "description": "Dependencias del front y de los e2e del template: minor y patch juntos.",
-      "matchManagers": ["npm"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
       "groupName": "template-npm"
+    },
+    {
+      "description": "Postgres no se actualiza por bot: un salto de version mayor (16 a 19) se decide a mano; Renovate lo preparaba sin pedir aprobacion (aparecia en Pending Status Checks).",
+      "matchPackageNames": [
+        "postgres",
+        "docker.io/postgres"
+      ],
+      "enabled": false
     }
   ]
 }
