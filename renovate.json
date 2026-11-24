@@ -76,6 +76,49 @@
         "pgvector/pgvector"
       ],
       "enabled": false
+    },
+    {
+      "description": "Automerge: GitHub Actions (minor, parche, digest y pin) cuando el CI esta en verde.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Automerge: npm (frontend, e2e y template), solo minor y parche, cuando el CI esta en verde.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Nunca automerge: cambios mayores.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Nunca automerge: Spring Boot, Spring Cloud ni los artefactos de la plataforma (se revisan a mano).",
+      "matchPackageNames": [
+        "org.springframework.boot:**",
+        "org.springframework.cloud:**",
+        "com.nacionservicios.emv:**"
+      ],
+      "automerge": false
     }
-  ]
+  ],
+  "platformAutomerge": false,
+  "automergeStrategy": "merge-commit"
 }
