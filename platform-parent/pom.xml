@@ -73,7 +73,7 @@
         <!-- Debe ser >= el gencode de opentelemetry-proto (4.34.0); libraries-bom de Google fija 4.33.2 y rompe OTLP -->
         <protobuf.version>4.35.1</protobuf.version>
         <htmx-spring-boot.version>5.2.0</htmx-spring-boot.version>
-        <htmx.org.version>4.0.0</htmx.org.version>
+        <htmx.org.version>4.0.2</htmx.org.version>
         <pico.version>2.1.1</pico.version>
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
         <taikai.version>1.69.0</taikai.version>
