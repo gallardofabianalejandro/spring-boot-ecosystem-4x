@@ -54,7 +54,7 @@
         <spring-ai.version>2.1.0</spring-ai.version>
         <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <shedlock.version>6.3.0</shedlock.version>
+        <shedlock.version>6.10.0</shedlock.version>
 
         <!-- Plugins -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
