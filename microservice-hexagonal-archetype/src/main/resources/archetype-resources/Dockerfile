@@ -7,9 +7,9 @@
 # Alternativa que no necesita contenedor de build: `mvn jib:dockerBuild`.
 #if( $caps.contains(",spa,") )
 # Imagen no-alpine: frontend-maven-plugin descarga el Node de glibc, que no corre en musl.
-FROM maven:3.9.16-eclipse-temurin-25 AS build
+FROM maven:3.10.0-eclipse-temurin-25 AS build
 #else
-FROM maven:3.9.16-eclipse-temurin-25-alpine AS build
+FROM maven:3.10.0-eclipse-temurin-25-alpine AS build
 #end
 WORKDIR /app
 ARG GH_PACKAGES_USER
