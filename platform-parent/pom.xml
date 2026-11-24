@@ -83,7 +83,7 @@
         <opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
         <errorprone.version>2.50.0</errorprone.version>
         <nullaway.version>0.13.7</nullaway.version>
-        <datasource-micrometer.version>2.3.0</datasource-micrometer.version>
+        <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
 
         <!-- Imagen base de jib -->
         <jib.base-image>eclipse-temurin:25-jre-alpine</jib.base-image>
