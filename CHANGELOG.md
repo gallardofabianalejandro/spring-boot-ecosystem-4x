@@ -2,6 +2,30 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.1.2] - 2026-11-24
+
+### Correcciones
+- deps: update dependency com.google.protobuf:protobuf-bom to v4.36.2
+- deps: update dependency org.webjars.npm:htmx.org to v4.0.2
+- deps: update dependency net.ttddyy.observation:datasource-micrometer-spring-boot to v2.3.1
+
+### Otros cambios
+- chore(deps): update github/codeql-action action to v4
+- chore(deps): update actions/upload-artifact action to v7
+- chore(deps): update actions/setup-node action to v7
+- chore(deps): update actions/setup-java action to v6
+- chore(deps): update actions/checkout action to v7
+- chore(deps): update template-npm
+- chore(deps): update node.js to v24.22.3
+- chore(deps): update maven docker tag to v3.10.0
+- chore(deps): update dependency org.sonarsource.scanner.maven:sonar-maven-plugin to v3.11.0.3922
+- chore(deps): update apache/kafka-native docker tag to v3.9.2
+- chore(deps): Renovate no toca las imagenes de compose con tag de version mayor flotante
+- chore(deps): Renovate no toca las imagenes de Postgres
+- chore(deps): update maven docker tag to v3.9.16
+- chore(deps): pin dependencies
+- chore(deps): configuracion de Renovate para el ecosistema
+
 ## [2.1.1] - 2026-11-23
 
 ### Novedades
