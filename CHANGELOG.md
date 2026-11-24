@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.2.0] - 2026-11-24
+
+### Novedades
+- testing: Testcontainers 2 y Taikai 3
+
+### Correcciones
+- deps: update shedlock monorepo
+
+### Otros cambios
+- chore(deps): automerge de Renovate para minor y parche cuando el CI esta en verde
+
 ## [2.1.2] - 2026-11-24
 
 ### Correcciones
