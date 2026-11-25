@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.3.0] - 2026-11-25
+
+### Novedades
+- archetype: prohibir RestTemplate y exigir @HttpExchange sobre RestClient
+
 ## [2.2.0] - 2026-11-24
 
 ### Novedades

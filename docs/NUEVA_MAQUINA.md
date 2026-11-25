@@ -43,7 +43,7 @@ Doble click en **`Nuevo-Servicio.bat`** (o `python tools\new_service_ui.py`). Op
 1. En la ventana: groupId (`com.miempresa`), artifactId (`mi-servicio`, con guiones), package (`com.miempresa.miservicio`, sin guiones).
 2. Tildar capacidades (las dependencias se marcan solas; las incompatibles se desactivan). Para un circuito completo:
    `jwt-auth`, `spa`, `openapi`, `errors`, `observability`.
-3. Versión del molde: la última publicada (ver los tags del repo, p. ej. `2.2.0`). Dejar tildado "usar settings-ecosistema.xml".
+3. Versión del molde: la última publicada (ver los tags del repo, p. ej. `2.3.0`). Dejar tildado "usar settings-ecosistema.xml".
 4. **Generar**. Las casillas de abajo (tildadas por defecto) hacen todo en orden: generar, `mvn verify` y abrir IntelliJ con `idea <carpeta>`.
    Si un paso falla, se detiene y muestra un mensaje con el motivo probable (Docker apagado, token, puerto ocupado, Java).
    Hacerlo a mano, con Docker encendido:
