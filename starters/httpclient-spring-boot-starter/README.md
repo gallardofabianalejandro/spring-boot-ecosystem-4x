@@ -45,6 +45,29 @@ public class MyController {
 
 El correlation-id se propaga automáticamente si está en el MDC (puesto por `MdcCorrelationIdFilter` del core starter).
 
+### Clientes declarativos (`@HttpExchange`) — forma preferida
+
+`RestTemplate` está deprecado desde Spring Framework 7.1 y **no se usa** en el ecosistema (ADR-006; lo hace cumplir el
+`ArchitectureTest` de los servicios generados). Cada servicio declara una interfaz y Spring genera el proxy sobre el
+`RestClient` del starter:
+
+```java
+@HttpExchange("/users")
+public interface UserApi {
+    @GetExchange("/{id}")
+    UserDto byId(@PathVariable long id);
+}
+
+@Configuration
+class UserApiConfig {
+    @Bean
+    UserApi userApi(RestClient restClient) {
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+                .build().createClient(UserApi.class);
+    }
+}
+```
+
 ## Dependencies
 
 - `core-spring-boot-starter` (obligatorio)
