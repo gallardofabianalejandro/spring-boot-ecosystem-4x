@@ -126,6 +126,8 @@ por tanda; varias tandas si hace falta):
 **Tanda 4 — Salientes y operación:**
 - HTTP declarativo hacia otro servicio / gRPC / ninguno. Si hay: ¿con
   circuit breaker (Resilience4j)?
+  Regla fija: todo cliente HTTP saliente es una interfaz `@HttpExchange` sobre `RestClient`
+  (capacidad `httpclient`); **`RestTemplate` está prohibido** (ADR-006), no lo propongas ni lo ofrezcas como opción.
 - Nombre de imagen (`imageName`, default `gallardofabian/<artifactId>`; configurable) y si se
   va a probar en Render (usa `render.yaml`, que ya viene generado).
 - Destino: K8s con kustomize (default) / Render (pruebas) / solo correr local. Esto decide si generás
