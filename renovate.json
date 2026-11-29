@@ -14,6 +14,68 @@
     "**/target/**",
     "**/node_modules/**"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "<errorprone.version> de platform-parent/pom.xml: propiedad usada solo por el template, Renovate no la detecta sola.",
+      "managerFilePatterns": [
+        "platform-parent/pom.xml"
+      ],
+      "matchStrings": [
+        "<errorprone\\.version>(?<currentValue>[^<]+)</errorprone\\.version>"
+      ],
+      "depNameTemplate": "com.google.errorprone:error_prone_core",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "description": "<nullaway.version> de platform-parent/pom.xml: propiedad usada solo por el template, Renovate no la detecta sola.",
+      "managerFilePatterns": [
+        "platform-parent/pom.xml"
+      ],
+      "matchStrings": [
+        "<nullaway\\.version>(?<currentValue>[^<]+)</nullaway\\.version>"
+      ],
+      "depNameTemplate": "com.uber.nullaway:nullaway",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "description": "<palantir-java-format.version> de platform-parent/pom.xml: propiedad usada solo por el template, Renovate no la detecta sola.",
+      "managerFilePatterns": [
+        "platform-parent/pom.xml"
+      ],
+      "matchStrings": [
+        "<palantir-java-format\\.version>(?<currentValue>[^<]+)</palantir-java-format\\.version>"
+      ],
+      "depNameTemplate": "com.palantir.javaformat:palantir-java-format",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "description": "Node y npm que instala frontend-maven-plugin en el servicio generado.",
+      "managerFilePatterns": [
+        "microservice-hexagonal-archetype/src/main/resources/archetype-resources/pom.xml"
+      ],
+      "matchStrings": [
+        "<frontend\\.node\\.version>v(?<currentValue>[^<]+)</frontend\\.node\\.version>"
+      ],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version"
+    },
+    {
+      "customType": "regex",
+      "description": "npm que instala frontend-maven-plugin en el servicio generado.",
+      "managerFilePatterns": [
+        "microservice-hexagonal-archetype/src/main/resources/archetype-resources/pom.xml"
+      ],
+      "matchStrings": [
+        "<frontend\\.npm\\.version>(?<currentValue>[^<]+)</frontend\\.npm\\.version>"
+      ],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Spring Boot y Spring Cloud van juntos: cada tren de Spring Cloud se construye contra una version de Boot (2026.0 con 4.2.0).",
@@ -36,6 +98,13 @@
         "major"
       ],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "TypeScript queda en 6.0.x: Angular 22.3 exige typescript >=6.0 <6.1. Subir junto con la version de Angular que soporte TypeScript 7.",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<6.1"
     },
     {
       "description": "opentelemetry-instrumentation debe coincidir con el SDK de OpenTelemetry que gestiona Boot; se sube a mano junto con Boot (ver platform-bom). Un desfase dejo sin arrancar a un servicio generado.",
