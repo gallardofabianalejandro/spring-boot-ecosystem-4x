@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.4.0] - 2026-11-29
+
+### Otros cambios
+- chore(deps): ShedLock 7 en el BOM, Node 26 LTS y dependencias al dia
+- chore(deps): update template-npm
+- chore(deps): update dependency @axe-core/playwright to v4.14.1
+
 ## [2.3.0] - 2026-11-25
 
 ### Novedades

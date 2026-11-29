@@ -1,7 +1,7 @@
 {
   "bomVersion": "2.0.0-SNAPSHOT",
   "bomArtifact": "com.nacionservicios.emv:platform-bom",
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
   "capabilities": [
     {
       "id": "core",
