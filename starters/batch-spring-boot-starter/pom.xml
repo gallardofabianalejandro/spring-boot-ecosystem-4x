@@ -61,7 +61,7 @@
         <dependency>
             <groupId>net.javacrumbs.shedlock</groupId>
             <artifactId>shedlock-spring</artifactId>
-            <version>7.11.0</version>
+            <version>${shedlock.version}</version>
             <optional>true</optional>
         </dependency>
 

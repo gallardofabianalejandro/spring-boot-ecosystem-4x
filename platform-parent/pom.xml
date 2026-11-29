@@ -54,16 +54,16 @@
         <spring-ai.version>2.1.0</spring-ai.version>
         <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <shedlock.version>6.10.0</shedlock.version>
+        <shedlock.version>7.12.0</shedlock.version>
 
         <!-- Plugins -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-        <sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
-        <flatten-maven-plugin.version>1.9.0</flatten-maven-plugin.version>
+        <flatten-maven-plugin.version>1.10.0</flatten-maven-plugin.version>
         <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
-        <openapi-generator-maven-plugin.version>7.27.0</openapi-generator-maven-plugin.version>
+        <openapi-generator-maven-plugin.version>7.28.0</openapi-generator-maven-plugin.version>
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
@@ -72,17 +72,17 @@
         <!-- Librerías de calidad/diagnóstico de los servicios generados -->
         <!-- Debe ser >= el gencode de opentelemetry-proto (4.34.0); libraries-bom de Google fija 4.33.2 y rompe OTLP -->
         <protobuf.version>4.36.2</protobuf.version>
-        <htmx-spring-boot.version>5.2.0</htmx-spring-boot.version>
+        <htmx-spring-boot.version>6.0.1</htmx-spring-boot.version>
         <htmx.org.version>4.0.2</htmx.org.version>
         <pico.version>2.1.1</pico.version>
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
-        <taikai.version>3.0.0</taikai.version>
+        <taikai.version>3.0.1</taikai.version>
         <archunit.version>1.5.1</archunit.version>
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
         <!-- Appender de logback de OpenTelemetry: la linea 2.34.x usa el SDK 1.68.x que trae Spring Boot 4.2 -->
         <opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
-        <errorprone.version>2.50.0</errorprone.version>
-        <nullaway.version>0.13.7</nullaway.version>
+        <errorprone.version>2.53.0</errorprone.version>
+        <nullaway.version>0.14.4</nullaway.version>
         <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
 
         <!-- Imagen base de jib -->
