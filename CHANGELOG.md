@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.5.1] - 2026-12-05
+
+### Otros cambios
+- chore(deps): task 3.55.0 y Jib 3.5.3
+- chore(deps): Taikai 3.1.0 y actualizaciones de Renovate
+
 ## [2.5.0] - 2026-12-05
 
 ### Novedades
