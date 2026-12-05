@@ -33,7 +33,7 @@
 #end
 #if( $caps.contains(",spa,") )
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-        <frontend.node.version>v26.13.1</frontend.node.version>
+        <frontend.node.version>v26.14.0</frontend.node.version>
         <frontend.npm.version>12.2.3</frontend.npm.version>
         <skip.frontend>false</skip.frontend>
         <skipTests>false</skipTests>

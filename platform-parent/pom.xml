@@ -63,8 +63,8 @@
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
-        <flatten-maven-plugin.version>1.10.0</flatten-maven-plugin.version>
-        <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
+        <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
+        <jib-maven-plugin.version>3.5.3</jib-maven-plugin.version>
         <openapi-generator-maven-plugin.version>7.28.0</openapi-generator-maven-plugin.version>
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
@@ -78,7 +78,7 @@
         <htmx.org.version>4.0.2</htmx.org.version>
         <pico.version>2.1.1</pico.version>
         <webjars-locator-lite.version>1.1.5</webjars-locator-lite.version>
-        <taikai.version>3.0.1</taikai.version>
+        <taikai.version>3.1.0</taikai.version>
         <archunit.version>1.5.1</archunit.version>
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
         <!-- Appender de logback de OpenTelemetry: la linea 2.34.x usa el SDK 1.68.x que trae Spring Boot 4.2 -->
