@@ -62,7 +62,7 @@
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <flatten-maven-plugin.version>1.10.0</flatten-maven-plugin.version>
-        <jib-maven-plugin.version>3.5.2</jib-maven-plugin.version>
+        <jib-maven-plugin.version>3.5.3</jib-maven-plugin.version>
         <openapi-generator-maven-plugin.version>7.28.0</openapi-generator-maven-plugin.version>
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
