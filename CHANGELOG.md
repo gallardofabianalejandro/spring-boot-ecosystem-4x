@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.5.0] - 2026-12-05
+
+### Novedades
+- archetype: opcion modules con Spring Modulith, jMolecules y generadores DDD
+
+### Otros cambios
+- chore(deps): update template-npm
+- ci(publish): inputs de credenciales de setup-java sin alias deprecados
+
 ## [2.4.0] - 2026-11-29
 
 ### Otros cambios
