@@ -56,3 +56,6 @@ jobs:
 
       - name: Generar un servicio y verificarlo
         run: python3 tools/smoke_archetype.py
+
+      - name: Generar un servicio por modulos y verificarlo
+        run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules

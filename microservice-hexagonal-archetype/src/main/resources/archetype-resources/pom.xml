@@ -59,6 +59,38 @@
     </dependencyManagement>
 
     <dependencies>
+#if( $caps.contains(",modules,") )
+        <!-- Organizacion por modulos de negocio: limites verificados en tests y marcadores DDD. -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-events-api</artifactId>
+        </dependency>
+#if( $caps.contains(",persistence,") )
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-jdbc</artifactId>
+        </dependency>
+#end
+        <dependency>
+            <groupId>org.jmolecules</groupId>
+            <artifactId>jmolecules-ddd</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jmolecules.integrations</groupId>
+            <artifactId>jmolecules-archunit</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+
         <!-- Piso del ecosistema: siempre presente. -->
         <dependency>
             <groupId>com.nacionservicios.emv</groupId>
@@ -554,7 +586,11 @@
                             <rules combine.self="override">
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <includes><include>${package}.domain*</include></includes>
+                                    <includes><include>${package}.domain*</include>
+#if( $caps.contains(",modules,") )
+                                        <include>${package}.*.domain*</include>
+#end
+                                   </includes>
                                     <limits>
                                         <limit>
                                             <counter>INSTRUCTION</counter>
@@ -565,7 +601,11 @@
                                 </rule>
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <includes><include>${package}.application*</include></includes>
+                                    <includes><include>${package}.application*</include>
+#if( $caps.contains(",modules,") )
+                                        <include>${package}.*.application*</include>
+#end
+                                   </includes>
                                     <limits>
                                         <limit>
                                             <counter>INSTRUCTION</counter>
@@ -576,7 +616,11 @@
                                 </rule>
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <includes><include>${package}.infrastructure*</include></includes>
+                                    <includes><include>${package}.infrastructure*</include>
+#if( $caps.contains(",modules,") )
+                                        <include>${package}.*.infrastructure*</include>
+#end
+                                   </includes>
                                     <limits>
                                         <limit>
                                             <counter>INSTRUCTION</counter>
@@ -587,7 +631,11 @@
                                 </rule>
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <includes><include>${package}.api*</include></includes>
+                                    <includes><include>${package}.api*</include>
+#if( $caps.contains(",modules,") )
+                                        <include>${package}.*.api*</include>
+#end
+                                   </includes>
                                     <limits>
                                         <limit>
                                             <counter>INSTRUCTION</counter>

@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
  * <pre>
  *   java tools/NewEntity.java Alumno nombre:String edad:Integer email:String? fechaIngreso:LocalDate
  *   java tools/NewEntity.java Curso titulo:String precio:BigDecimal --path=cursos
+ *   java tools/NewEntity.java Curso titulo:String --module=cursos   (solo con la capacidad modules)
  * </pre>
  *
  * Tipos: String, Integer, Long, BigDecimal, Boolean, LocalDate, Instant, UUID. Un {@code ?} al final hace opcional el campo.
@@ -41,15 +42,16 @@ public class NewEntity {
     }
 
     private static void run(String[] args) throws IOException {
-        if (args.length < 2 || args[0].startsWith("-")) {
+        if (java.util.Arrays.stream(args).filter(a -> !a.startsWith("--module=")).count() < 2) {
             throw new IllegalArgumentException("""
                     uso: java tools/NewEntity.java <Entidad> <campo:Tipo[?]>... [--path=segmento]
                     ejemplo: java tools/NewEntity.java Alumno nombre:String edad:Integer email:String? fechaIngreso:LocalDate
                     tipos: %s""".formatted(String.join(", ", new TreeSet<>(TYPES))));
         }
-        var spec = Spec.parse(args);
+        var spec = Spec.parse(java.util.Arrays.stream(args).filter(a -> !a.startsWith("--module=")).toArray(String[]::new));
         var project = Project.read(Path.of("."));
-        var files = Generator.generate(spec, project);
+        var module = project.moduleFor(spec, args);
+        var files = project.inModule(Generator.generate(spec, project), module);
 
         var existing = files.keySet().stream().filter(Files::exists).toList();
         if (!existing.isEmpty()) {
@@ -154,6 +156,9 @@ public class NewEntity {
             var fields = new ArrayList<Field>();
             String path = null;
             for (int i = 1; i < args.length; i++) {
+                if (args[i].startsWith("--module=")) {
+                    continue;
+                }
                 if (args[i].startsWith("--path=")) {
                     path = args[i].substring("--path=".length()).replaceAll("^/+|/+$", "");
                 } else {
@@ -199,6 +204,68 @@ public class NewEntity {
             var list = List.of(caps.group(1).split(","));
             var secured = list.contains("web-ui") || list.contains("jwt-auth") || list.contains("oidc-auth");
             return new Project(pkg.group(1), list.contains("persistence"), secured, list.contains("oidc-auth"), root);
+        }
+
+        boolean modules() {
+            try {
+                var json = Files.readString(root.resolve(".platform.json"), StandardCharsets.UTF_8);
+                return Pattern.compile("\"capabilities\"\\s*:\\s*\"([^\"]*,)?modules(,[^\"]*)?\"").matcher(json).find();
+            } catch (IOException e) {
+                throw new IllegalStateException("no pude leer .platform.json", e);
+            }
+        }
+
+        /** Modulo destino: --module=x o, si no se indica, el nombre de la entidad. Null en servicios por capas. */
+        String moduleFor(Spec spec, String[] args) {
+            var given = java.util.Arrays.stream(args).filter(a -> a.startsWith("--module=")).findFirst()
+                    .map(a -> a.substring("--module=".length()));
+            if (!modules()) {
+                if (given.isPresent()) {
+                    throw new IllegalStateException("--module solo aplica a servicios generados con la capacidad modules");
+                }
+                return null;
+            }
+            var module = given.orElse(spec.entity().toLowerCase());
+            if (!module.matches("[a-z][a-z0-9]*") || Set.of("domain", "application", "infrastructure", "api").contains(module)) {
+                throw new IllegalArgumentException("nombre de modulo invalido: '" + module + "'");
+            }
+            return module;
+        }
+
+        /** Reubica lo generado por capas dentro del modulo y le agrega los package-info que falten. */
+        Map<Path, String> inModule(Map<Path, String> files, String module) {
+            if (module == null) {
+                return files;
+            }
+            var layers = "(domain|application|infrastructure|api)";
+            var base = Pattern.quote(basePackage);
+            var pkgDir = Path.of(basePackage.replace('.', '/'));
+            var result = new LinkedHashMap<Path, String>();
+            for (var entry : files.entrySet()) {
+                var path = entry.getKey();
+                var content = entry.getValue()
+                        .replace(basePackage + ".domain.model.Paged", basePackage + ".shared.domain.model.Paged")
+                        .replaceAll("\\b" + base + "\\." + layers + "\\b", basePackage + "." + module + ".$1");
+                if (path.toString().endsWith(".java")) {
+                    for (var source : List.of("src/main/java", "src/test/java")) {
+                        var baseDir = root.resolve(source).resolve(pkgDir);
+                        if (path.startsWith(baseDir)) {
+                            var relative = baseDir.relativize(path);
+                            if (relative.getNameCount() > 1 && relative.getName(0).toString().matches(layers)) {
+                                path = baseDir.resolve(module).resolve(relative);
+                                var info = path.resolveSibling("package-info.java");
+                                if (source.equals("src/main/java") && !Files.exists(info)) {
+                                    var name = basePackage + "." + module + "."
+                                            + relative.getParent().toString().replace('\\', '.').replace('/', '.');
+                                    result.put(info, "@NullMarked\npackage " + name + ";\n\nimport org.jspecify.annotations.NullMarked;\n");
+                                }
+                            }
+                        }
+                    }
+                }
+                result.put(path, content);
+            }
+            return result;
         }
 
         Path java(String sub, String file) {
@@ -280,7 +347,11 @@ public class NewEntity {
         return text;
     }
 
-    private static String optionalText(String value, String field, int max) {
+""";
+
+        private static final String OPTIONAL_HELPER = """
+
+    private static @Nullable String optionalText(@Nullable String value, String field, int max) {
         return value == null || value.isBlank() ? null : requiredText(value, field, max);
     }
 """;
@@ -369,7 +440,11 @@ public class NewEntity {
             if (hasBigDecimal) {
                 imports.add("java.math.RoundingMode");
             }
-            var helpers = hasText ? TEXT_HELPERS : "";
+            var hasOptionalText = spec.fields().stream().anyMatch(f -> f.optional() && f.type().equals("String"));
+            if (hasOptionalText) {
+                imports.add("org.jspecify.annotations.Nullable");
+            }
+            var helpers = (hasText ? TEXT_HELPERS : "") + (hasOptionalText ? OPTIONAL_HELPER : "");
 
             out.put(project.java("domain/model", e + ".java"), render("""
                     package @@PKG@@.domain.model;

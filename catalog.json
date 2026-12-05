@@ -971,6 +971,28 @@
       "docs": "docs/specs/SDD-005-crud-y-generador-de-entidades.md"
     },
     {
+      "id": "modules",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "desarrollo",
+      "provides": [
+        "organizacion-por-modulos",
+        "spring-modulith",
+        "jmolecules"
+      ],
+      "propertyPrefix": "",
+      "requiredConfig": [],
+      "requires": [
+        "core"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "organiza por modulo de negocio (modulo/capa); sin esta opcion queda por capas",
+        "los limites entre modulos se verifican en los tests; task new_entity acepta --module=nombre"
+      ],
+      "docs": "docs/adr/ADR-007-modular-layout.md"
+    },
+    {
       "id": "obs-cloud",
       "kind": "archetype-option",
       "status": "available",

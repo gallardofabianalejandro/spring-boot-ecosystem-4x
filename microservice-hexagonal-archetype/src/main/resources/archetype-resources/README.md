@@ -143,3 +143,10 @@ ${symbol_pound}${symbol_pound} Perfiles, Flyway y login
 - Rehacer la base local: `task db_reset`.
 - Apagar el login (solo desarrollo): `AUTH_ENABLED=false` o `app.auth.enabled=false`. La API queda abierta y no existen `/api/auth/*`.
   Con el perfil `production` o `prod` el servicio **no arranca** si el login está apagado.
+
+${symbol_pound}${symbol_pound} Arquitectura
+- `task arch_check`: capas y limites, sin IA. Los mismos tests corren en `task verify`.
+- `task arch_review`: `arch_check` y despues el agente `arch-reviewer` (requiere Claude Code, consume tokens).
+#if( $capabilities.contains("modules") )
+- Organizado por modulos: `task new_entity -- Curso titulo:String --module=cursos`.
+#end

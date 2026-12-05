@@ -47,6 +47,8 @@
 
         <!-- Librerías externas -->
         <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <spring-modulith.version>2.2.0</spring-modulith.version>
+        <jmolecules.version>2026.0.0</jmolecules.version>
         <spring-cloud-gcp.version>8.3.1</spring-cloud-gcp.version>
         <google-cloud-libraries-bom.version>26.94.0</google-cloud-libraries-bom.version>
         <springdoc.version>3.2.1</springdoc.version>

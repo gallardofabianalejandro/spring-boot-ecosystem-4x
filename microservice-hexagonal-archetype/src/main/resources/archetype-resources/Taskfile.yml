@@ -33,6 +33,7 @@ tasks:
       - 'echo "  2. task dev            desarrollar: levanta la app"'
 #end
       - 'echo "  3. task test           validar: formatea y corre todos los tests con cobertura"'
+      - 'echo "     task arch_check     solo capas y limites (sin IA); task arch_review suma el analisis del agente"'
       - 'echo "  4. task ship           publicar: verifica y sube la imagen (pide confirmacion)"'
 #if( ($caps.contains(",spa,") && $caps.contains(",jwt-auth,")) || $caps.contains(",obs-cloud,") )
       - 'echo "  5. task post_deploy    despues de desplegar: comprobaciones en paralelo"'
@@ -149,6 +150,17 @@ tasks:
     desc: Formatea el código (Spotless / palantir-java-format)
     cmds:
       - "{{.MVN}} -B spotless:apply"
+
+  arch_check:
+    desc: "Verifica capas y limites entre modulos, sin IA (task verify tambien los corre)"
+    cmds:
+      - '{{.MVN}} -B -ntp test -Dtest="ArchitectureTest,ModularityTest,ModuleTablesTest,NullMarkedPackagesTest" -Dsurefire.failIfNoSpecifiedTests=false -Dskip.frontend=true'
+
+  arch_review:
+    desc: "Analisis de diseno con el agente arch-reviewer (requiere Claude Code y consume tokens)"
+    cmds:
+      - task: arch_check
+      - claude -p "Revisa la arquitectura de este proyecto" --agent arch-reviewer --tools "Read,Grep,Glob"
 
   test:
     desc: Formatea y corre todos los tests
@@ -279,6 +291,28 @@ tasks:
     cmds:
       - java tools/NewEntity.java {{.CLI_ARGS}}
 
+#if( $caps.contains(",modules,") )
+  new_module:
+    desc: "Crea un modulo de negocio. Ej: task new_module -- inscripciones"
+    cmds:
+      - java tools/Scaffold.java module {{.CLI_ARGS}}
+
+  new_aggregate:
+    desc: "Agregado, Id, puerto y test. Ej: task new_aggregate -- Inscripcion --module=inscripciones"
+    cmds:
+      - java tools/Scaffold.java aggregate {{.CLI_ARGS}}
+
+  new_usecase:
+    desc: "Caso de uso con test en rojo. Ej: task new_usecase -- InscribirAlumno --module=inscripciones"
+    cmds:
+      - java tools/Scaffold.java usecase {{.CLI_ARGS}}
+
+  new_event:
+    desc: "Evento y listener. Ej: task new_event -- AlumnoInscripto --module=inscripciones --listener=cursos"
+    cmds:
+      - java tools/Scaffold.java event {{.CLI_ARGS}}
+
+#end
   coverage:
     desc: Corre verify y muestra donde quedo el reporte de cobertura (JaCoCo)
     cmds:

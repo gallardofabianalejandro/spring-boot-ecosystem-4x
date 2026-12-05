@@ -68,6 +68,7 @@ if (webDb) {
         "src/main/java/${pkg}/infrastructure/security/DatabaseUserDetailsService.java",
         "src/test/java/${pkg}/infrastructure/security",
         "src/main/java/${pkg}/api/web/WebRegisterController.java",
+        "src/test/java/${pkg}/api/web/WebRegisterControllerTest.java",
         "src/main/resources/templates/register.html",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
@@ -109,6 +110,7 @@ if (!caps.contains(",jwt-auth,") && !webUsers) {
     [
         "src/main/java/${pkg}/domain/model/Role.java",
         "src/main/java/${pkg}/domain/model/AppUser.java",
+        "src/test/java/${pkg}/domain/AppUserTest.java",
         "src/main/java/${pkg}/domain/exception/UsernameAlreadyExistsException.java",
         "src/main/java/${pkg}/domain/port/in/RegisterUserUseCase.java",
         "src/main/java/${pkg}/domain/port/out/UserRepository.java",
@@ -312,3 +314,98 @@ if (overlayBlockers.any { caps.contains(it) }) {
 
 // La superposicion OIDC se borra siempre: ya se aplico o no corresponde.
 removePath(dir.resolve("frontend-oidc").toFile())
+
+// El registro de publicaciones de eventos solo va con modulos y base de datos.
+if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V3__create_event_publication.sql").toFile())
+}
+
+// Organizacion por modulos (capacidad modules): <paquete>/<modulo>/<capa>. Sin ella queda por capas.
+if (!caps.contains(",modules,")) {
+    ["ModularityTest.java", "ModuleTablesTest.java"].each { removePath(dir.resolve("src/test/java/${pkg}/${it}").toFile()) }
+    removePath(dir.resolve("tools/Scaffold.java").toFile())
+    return
+}
+
+def basePackage = request.properties.get("package")
+def moduleOf = { String name ->
+    if (name.contains("SampleItem") || name.startsWith("WebController")) { return "sampleitem" }
+    if (name ==~ /.*(Auth|User|Role|Jwt|Oidc|Login|Register|Registration|Token|Password|Credentials|Security|Bcrypt|MeController|MeResponse|WebProperties|ErrorPages|WebHybrid).*/) {
+        return "identity"
+    }
+    return "shared"
+}
+
+def javaRoots = ["src/main/java", "src/test/java"].collect { dir.resolve("${it}/${pkg}") }
+def moved = [] // [source, target, oldPackage, newPackage, simpleName]
+javaRoots.each { root ->
+    def files = []
+    root.toFile().eachFileRecurse { f -> if (f.name.endsWith(".java") && f.name != "package-info.java" && f.parentFile != root.toFile()) { files << f.toPath() } }
+    files.each { source ->
+        def relative = root.relativize(source)
+        def simple = relative.fileName.toString() - ".java"
+        def module = moduleOf(simple)
+        def layer = relative.parent.toString().replace('\\', '.').replace('/', '.')
+        moved << [source, root.resolve(module).resolve(relative), basePackage + "." + layer, basePackage + "." + module + "." + layer, simple]
+    }
+}
+
+moved.each { source, target, oldPackage, newPackage, simple ->
+    Files.createDirectories(target.parent)
+    def info = source.parent.resolve("package-info.java")
+    if (Files.exists(info) && !Files.exists(target.parent.resolve("package-info.java"))) {
+        target.parent.resolve("package-info.java").toFile().setText(info.toFile().getText("UTF-8").replace(oldPackage + ";", newPackage + ";"), "UTF-8")
+    }
+    Files.move(source, target)
+}
+
+// Referencias: nombres completos, y los imports que antes no hacian falta por estar en el mismo paquete.
+def sortImports = { String text ->
+    def lines = text.readLines()
+    def imports = lines.findAll { it.startsWith("import ") }.unique()
+    if (!imports) { return text }
+    def first = lines.findIndexOf { it.startsWith("import ") }
+    def last = lines.findLastIndexOf { it.startsWith("import ") }
+    def statics = imports.findAll { it.startsWith("import static ") }.sort { it - ";" }
+    def regular = imports.findAll { !it.startsWith("import static ") }.sort { it - ";" }
+    def block = statics + (statics && regular ? [""] : []) + regular
+    return (lines.subList(0, first) + block + lines.subList(last + 1, lines.size())).join("\n") + "\n"
+}
+
+def allJava = []
+javaRoots.each { root -> root.toFile().eachFileRecurse { f -> if (f.name.endsWith(".java") && f.name != "package-info.java") { allJava << f } } }
+def targets = moved.collectEntries { [(it[1].toFile()): it] }
+allJava.each { f ->
+    def text = f.getText("UTF-8").replace("\r\n", "\n")
+    def own = targets[f]
+    def oldPackage = own ? own[2] : basePackage
+    def newPackage = own ? own[3] : basePackage
+    if (own) { text = text.replaceFirst("(?m)^package .*;", "package ${newPackage};") }
+    moved.each { m -> text = text.replaceAll(java.util.regex.Pattern.quote("${m[2]}.${m[4]}") + "\\b", "${m[3]}.${m[4]}") }
+    def code = text.replaceAll(/(?s)\/\*.*?\*\//, "").replaceAll(/(?m)\/\/.*$/, "").replaceAll(/(?m)^import .*$/, "")
+    def missing = moved.findAll { m ->
+        m[2] == oldPackage && m[3] != newPackage && code =~ /\b${m[4]}\b/
+    }.collect { "import ${it[3]}.${it[4]};" }
+    if (missing) { text = text.replaceFirst("(?m)^package .*;\n", { it + "\n" + missing.join("\n") + "\n" }) }
+    f.setText(sortImports(text), "UTF-8")
+}
+
+// Los paquetes por capa que quedaron sin clases se borran.
+javaRoots.each { root ->
+    ["api", "application", "domain", "infrastructure"].each { layer ->
+        def old = root.resolve(layer).toFile()
+        if (!old.exists()) { return }
+        def hasClasses = false
+        old.eachFileRecurse { f -> if (f.name.endsWith(".java") && f.name != "package-info.java") { hasClasses = true } }
+        if (!hasClasses) { old.deleteDir() }
+    }
+}
+
+// shared es un modulo abierto: lo puede usar cualquiera, pero no debe depender de los demas.
+def shared = dir.resolve("src/main/java/${pkg}/shared")
+Files.createDirectories(shared)
+shared.resolve("package-info.java").toFile().setText("""@ApplicationModule(type = ApplicationModule.Type.OPEN)
+package ${basePackage}.shared;
+
+import org.springframework.modulith.ApplicationModule;
+""".toString(), "UTF-8")
