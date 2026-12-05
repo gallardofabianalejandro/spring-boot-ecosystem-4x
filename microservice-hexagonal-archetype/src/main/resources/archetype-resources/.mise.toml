@@ -4,6 +4,6 @@
 java = "temurin-25"
 maven = "3.10.2"
 #if( $caps.contains(",spa,") )
-node = "26.13.1"
+node = "26.14.0"
 #end
 task = "3.54.0"
