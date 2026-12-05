@@ -41,6 +41,7 @@ aplica a un caso, excluir esa clase puntual en el test con un comentario de una 
 `JwtSecurityConfig`, que hereda `throws Exception` de `HttpSecurity.build()`).
 
 ## Errores
-Los errores de dominio extienden `BaseDomainException` con un `ErrorCode` y se traducen a `ProblemDetail` (RFC 9457)
-por el handler del starter de errores; cada feature suma su `*ExceptionHandler` solo para mapear sus excepciones.
-Nunca devolver el mensaje de una excepcion inesperada al cliente.
+Las excepciones de dominio son clases puras (extienden `RuntimeException`): `BaseDomainException` y `ErrorCode` del
+starter usan `HttpStatus` y romperian el aislamiento del dominio. Cada feature las traduce a `ProblemDetail`
+(RFC 9457) en su `*ExceptionHandler`, con un `errorCode` estable. Nunca devolver el mensaje de una excepcion
+inesperada al cliente.

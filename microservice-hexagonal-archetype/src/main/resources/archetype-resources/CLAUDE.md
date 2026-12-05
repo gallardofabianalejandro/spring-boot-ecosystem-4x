@@ -16,5 +16,13 @@ ${symbol_pound}${symbol_pound} Reglas (las hace cumplir `ArchitectureTest`)
 - TDD: test rojo primero para todo codigo de produccion nuevo.
 - Commits: `tipo(scope): descripcion` con tipos feat|fix|refactor|test|docs|chore|perf.
 
+#if( $capabilities.contains("modules") )
+${symbol_pound}${symbol_pound} Modulos
+- Cada subpaquete del base es un modulo de negocio con sus capas; `shared` es transversal y sin logica de negocio.
+- Un modulo no usa clases internas de otro ni lee sus tablas; agregados referenciados por ID; eventos entre modulos.
+- CRUD simple: `task new_entity -- Curso titulo:String --module=cursos`. Con reglas: `new_module`, `new_aggregate`,
+  `new_usecase`, `new_event`. Generar el esqueleto siempre con la task, nunca a mano.
+
+#end
 ${symbol_pound}${symbol_pound} Criterio detras de las reglas
 Skill `.claude/skills/spring-boot-hexagonal`: estrategia de testing, donde va cada clase y reglas de persistencia.

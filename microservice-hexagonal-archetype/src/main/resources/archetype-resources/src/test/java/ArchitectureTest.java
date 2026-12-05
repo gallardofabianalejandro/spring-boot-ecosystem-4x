@@ -79,8 +79,9 @@ class ArchitectureTest {
     void nullMarked_whenInspectingDomainAndApplication_thenEveryPackageIsMarked() {
         List<String> unmarked = new ClassFileImporter()
                 .withImportOption(new ImportOption.DoNotIncludeTests())
-                .importPackages("${package}.domain", "${package}.application")
+                .importPackages("${package}")
                 .stream()
+                .filter(type -> type.getPackageName().matches(".*\\.(domain|application)(\\..*)?"))
                 .map(JavaClass::getPackage)
                 .distinct()
                 .filter(pkg -> pkg.tryGetPackageInfo()
