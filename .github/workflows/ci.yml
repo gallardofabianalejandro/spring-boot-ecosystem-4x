@@ -57,5 +57,11 @@ jobs:
       - name: Generar un servicio y verificarlo
         run: python3 tools/smoke_archetype.py
 
+      - name: Generar un servicio sin el ejemplo, agregarle una entidad y verificarlo
+        run: python3 tools/smoke_archetype.py --skip-install --include-sample false --then-new-entity
+
+      - name: Comprobar los fallos esperados de includeSample (valor invalido, marcadores ausentes)
+        run: python3 tools/smoke_archetype.py --skip-install --check-negative
+
       - name: Generar un servicio por modulos y verificarlo
         run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules

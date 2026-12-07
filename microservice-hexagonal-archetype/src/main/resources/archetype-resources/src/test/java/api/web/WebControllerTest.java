@@ -2,19 +2,27 @@
 #set( $webDb = $caps.contains(",web-ui-users,") || $caps.contains(",web-ui-hybrid,") )
 package ${package}.api.web;
 
+#if( $includeSample == "true" )
 import static org.mockito.Mockito.when;
+#end
+#if( $includeSample == "true" )
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+#end
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+#if( $includeSample == "true" )
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+#end
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+#if( $includeSample == "true" )
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.model.SampleItemData;
 import java.math.BigDecimal;
 import java.util.UUID;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
+#end
 import ${package}.infrastructure.config.WebSecurityConfig;
 #if( $webDb )
 import ${package}.domain.port.out.UserRepository;
@@ -37,8 +45,10 @@ class WebControllerTest {
 
     private final MockMvc mockMvc;
 
+#if( $includeSample == "true" )
     @MockitoBean
     private CreateSampleItemUseCase createUseCase;
+#end
 #if( $webDb )
 
     @MockitoBean
@@ -68,6 +78,7 @@ class WebControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("test")));
     }
+#if( $includeSample == "true" )
 
     @Test
     @WithMockUser
@@ -87,4 +98,5 @@ class WebControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("obligatorio")));
     }
+#end
 }

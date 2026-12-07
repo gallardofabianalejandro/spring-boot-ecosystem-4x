@@ -94,7 +94,9 @@ class AuthFlowIntegrationTest {
                         .header("X-Requested-With", "XMLHttpRequest"))
                 .andExpect(status().isOk());
 
+#if( $includeSample == "true" )
         mockMvc.perform(get("/api/v1/sample-items/1")).andExpect(status().isUnauthorized());
+#end
     }
 
     @Test

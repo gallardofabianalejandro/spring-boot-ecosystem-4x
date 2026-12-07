@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.6.0] - 2026-12-07
+
+### Novedades
+- archetype: opcion includeSample para generar el servicio sin el CRUD de ejemplo SampleItem
+
 ## [2.5.1] - 2026-12-05
 
 ### Otros cambios

@@ -6,7 +6,9 @@
     <nav class="nav-links" aria-label="Principal">
       @if (auth.isAuthenticated()) {
         <a routerLink="/dashboard" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="nav-link">Dashboard</a>
+        <!-- sample:begin -->
         <a routerLink="/items" routerLinkActive="is-active" ariaCurrentWhenActive="page" class="nav-link">Items</a>
+        <!-- sample:end -->
         <span class="user-chip"><span class="avatar" aria-hidden="true">{{ initial() }}</span>{{ auth.user()?.username }}</span>
         <button type="button" (click)="logout()" class="btn btn-ghost btn-sm">Salir</button>
       } @else {

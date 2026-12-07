@@ -10,15 +10,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ${package}.api.rest.AuthController;
+#if( $includeSample == "true" )
 import ${package}.api.rest.SampleItemController;
+#end
 import ${package}.domain.exception.InvalidCredentialsException;
 import ${package}.domain.model.AuthTokens;
+#if( $includeSample == "true" )
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import ${package}.domain.port.in.DeleteSampleItemUseCase;
 import ${package}.domain.port.in.ListSampleItemsUseCase;
 import ${package}.domain.port.in.UpdateSampleItemUseCase;
 import ${package}.domain.port.in.GetSampleItemUseCase;
+#end
 import ${package}.domain.port.in.LoginUseCase;
 import ${package}.domain.port.in.RefreshTokenUseCase;
 import ${package}.infrastructure.config.JwtSecurityConfig;
@@ -26,9 +30,13 @@ import com.nacionservicios.emv.jwt.autoconfigure.JwtAutoConfiguration;
 import com.nacionservicios.emv.jwt.token.JwtTokenService;
 import jakarta.servlet.http.Cookie;
 import java.time.Duration;
+#if( $includeSample == "true" )
 import java.math.BigDecimal;
+#end
 import java.util.List;
+#if( $includeSample == "true" )
 import java.util.UUID;
+#end
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -39,7 +47,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Cadena de seguridad JWT real + controllers: lo que protege cada ruta y cómo viaja el refresh token. */
+#if( $includeSample == "true" )
 @WebMvcTest(controllers = {AuthController.class, SampleItemController.class}, properties = {
+#else
+@WebMvcTest(controllers = AuthController.class, properties = {
+#end
     "app.infra.security.mode=jwt",
     "app.infra.jwt.secret=test-only-secret-test-only-secret-0123456789",
     "app.auth.secure-cookie=true"
@@ -59,6 +71,7 @@ class AuthApiTest {
 
     @MockitoBean
     private RefreshTokenUseCase refreshUseCase;
+#if( $includeSample == "true" )
 
     @MockitoBean
     private CreateSampleItemUseCase createSampleItem;
@@ -76,6 +89,7 @@ class AuthApiTest {
     private DeleteSampleItemUseCase deleteSampleItem;
 
     private static final UUID SAMPLE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+#end
 
     private static final String LOGIN_BODY = "{\"username\":\"ana\",\"password\":\"s3cret-pass\"}";
 
@@ -179,6 +193,7 @@ class AuthApiTest {
                         .content("{\"username\":\"ana\",\"password\":\"s3cret-pass\"}"))
                 .andExpect(status().isNotFound());
     }
+#if( $includeSample == "true" )
 
     @Test
     void sampleItems_whenNoToken_thenUnauthorized() throws Exception {
@@ -194,4 +209,5 @@ class AuthApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ejemplo"));
     }
+#end
 }

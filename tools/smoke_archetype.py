@@ -8,14 +8,19 @@ Uso:
   python tools/smoke_archetype.py                       # usa el repositorio Maven por defecto
   python tools/smoke_archetype.py --repo-local DIR      # repositorio aislado: no toca el ~/.m2
   python tools/smoke_archetype.py --capabilities core,errors
+  python tools/smoke_archetype.py --include-sample false --then-new-entity   # sin el CRUD de ejemplo, y luego una entidad real
+  python tools/smoke_archetype.py --matrix                                   # combinaciones de SDD-009, con y sin ejemplo
+  python tools/smoke_archetype.py --check-negative                           # includeSample invalido y marcadores ausentes deben fallar
 """
 import argparse
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Mismo conjunto que el servicio de referencia (student).
@@ -23,6 +28,23 @@ DEFAULT_CAPABILITIES = (
     "core,observability,errors,openapi,http-audit,security,jwt,config,persistence,httpclient,"
     "testing,jwt-auth,spa,bootui,new-entity-tool"
 )
+
+
+# Combinaciones minimas de SDD-009: (nombre, capacidades, valores de includeSample a probar).
+MATRIX = [
+    ("defecto", DEFAULT_CAPABILITIES, ("true", "false")),
+    ("core-errors", "core,errors", ("true", "false")),
+    ("web-ui-persistence", "core,errors,security,persistence,web-ui", ("false",)),
+    ("web-ui-users-persistence", "core,errors,security,persistence,web-ui,web-ui-users", ("false",)),
+    ("oidc-spa", "core,errors,security,oidc,oidc-auth,spa", ("false",)),
+    ("modules-persistence-jwt", "core,errors,security,jwt,persistence,jwt-auth,modules,new-entity-tool", ("false",)),
+]
+NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
+# Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
+SAMPLE_PATTERNS = [re.compile(p) for p in (r"SampleItem", r"sample[-_]items?", r"ItemService", r"(?<![\w])/items\b")]
+SKIP_DIRS = {"target", "node_modules", ".git", ".angular", "dist"}
+SKIP_FILES = {"package-lock.json"}
+MARKER_FILE = "archetype-resources/frontend/src/app/app.routes.ts"
 
 
 def _repo_flag(repo_local):
@@ -33,14 +55,14 @@ def install_cmd(mvn, repo_local):
     return [mvn, "-B", "-ntp", *_repo_flag(repo_local), "-DskipTests", "install"]
 
 
-def generate_cmd(mvn, repo_local, artifact_id, capabilities):
+def generate_cmd(mvn, repo_local, artifact_id, capabilities, include_sample="true"):
     return [
         mvn, "-B", "-ntp", *_repo_flag(repo_local), "archetype:generate",
         "-DarchetypeGroupId=com.nacionservicios.emv",
         "-DarchetypeArtifactId=microservice-hexagonal-archetype",
         "-DarchetypeVersion=2.0.0-SNAPSHOT",
         "-DgroupId=dev.smoke", f"-DartifactId={artifact_id}", "-Dversion=0.0.1-SNAPSHOT",
-        f"-Dpackage=dev.smoke.{artifact_id}", f"-Dcapabilities={capabilities}",
+        f"-Dpackage=dev.smoke.{artifact_id.replace('-', '')}", f"-Dcapabilities={capabilities}", f"-DincludeSample={include_sample}",
         "-DinteractiveMode=false",
     ]
 
@@ -49,15 +71,125 @@ def verify_cmd(mvn, repo_local):
     return [mvn, "-B", "-ntp", *_repo_flag(repo_local), "verify"]
 
 
+def new_entity_cmd():
+    return ["java", "tools/NewEntity.java", *NEW_ENTITY_FIELDS]
+
+
+def find_sample_residues(root):
+    """Lista `ruta:linea: texto` de cada referencia al ejemplo que sobrevive en el arbol generado."""
+    root = pathlib.Path(root)
+    hits = []
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root)
+        if not path.is_file() or SKIP_DIRS & set(rel.parts) or path.name in SKIP_FILES:
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for number, line in enumerate(lines, 1):
+            if any(pattern.search(line) for pattern in SAMPLE_PATTERNS):
+                hits.append(f"{rel.as_posix()}:{number}: {line.strip()[:120]}")
+    return hits
+
+
 def _run(cmd, cwd):
     print("+", " ".join(cmd), flush=True)
     return subprocess.run(cmd, cwd=cwd, check=False).returncode
+
+
+def _capture(cmd, cwd):
+    print("+", " ".join(cmd), flush=True)
+    done = subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return done.returncode, done.stdout + done.stderr
+
+
+def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entity, workdir):
+    """Genera un servicio, busca residuos si no lleva ejemplo y corre `mvn verify` (y una entidad nueva si se pide)."""
+    artifact = f"probe-{name}-{include_sample}".replace("_", "-")
+    if _run(generate_cmd(mvn, repo_local, artifact, capabilities, include_sample), workdir):
+        print(f"ERROR [{name}/{include_sample}]: fallo la generacion del servicio", file=sys.stderr)
+        return False
+    service = pathlib.Path(workdir) / artifact
+    if include_sample == "false":
+        residues = find_sample_residues(service)
+        if residues:
+            print(f"ERROR [{name}/false]: quedan referencias al ejemplo:", *residues, sep="\n  ", file=sys.stderr)
+            return False
+    if _run(verify_cmd(mvn, repo_local), service):
+        print(f"ERROR [{name}/{include_sample}]: el servicio generado no pasa `mvn verify`", file=sys.stderr)
+        return False
+    if then_new_entity:
+        if _run(new_entity_cmd(), service) or _run(verify_cmd(mvn, repo_local), service):
+            print(f"ERROR [{name}/{include_sample}]: la entidad nueva no compila o no pasa `mvn verify`", file=sys.stderr)
+            return False
+    print(f"OK [{name}/{include_sample}]")
+    return True
+
+
+def _archetype_jar():
+    jar = ROOT / "microservice-hexagonal-archetype" / "target" / "microservice-hexagonal-archetype-2.0.0-SNAPSHOT.jar"
+    return jar if jar.exists() else None
+
+
+def _strip_markers(jar, target):
+    """Copia el jar del archetype sin los marcadores sample:* de un archivo del molde (A7)."""
+    with zipfile.ZipFile(jar) as source, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as out:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename == MARKER_FILE:
+                text = data.decode("utf-8")
+                data = "".join(line for line in text.splitlines(keepends=True) if "sample:" not in line).encode("utf-8")
+            out.writestr(item, data)
+
+
+def check_negative(mvn, repo_local, workdir):
+    """A8: includeSample invalido falla con mensaje claro. A7: un molde sin marcadores falla nombrando el archivo."""
+    ok = True
+    code, out = _capture(generate_cmd(mvn, repo_local, "neg-flag", "core,errors", "quizas"), workdir)
+    if code == 0 or "includeSample debe ser true o false" not in out:
+        print("ERROR: includeSample=quizas deberia fallar con un mensaje claro", file=sys.stderr)
+        ok = False
+    jar = _archetype_jar()
+    if jar is None:
+        print("ERROR: falta el jar del archetype (corre sin --skip-install)", file=sys.stderr)
+        return False
+    # El molde sin marcadores se instala en un repositorio Maven aparte: el del usuario no se toca.
+    isolated = str(pathlib.Path(workdir) / "neg-m2")
+    source = pathlib.Path(workdir) / "neg-src"
+    source.mkdir(exist_ok=True)
+    _strip_markers(jar, source / "mutado.jar")
+    (source / "pom.xml").write_text(
+        '<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>'
+        "<groupId>com.nacionservicios.emv</groupId><artifactId>microservice-hexagonal-archetype</artifactId>"
+        "<version>2.0.0-SNAPSHOT</version><packaging>jar</packaging></project>", encoding="utf-8")
+    code, out = _capture([mvn, "-B", "-ntp", f"-Dmaven.repo.local={isolated}", "install:install-file",
+                          f"-Dfile={source / 'mutado.jar'}", f"-DpomFile={source / 'pom.xml'}"], workdir)
+    if code:
+        print("ERROR: no se pudo instalar el molde sin marcadores:", out[-500:], file=sys.stderr)
+        return False
+    spa_caps = "core,errors,security,jwt,persistence,jwt-auth,spa"
+    for flag in ("true", "false"):
+        code, out = _capture(generate_cmd(mvn, isolated, f"neg-markers-{flag}", spa_caps, flag), workdir)
+        if code == 0 or "app.routes.ts no tiene los marcadores" not in out:
+            print(f"ERROR: un molde sin marcadores deberia fallar nombrando el archivo (includeSample={flag})", file=sys.stderr)
+            ok = False
+    print("OK [negativos]" if ok else "ERROR [negativos]")
+    return ok
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo-local", help="repositorio Maven aislado (no toca el ~/.m2)")
     parser.add_argument("--capabilities", default=DEFAULT_CAPABILITIES)
+    parser.add_argument("--include-sample", choices=("true", "false"), default="true",
+                        help="genera con o sin el CRUD de ejemplo (por defecto true)")
+    parser.add_argument("--then-new-entity", action="store_true", help="tras el verify, genera una entidad y repite el verify")
+    parser.add_argument("--matrix", action="store_true", help="corre las combinaciones minimas de SDD-009 (ignora --capabilities)")
+    parser.add_argument("--only", help="con --matrix, solo las filas con estos nombres (separados por coma)")
+    parser.add_argument("--check-negative", action="store_true", help="solo verifica los fallos esperados del groovy (A7, A8)")
+    parser.add_argument("--skip-install", action="store_true", help="no reinstala el reactor (ya instalado con los cambios actuales)")
+    parser.add_argument("--workdir", help="carpeta donde generar (se conserva); por defecto una temporal")
     args = parser.parse_args()
 
     mvn = shutil.which("mvn")
@@ -68,16 +200,28 @@ def main():
     os.environ.setdefault("GH_PACKAGES_USER", "local")
     os.environ.setdefault("GH_PACKAGES_TOKEN", "local")
 
-    if _run(install_cmd(mvn, args.repo_local), ROOT):
+    if not args.skip_install and _run(install_cmd(mvn, args.repo_local), ROOT):
         print("ERROR: fallo la instalacion del reactor", file=sys.stderr)
         return 1
-    with tempfile.TemporaryDirectory(prefix="smoke-archetype-") as tmp:
-        if _run(generate_cmd(mvn, args.repo_local, "probe", args.capabilities), tmp):
-            print("ERROR: fallo la generacion del servicio", file=sys.stderr)
-            return 1
-        if _run(verify_cmd(mvn, args.repo_local), pathlib.Path(tmp) / "probe"):
-            print("ERROR: el servicio generado no pasa `mvn verify`", file=sys.stderr)
-            return 1
+    if args.matrix:
+        cases = [(name, caps, flag, name == "defecto" and flag == "false") for name, caps, flags in MATRIX for flag in flags
+                 if not args.only or name in args.only.split(",")]
+    else:
+        cases = [("probe", args.capabilities, args.include_sample, args.then_new_entity)]
+    holder = tempfile.TemporaryDirectory(prefix="smoke-archetype-") if not args.workdir else None
+    workdir = args.workdir or holder.name
+    pathlib.Path(workdir).mkdir(parents=True, exist_ok=True)
+    try:
+        if args.check_negative:
+            return 0 if check_negative(mvn, args.repo_local, workdir) else 1
+        failed = [f"{name}/{flag}" for name, caps, flag, entity in cases
+                  if not run_case(mvn, args.repo_local, name, caps, flag, entity, workdir)]
+    finally:
+        if holder:
+            holder.cleanup()
+    if failed:
+        print("ERROR: fallaron:", ", ".join(failed), file=sys.stderr)
+        return 1
     print("OK: el servicio generado compila y pasa sus tests")
     return 0
 

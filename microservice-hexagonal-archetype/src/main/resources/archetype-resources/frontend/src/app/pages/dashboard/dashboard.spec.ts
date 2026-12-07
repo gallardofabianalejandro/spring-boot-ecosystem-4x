@@ -22,6 +22,7 @@ describe('Dashboard', () => {
     expect(content).toContain('USER');
   });
 
+  // sample:begin
   it('render_whenRendered_thenOffersAShortcutToItems', () => {
     TestBed.configureTestingModule({
       imports: [Dashboard],
@@ -35,6 +36,7 @@ describe('Dashboard', () => {
     expect(link?.textContent).toContain('Items');
   });
 
+  // sample:end
   it('render_whenNoUser_thenShowsTitleWithoutUserData', () => {
     const content = render(null);
 

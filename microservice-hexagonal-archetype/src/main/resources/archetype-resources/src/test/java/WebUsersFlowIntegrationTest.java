@@ -87,6 +87,7 @@ class WebUsersFlowIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
+#if( $includeSample == "true" )
 
     @Test
     void api_whenNoCredentials_thenUnauthorized() throws Exception {
@@ -100,4 +101,5 @@ class WebUsersFlowIntegrationTest {
         mockMvc.perform(get("/api/v1/sample-items").with(httpBasic("web-api", "clave-segura-1")))
                 .andExpect(status().isOk());
     }
+#end
 }

@@ -26,6 +26,9 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.2 / Java 25
    ```
    `capabilities`: ids de `catalog.json` más las opciones `web-ui` (interfaz Thymeleaf + HTMX con login; el selector pregunta el modo: usuario fijo con `WEB_PASSWORD`, `web-ui-users` con usuarios en base, o `web-ui-hybrid` con pantallas por sesion y `/api/**` con JWT; ver SDD-006) `mail` y `jwt-auth` (usuarios, registro, login y refresh con JWT; requiere `persistence` y `JWT_SECRET`; excluyente con `web-ui`) `oidc-auth` (login estándar OIDC: el servicio valida tokens de un proveedor externo; Keycloak solo en local, `OIDC_ISSUER_URI` fuera de local; excluyente con `jwt-auth` y `web-ui`) y `bootui` (consola local de desarrollo, solo perfiles dev/local) y `spa` (front Angular 22 + Tailwind 4; requiere `jwt-auth` u `oidc-auth`; con `oidc-auth` usa Authorization Code + PKCE). Dentro del servicio: `task format` y luego `task test`
    (sin Task: `make format` / `make test`). `.platform.json` guarda las capacidades elegidas.
+   `includeSample` (`true` por defecto, el modo interactivo lo pregunta): con `-DincludeSample=false` el servicio nace sin el CRUD de
+   ejemplo `SampleItem` (ni su pantalla Items, ni su e2e), compila y pasa `mvn verify`; la primera entidad se crea con `task new_entity`.
+   Ver SDD-009.
 4. **Con Claude Code** (entrevista guiada, agente `platform-architect` y `/new-service`):
    ```bash
    bash claude/install.sh      # copia agente y comando a ~/.claude; repetir tras cada git pull

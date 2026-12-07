@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AngularForwardController {
 
-    @GetMapping({"/login", "/register", "/dashboard", "/dashboard/**", "/items", "/forbidden", "/server-error"})
+    @GetMapping({"/login", "/register", "/dashboard", "/dashboard/**", #if( $includeSample == "true" )"/items", #end"/forbidden", "/server-error"})
     String forwardToIndex() {
         return "forward:/index.html";
     }

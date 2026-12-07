@@ -10,15 +10,23 @@ ${symbol_pound}${symbol_pound} Estructura
 src/main/java/${package}
   domain/{model,port/in,port/out,exception}   sin Lombok, sin deps externas
   application/{usecase,dto}                    records + @Service
+#if( $includeSample == "true" )
   infrastructure/persistence                   adaptador de SampleItemRepository (JPA + PostgreSQL con persistence; en memoria sin ella)
+#else
+  infrastructure/persistence                   adaptadores de los puertos de salida (JPA + PostgreSQL con persistence)
+#end
   api/{rest,request,response}                  controller + records de entrada/salida
 ```
 
+#if( $includeSample == "true" )
 El ejemplo `SampleItem*` es un CRUD completo (domain → application → infrastructure → api):
 `POST/GET/PUT/DELETE /api/v1/sample-items` y `GET /api/v1/sample-items?page=0&size=20` (paginado, con metadatos).
 Con `persistence` guarda en la tabla `sample_item` (migración `V2__create_sample_item.sql`, con auditoría); el nombre es único (409 si se repite).
 Está escrito con Java 25: records con validación en el constructor, `_` en lambdas y Spring Boot 4. **Reemplazarlo por la lógica de negocio real y borrar
 el ejemplo** una vez que el primer caso de uso real esté andando.
+#else
+Este servicio se generó sin CRUD de ejemplo (`includeSample=false`): creá la primera entidad con `task new_entity` (ver más abajo).
+#end
 
 ${symbol_pound}${symbol_pound} Arrancar
 
@@ -125,7 +133,11 @@ ${symbol_pound}${symbol_pound} Pedidos `.http` para probar el servicio
 
 La carpeta `http/` trae pedidos listos para IntelliJ (cliente HTTP integrado; tambien sirve la extension REST Client de VS Code, sin los scripts de guardado de token). Elegir el entorno `local` y apretar el boton verde de cada pedido.
 
+#if( $includeSample == "true" )
 - `http/api.http`: salud, OpenAPI y el CRUD de ejemplo. Guarda el id creado en `{{itemId}}`.
+#else
+- `http/api.http`: salud y OpenAPI.
+#end
 - `http/auth.http` (solo con `jwt-auth`): registro, login, `me`, refresh y logout. El login guarda el token en `{{token}}`.
 - `http/http-client.env.json`: direccion y usuario de prueba del entorno `local`.
 
@@ -139,7 +151,11 @@ ${symbol_pound}${symbol_pound} Perfiles, Flyway y login
 | `test` | solo `db/migration` (sin datos de ejemplo) | segun la prueba |
 | `production` | solo `db/migration`; `clean` prohibido; la validacion sigue activa | **no se puede apagar** |
 
+#if( $includeSample == "true" )
 - Datos de ejemplo: `src/main/resources/db/seed/R__seed_sample_item.sql`. Agregá los tuyos en esa carpeta (solo con perfil local).
+#else
+- Datos de ejemplo: agregalos en `src/main/resources/db/seed/` (solo con perfil local).
+#end
 - Rehacer la base local: `task db_reset`.
 - Apagar el login (solo desarrollo): `AUTH_ENABLED=false` o `app.auth.enabled=false`. La API queda abierta y no existen `/api/auth/*`.
   Con el perfil `production` o `prod` el servicio **no arranca** si el login está apagado.

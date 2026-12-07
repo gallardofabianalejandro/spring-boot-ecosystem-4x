@@ -60,7 +60,7 @@ class SpaRoutingTest {
 
     @Test
     void spaRoutes_whenRequestedWithoutToken_thenForwardToIndex() throws Exception {
-        for (String route : new String[] {"/login", "/register", "/dashboard", "/dashboard/profile", "/items", "/forbidden", "/server-error"}) {
+        for (String route : new String[] {"/login", "/register", "/dashboard", "/dashboard/profile", #if( $includeSample == "true" )"/items", #end"/forbidden", "/server-error"}) {
             mockMvc.perform(get(route)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
         }
     }
