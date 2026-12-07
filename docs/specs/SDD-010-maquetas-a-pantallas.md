@@ -1,6 +1,6 @@
 # SDD-010 - De maquetas a pantallas: carpeta `maquetas/<front>` y `new_entity --ui` (2026-12-07)
 
-Estado: DRAFT (rev. 2 con la aclaracion del usuario). Continua SDD-005 (generador de entidades), SDD-002 (web-ui), SDD-006 (modos de auth), SDD-004 y SDD-007 (spa Angular). Solo especificacion: no hay codigo, ni cambios en `catalog.json` ni en el archetype.
+Estado: APROBADO para implementar solo la fase 1 (2026-12-07). Confirmado por el usuario: la carpeta `maquetas/<front>/` propuesta es correcta ("cualquier cosa la modificamos"). Las preguntas abiertas siguen con la recomendacion del documento. Rev. 2 con la aclaracion del usuario. Continua SDD-005 (generador de entidades), SDD-002 (web-ui), SDD-006 (modos de auth), SDD-004 y SDD-007 (spa Angular). Solo especificacion: no hay codigo, ni cambios en `catalog.json` ni en el archetype.
 
 ## 1. Objetivo
 Al crear un CRUD con `new_entity`, que se pueda generar tambien su pantalla funcional en el front que use el servicio, tomando como plantilla una maqueta base que vive en una carpeta organizada por front.

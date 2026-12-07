@@ -1,6 +1,6 @@
 # SDD-009 - Archetype sin el ejemplo SampleItem (flag `includeSample`) (2026-12-07)
 
-Estado: DRAFT. Continua SDD-005 (CRUD de ejemplo y generador), SDD-007 (pantalla Items) y SDD-008 (e2e).
+Estado: APROBADO para implementar (2026-12-07). Confirmado por el usuario: el flag se llama `includeSample` y se ofrece en el template del archetype para elegir si el servicio nace con un CRUD de ejemplo o no. El resto de las preguntas abiertas (seccion 12) sigue con la recomendacion del documento y puede modificarse durante la implementacion. Continua SDD-005 (CRUD de ejemplo y generador), SDD-007 (pantalla Items) y SDD-008 (e2e).
 
 ## 0. Aclaraciones
 No hubo grilling con el usuario: el pedido ("opcion para generar sin SampleItem") esta acotado y los hallazgos vienen verificados. Lo que sigue sin resolver esta en la seccion 10 (Preguntas abiertas), cada una con recomendacion. El SDD queda en DRAFT hasta resolverlas.
