@@ -214,7 +214,8 @@ configurable; Render inyecta `PORT`, ya soportado) y producción en K8s con kust
 (`deployment/base`, no-preemptible por ADR-010). Cloud Run queda fuera salvo pedido explícito.
 
 Después de generar (el esqueleto trae un demo `SampleItem` — hexagonal
-completo domain/application/infrastructure/api):
+completo domain/application/infrastructure/api; con `-DincludeSample=false` nace sin él y la primera
+entidad se crea con `task new_entity`):
 
 1. **Reemplazar el demo por la entidad real** de la Tanda 1: renombrar/crear
    `domain/model/<Entidad>.java` (record), `domain/port/in/*UseCase.java`,

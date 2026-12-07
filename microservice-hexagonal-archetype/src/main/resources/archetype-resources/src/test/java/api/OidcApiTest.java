@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ${package}.api.rest.MeController;
 import ${package}.api.rest.OidcConfigController;
+#if( $includeSample == "true" )
 import ${package}.api.rest.SampleItemController;
 import ${package}.domain.model.SampleItem;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
@@ -14,12 +15,17 @@ import ${package}.domain.port.in.DeleteSampleItemUseCase;
 import ${package}.domain.port.in.ListSampleItemsUseCase;
 import ${package}.domain.port.in.UpdateSampleItemUseCase;
 import ${package}.domain.port.in.GetSampleItemUseCase;
+#end
 import ${package}.infrastructure.config.OidcSecurityConfig;
 import com.nacionservicios.emv.oidc.autoconfigure.OidcAutoConfiguration;
 import java.time.Instant;
+#if( $includeSample == "true" )
 import java.math.BigDecimal;
+#end
 import java.util.List;
+#if( $includeSample == "true" )
 import java.util.UUID;
+#end
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +40,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Cadena OIDC real (resource server + conversor de roles) con el proveedor simulado: no hace falta Keycloak. */
+#if( $includeSample == "true" )
 @WebMvcTest(controllers = {MeController.class, OidcConfigController.class, SampleItemController.class}, properties = {
+#else
+@WebMvcTest(controllers = {MeController.class, OidcConfigController.class}, properties = {
+#end
     "app.infra.security.mode=oidc",
     "app.oidc.issuer-uri=http://keycloak.test/realms/ecosystem",
     "app.oidc.client-id=ecosystem-spa"
@@ -48,6 +58,7 @@ class OidcApiTest {
 
     @MockitoBean
     private JwtDecoder decoder;
+#if( $includeSample == "true" )
 
     @MockitoBean
     private CreateSampleItemUseCase createSampleItem;
@@ -65,6 +76,7 @@ class OidcApiTest {
     private DeleteSampleItemUseCase deleteSampleItem;
 
     private static final UUID SAMPLE_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+#end
 
     private static Jwt token(String username, List<String> roles) {
         return Jwt.withTokenValue("good").header("alg", "RS256").issuer("http://keycloak.test/realms/ecosystem")
@@ -109,6 +121,7 @@ class OidcApiTest {
     void me_whenNotBearerScheme_thenUnauthorized() throws Exception {
         mockMvc.perform(get("/api/me").header("Authorization", "Basic good")).andExpect(status().isUnauthorized());
     }
+#if( $includeSample == "true" )
 
     @Test
     void sampleItems_whenNoToken_thenUnauthorized() throws Exception {
@@ -123,4 +136,5 @@ class OidcApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("ejemplo"));
     }
+#end
 }

@@ -50,9 +50,14 @@ class WebHybridFlowIntegrationTest {
         return body.replaceAll(".*\"accessToken\":\"([^\"]+)\".*", "$1");
     }
 
+#if( $includeSample == "true" )
+#set( $apiPath = "/api/v1/sample-items" )
+#else
+#set( $apiPath = "/api/auth/me" )
+#end
     @Test
     void api_whenNoToken_thenUnauthorizedAndNoSessionIsCreated() throws Exception {
-        MvcResult result = mockMvc.perform(get("/api/v1/sample-items")).andExpect(status().isUnauthorized()).andReturn();
+        MvcResult result = mockMvc.perform(get("${apiPath}")).andExpect(status().isUnauthorized()).andReturn();
 
         assertThat(result.getRequest().getSession(false)).isNull();
     }
@@ -61,7 +66,7 @@ class WebHybridFlowIntegrationTest {
     void api_whenBearerOfUserRegisteredOnWeb_thenOk() throws Exception {
         registerOnWeb("hyb-ana", "clave-segura-1");
 
-        mockMvc.perform(get("/api/v1/sample-items")
+        mockMvc.perform(get("${apiPath}")
                         .header("Authorization", "Bearer " + bearerFor("hyb-ana", "clave-segura-1")))
                 .andExpect(status().isOk());
     }
@@ -70,7 +75,7 @@ class WebHybridFlowIntegrationTest {
     void api_whenBasicInsteadOfBearer_thenUnauthorized() throws Exception {
         registerOnWeb("hyb-basic", "clave-segura-1");
 
-        mockMvc.perform(get("/api/v1/sample-items").with(httpBasic("hyb-basic", "clave-segura-1")))
+        mockMvc.perform(get("${apiPath}").with(httpBasic("hyb-basic", "clave-segura-1")))
                 .andExpect(status().isUnauthorized());
     }
 

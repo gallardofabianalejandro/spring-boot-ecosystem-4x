@@ -49,6 +49,7 @@ describe('Dashboard (OIDC)', () => {
     expect(text(fixture)).toContain('(ninguno)');
   });
 
+  // sample:begin
   it('render_whenRendered_thenOffersAShortcutToItems', () => {
     const fixture = setup();
     http.expectOne('/api/me').flush({ username: 'ana', roles: [] });
@@ -59,6 +60,7 @@ describe('Dashboard (OIDC)', () => {
     expect(link?.textContent).toContain('Items');
   });
 
+  // sample:end
   it('init_whenServerRejectsTheToken_thenShowsAnErrorMessage', () => {
     const fixture = setup();
 

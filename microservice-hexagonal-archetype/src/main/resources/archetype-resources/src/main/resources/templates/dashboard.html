@@ -8,6 +8,7 @@
     <p>Sesión: <strong th:text="${username}">usuario</strong></p>
     <form th:action="@{/logout}" method="post"><button class="secondary" type="submit">Salir</button></form>
 
+    <!-- sample:begin -->
     <h2>Crear item de ejemplo</h2>
     <form th:action="@{/dashboard/items}" method="post"
           hx-post="/dashboard/items" hx-target="#result" hx-swap="innerHTML">
@@ -22,6 +23,7 @@
             Creado: <strong th:text="${item.name}">nombre</strong> (id <code th:text="${item.id}">id</code>)
         </article>
     </div>
+    <!-- sample:end -->
 </main>
 </body>
 </html>

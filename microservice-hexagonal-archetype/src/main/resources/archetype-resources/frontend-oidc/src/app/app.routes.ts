@@ -12,12 +12,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
   },
+  // sample:begin
   {
     path: 'items',
     title: 'Items',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/items/items').then((m) => m.Items),
   },
+  // sample:end
   {
     path: 'forbidden',
     title: 'Sin permiso',

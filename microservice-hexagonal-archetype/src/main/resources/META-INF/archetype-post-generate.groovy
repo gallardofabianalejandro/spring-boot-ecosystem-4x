@@ -16,6 +16,13 @@ def isEmptyPackage = { File d -> d.exists() && d.list().every { it == "package-i
 def caps = ("," + request.properties.get("capabilities") + ",").replace(",rabbitmq,", ",jms,")
 def pkg = request.properties.get("package").replace('.', '/')
 
+// includeSample=false omite el CRUD de ejemplo (SampleItem) y lo que lo referencia en tests, front y docs.
+def includeSample = String.valueOf(request.properties.get("includeSample") ?: "true")
+if (!(includeSample in ["true", "false"])) {
+    throw new IllegalStateException("includeSample debe ser true o false y vino '${includeSample}'")
+}
+def withSample = includeSample == "true"
+
 def webUsers = caps.contains(",web-ui-users,")
 def webHybrid = caps.contains(",web-ui-hybrid,")
 def webDb = webUsers || webHybrid
@@ -147,6 +154,57 @@ if (caps.contains(",persistence,")) {
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
+// Con ejemplo, Paged lo cubren los tests del CRUD; PagedTest solo hace falta cuando ese CRUD no esta.
+if (withSample) {
+    removePath(dir.resolve("src/test/java/${pkg}/domain/PagedTest.java").toFile())
+}
+
+// Sin ejemplo: todo lo que existe solo para el CRUD SampleItem.
+if (!withSample) {
+    [
+        "src/main/java/${pkg}/domain/model/SampleItem.java",
+        "src/main/java/${pkg}/domain/model/SampleItemData.java",
+        "src/main/java/${pkg}/domain/exception/SampleItemNotFoundException.java",
+        "src/main/java/${pkg}/domain/exception/SampleItemAlreadyExistsException.java",
+        "src/main/java/${pkg}/domain/port/in/CreateSampleItemUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/GetSampleItemUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/ListSampleItemsUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/UpdateSampleItemUseCase.java",
+        "src/main/java/${pkg}/domain/port/in/DeleteSampleItemUseCase.java",
+        "src/main/java/${pkg}/domain/port/out/SampleItemRepository.java",
+        "src/main/java/${pkg}/application/usecase/SampleItemUseCaseImpl.java",
+        "src/main/java/${pkg}/application/dto/SampleItemDto.java",
+        "src/main/java/${pkg}/api/rest/SampleItemController.java",
+        "src/main/java/${pkg}/api/rest/SampleItemExceptionHandler.java",
+        "src/main/java/${pkg}/api/request/SampleItemRequest.java",
+        "src/main/java/${pkg}/api/response/SampleItemResponse.java",
+        "src/main/java/${pkg}/infrastructure/persistence/InMemorySampleItemRepository.java",
+        "src/main/java/${pkg}/infrastructure/persistence/SampleItemEntity.java",
+        "src/main/java/${pkg}/infrastructure/persistence/SampleItemJpaRepository.java",
+        "src/main/java/${pkg}/infrastructure/persistence/JpaSampleItemRepositoryAdapter.java",
+        "src/main/resources/db/migration/V2__create_sample_item.sql",
+        "src/main/resources/db/seed/R__seed_sample_item.sql",
+        "src/test/resources/cleanup-sample-item.sql",
+        "src/test/java/${pkg}/domain/SampleItemTest.java",
+        "src/test/java/${pkg}/domain/SampleItemUseCaseImplTest.java",
+        "src/test/java/${pkg}/api/SampleItemControllerTest.java",
+        "src/test/java/${pkg}/InMemorySampleItemRepositoryTest.java",
+        "src/test/java/${pkg}/SampleItemRepositoryIntegrationTest.java",
+        "src/test/java/${pkg}/infrastructure/persistence/SampleItemJpaRepositoryTest.java",
+        "src/test/java/${pkg}/SampleItemApiEndToEndTest.java",
+        "src/test/java/${pkg}/LocalSeedIntegrationTest.java",
+        "frontend/src/app/pages/items",
+        "frontend/src/app/services/item.service.ts",
+        "frontend/src/app/services/item.service.spec.ts",
+        "frontend/src/app/models/item.model.ts",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+    // Carpetas que quedaron vacias (por ejemplo db/seed): no se generan vacias.
+    ["src/main/resources/db/seed", "src/main/resources/db/migration", "src/main/resources/db"].each { rel ->
+        def d = dir.resolve(rel).toFile()
+        if (d.isDirectory() && d.list().length == 0) { d.delete() }
+    }
+}
+
 // El e2e de ejemplo llama sin credenciales: con login lo cubren los tests de cada capacidad.
 if (caps.contains(",web-ui,") || caps.contains(",jwt-auth,") || caps.contains(",oidc-auth,")) {
     removePath(dir.resolve("src/test/java/${pkg}/SampleItemApiEndToEndTest.java").toFile())
@@ -259,7 +317,8 @@ Content-Type: application/json
 }
 
 // Pruebas e2e (Playwright): solo con el front propio (spa + jwt-auth); con OIDC el login lo hace un proveedor externo.
-if (!(caps.contains(",spa,") && caps.contains(",jwt-auth,"))) {
+// Sin ejemplo tampoco: todos sus specs dependen de la pantalla Items, un servicio real escribe los suyos.
+if (!(caps.contains(",spa,") && caps.contains(",jwt-auth,")) || !withSample) {
     [
         "e2e",
         ".github/workflows/e2e.yml",
@@ -312,6 +371,69 @@ if (overlayBlockers.any { caps.contains(it) }) {
     }
 }
 
+// Archivos que mezclan ejemplo y plataforma: bloques entre sample:begin y sample:end. Con ejemplo se quitan solo las lineas
+// marcadoras; sin ejemplo, tambien el bloque. Un archivo presente sin marcadores aborta: el flag no puede quedar roto en silencio.
+def stripSampleBlocks = { String rel, String replacement ->
+    def f = dir.resolve(rel).toFile()
+    if (!f.exists()) { return }
+    def text = f.getText("UTF-8")
+    def eol = text.contains("\r\n") ? "\r" : ""
+    def out = []
+    def inBlock = false
+    def found = false
+    text.split("\n", -1).each { String line ->
+        if (line.contains("sample:begin")) {
+            if (inBlock) { throw new IllegalStateException("includeSample: ${rel} tiene un sample:begin anidado") }
+            inBlock = true
+            found = true
+            if (!withSample && replacement != null) { out << (replacement + eol) }
+            return
+        }
+        if (line.contains("sample:end")) {
+            if (!inBlock) { throw new IllegalStateException("includeSample: ${rel} tiene un sample:end sin sample:begin") }
+            inBlock = false
+            return
+        }
+        if (!inBlock || withSample) { out << line }
+    }
+    if (inBlock || !found) {
+        throw new IllegalStateException("includeSample: ${rel} no tiene los marcadores sample:begin/sample:end")
+    }
+    f.setText(out.join("\n"), "UTF-8")
+}
+[
+    "http/api.http",
+    "src/main/resources/templates/dashboard.html",
+    "frontend/src/app/app.routes.ts",
+    "frontend/src/app/components/navbar/navbar.html",
+    "frontend/src/app/pages/home/home.html",
+    "frontend/src/app/pages/dashboard/dashboard.html",
+    "frontend/src/app/pages/dashboard/dashboard.spec.ts",
+].each { rel ->
+    stripSampleBlocks(rel, rel.endsWith("templates/dashboard.html") ? '    <p>Sin ejemplo: cre\u00e1 tu primera entidad con <code>task new_entity</code>.</p>' : null)
+}
+
+// Specs del front que usan la ruta o la API del ejemplo solo como dato de prueba: se cambia el dato.
+if (!withSample) {
+    [
+        "frontend/src/app/page-title.strategy.spec.ts": [["path: 'items', title: 'Items'", "path: 'panel', title: 'Panel'"], ["visit('/items')", "visit('/panel')"], ["'Items \u00b7 ", "'Panel \u00b7 "]],
+        "frontend/src/app/pages/server-error/server-error.spec.ts": [["'/items'", "'/dashboard'"]],
+        "frontend/src/app/interceptors/error-page.interceptor.spec.ts": [["/api/v1/sample-items", "/api/v1/recursos"]],
+        "frontend/src/app/pages/dashboard/dashboard.ts": [["import { RouterLink } from '@angular/router';"+"\n", ""], ["  imports: [RouterLink],"+"\n", ""]],
+    ].each { rel, pairs ->
+        def f = dir.resolve(rel).toFile()
+        if (!f.exists()) { return }
+        def text = f.getText("UTF-8")
+        def crlf = text.contains("\r\n")
+        pairs.each { pair ->
+            def from = crlf ? pair[0].replace("\n", "\r\n") : pair[0]
+            if (!text.contains(from)) { throw new IllegalStateException("includeSample: ${rel} no contiene '${pair[0]}'") }
+            text = text.replace(from, pair[1])
+        }
+        f.setText(text, "UTF-8")
+    }
+}
+
 // La superposicion OIDC se borra siempre: ya se aplico o no corresponde.
 removePath(dir.resolve("frontend-oidc").toFile())
 
@@ -329,7 +451,7 @@ if (!caps.contains(",modules,")) {
 
 def basePackage = request.properties.get("package")
 def moduleOf = { String name ->
-    if (name.contains("SampleItem") || name.startsWith("WebController")) { return "sampleitem" }
+    if (name.contains("SampleItem") || (withSample && name.startsWith("WebController"))) { return "sampleitem" }
     if (name ==~ /.*(Auth|User|Role|Jwt|Oidc|Login|Register|Registration|Token|Password|Credentials|Security|Bcrypt|MeController|MeResponse|WebProperties|ErrorPages|WebHybrid).*/) {
         return "identity"
     }
