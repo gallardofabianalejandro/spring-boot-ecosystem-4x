@@ -50,7 +50,7 @@
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <jmolecules.version>2026.0.0</jmolecules.version>
         <spring-cloud-gcp.version>8.3.1</spring-cloud-gcp.version>
-        <google-cloud-libraries-bom.version>26.94.0</google-cloud-libraries-bom.version>
+        <google-cloud-libraries-bom.version>26.95.0</google-cloud-libraries-bom.version>
         <springdoc.version>3.2.1</springdoc.version>
         <resilience4j.version>2.4.0</resilience4j.version>
         <spring-ai.version>2.1.0</spring-ai.version>
