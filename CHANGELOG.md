@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.7.0] - 2026-12-08
+
+### Novedades
+- archetype: new_entity --ui=thymeleaf genera pantallas desde maquetas/thymeleaf (SDD-010 fase 1), con DTOs de vista, pruebas y menu
+- archetype: suite e2e Playwright para servicios con web-ui, y un spec por cada entidad con pantalla
+- archetype: regla ArchUnit en web-ui, api.web no depende de domain.model
+
 ## [2.6.0] - 2026-12-07
 
 ### Novedades

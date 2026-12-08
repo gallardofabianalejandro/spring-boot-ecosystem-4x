@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('{{Entity}}')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>{{Entity}}</h1>
+    <dl>
+        <!--@fields-->
+        <dt>{{field.label}}</dt>
+        <dd th:text="${item.{{field.name}}}"></dd>
+        <!--@/fields-->
+    </dl>
+    <p><a role="button" th:href="@{/{{path}}/{id}/edit(id=${item.id})}">Editar</a></p>
+    <p><a th:href="@{/{{path}}}">Volver al listado</a></p>
+</main>
+</body>
+</html>

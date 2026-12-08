@@ -64,6 +64,8 @@ if (!caps.contains(",web-ui,")) {
         "src/main/java/${pkg}/infrastructure/config/WebProperties.java",
         "src/main/java/${pkg}/infrastructure/config/WebSecurityConfig.java",
         "src/main/resources/templates",
+        "maquetas",
+        "tools/NewEntityUi.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
@@ -316,13 +318,23 @@ Content-Type: application/json
     }
 }
 
-// Pruebas e2e (Playwright): solo con el front propio (spa + jwt-auth); con OIDC el login lo hace un proveedor externo.
+// Pruebas e2e (Playwright) del front Angular: solo con spa + jwt-auth; con OIDC el login lo hace un proveedor externo.
 // Sin ejemplo tampoco: todos sus specs dependen de la pantalla Items, un servicio real escribe los suyos.
 if (!(caps.contains(",spa,") && caps.contains(",jwt-auth,")) || !withSample) {
     [
         "e2e",
         ".github/workflows/e2e.yml",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// web-ui trae su propia suite (e2e-web -> e2e): acceso siempre, y el CRUD de ejemplo si esta.
+if (caps.contains(",web-ui,")) {
+    if (!withSample) {
+        removePath(dir.resolve("e2e-web/tests/ejemplo.spec.ts").toFile())
+    }
+    Files.move(dir.resolve("e2e-web"), dir.resolve("e2e"))
+} else {
+    removePath(dir.resolve("e2e-web").toFile())
 }
 
 // Capacidad spa: el front se genera siempre y se borra si no se eligio.

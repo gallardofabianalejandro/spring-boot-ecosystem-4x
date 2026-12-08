@@ -11,8 +11,11 @@ Uso:
   python tools/smoke_archetype.py --include-sample false --then-new-entity   # sin el CRUD de ejemplo, y luego una entidad real
   python tools/smoke_archetype.py --matrix                                   # combinaciones de SDD-009, con y sin ejemplo
   python tools/smoke_archetype.py --check-negative                           # includeSample invalido y marcadores ausentes deben fallar
+  python tools/smoke_archetype.py --check-ui                                 # SDD-010: maquetas, new_entity --ui=thymeleaf y e2e de web-ui
+  python tools/smoke_archetype.py --check-ui --run-e2e                       # ademas corre la suite Playwright generada (Node + Chromium)
 """
 import argparse
+import hashlib
 import os
 import pathlib
 import re
@@ -46,6 +49,19 @@ SKIP_DIRS = {"target", "node_modules", ".git", ".angular", "dist"}
 SKIP_FILES = {"package-lock.json"}
 MARKER_FILE = "archetype-resources/frontend/src/app/app.routes.ts"
 
+# SDD-010: sin persistence para no depender de Docker. La entidad cubre los 8 tipos y opcionales.
+UI_CAPABILITIES = "core,errors,security,web-ui,new-entity-tool"
+UI_ENTITY_FIELDS = [
+    "Ficha", "nombre:String", "edad:Integer", "visitas:Long", "precio:BigDecimal", "activo:Boolean",
+    "fechaAlta:LocalDate", "creadoEn:Instant", "codigo:UUID", "nota:String?", "peso:BigDecimal?", "ref:UUID?",
+]
+MAQUETAS = tuple(f"maquetas/thymeleaf/{name}.html" for name in ("list", "form", "detail"))
+UI_SERVICE_FILES = MAQUETAS + (
+    "tools/NewEntityUi.java", "e2e/package.json", "e2e/package-lock.json", "e2e/playwright.config.ts",
+    "e2e/tests/support.ts", "e2e/tests/acceso.spec.ts",
+)
+MARKER_TEXT = "marca-de-maqueta-editada"
+
 
 def _repo_flag(repo_local):
     return [f"-Dmaven.repo.local={repo_local}"] if repo_local else []
@@ -71,8 +87,18 @@ def verify_cmd(mvn, repo_local):
     return [mvn, "-B", "-ntp", *_repo_flag(repo_local), "verify"]
 
 
-def new_entity_cmd():
-    return ["java", "tools/NewEntity.java", *NEW_ENTITY_FIELDS]
+def new_entity_cmd(fields=NEW_ENTITY_FIELDS, ui=None):
+    return ["java", "tools/NewEntity.java", *fields, *([f"--ui={ui}"] if ui else [])]
+
+
+def tree_snapshot(root):
+    """Ruta -> hash de cada archivo propio del servicio: sirve para probar que un aborto no escribio nada."""
+    root = pathlib.Path(root)
+    return {
+        path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in root.rglob("*")
+        if path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts)
+    }
 
 
 def find_sample_residues(root):
@@ -178,6 +204,135 @@ def check_negative(mvn, repo_local, workdir):
     return ok
 
 
+def _fail(message, detail=""):
+    print(f"ERROR [ui]: {message}", detail[-3000:], file=sys.stderr)
+    return False
+
+
+def _expect_abort(service, label, expected, fields=NEW_ENTITY_FIELDS, ui="thymeleaf"):
+    """`new_entity --ui` debe salir con error, decir por que y no escribir nada."""
+    before = tree_snapshot(service)
+    code, out = _capture(new_entity_cmd(fields, ui), service)
+    if code == 0:
+        return _fail(f"{label}: deberia abortar", out)
+    missing = [text for text in expected if text not in out]
+    if missing:
+        return _fail(f"{label}: el mensaje no menciona {missing}", out)
+    if tree_snapshot(service) != before:
+        return _fail(f"{label}: aborto pero escribio archivos")
+    print(f"OK [ui/{label}]")
+    return True
+
+
+def _generate(mvn, repo_local, artifact, capabilities, include_sample, workdir):
+    code, out = _capture(generate_cmd(mvn, repo_local, artifact, capabilities, include_sample), workdir)
+    if code:
+        _fail(f"fallo la generacion de {artifact}", out)
+        return None
+    return pathlib.Path(workdir) / artifact
+
+
+def _check_ui_aborts(service, plain):
+    maqueta = service / "maquetas" / "thymeleaf" / "list.html"
+    original = maqueta.read_text(encoding="utf-8")
+    results = [
+        _expect_abort(plain, "sin web-ui", ["web-ui"]),
+        _expect_abort(service, "react", ["react", "no esta disponible"], ui="react"),
+        _expect_abort(service, "angular sin spa", ["spa"], ui="angular"),
+        _expect_abort(service, "front desconocido", ["vue"], ui="vue"),
+        _expect_abort(service, "path reservado", ["dashboard"], fields=[*NEW_ENTITY_FIELDS, "--path=dashboard"]),
+    ]
+    maqueta.write_text(original + "\n<p>{{inventado}}</p>\n", encoding="utf-8")
+    results.append(_expect_abort(service, "placeholder desconocido", ["{{inventado}}", "list.html"]))
+    maqueta.write_text(original.replace("{{Entity}}", "X"), encoding="utf-8")
+    results.append(_expect_abort(service, "sin Entity", ["{{Entity}}", "list.html"]))
+    maqueta.write_text(original.replace("<!--@fields-->", "").replace("<!--@/fields-->", ""), encoding="utf-8")
+    results.append(_expect_abort(service, "sin bloque de campos", ["@fields", "list.html"]))
+    maqueta.unlink()
+    results.append(_expect_abort(service, "maqueta faltante", ["list.html"]))
+    moved = service / "maquetas-fuera"
+    (service / "maquetas").rename(moved)
+    results.append(_expect_abort(service, "sin carpeta", ["maquetas/thymeleaf"]))
+    moved.rename(service / "maquetas")
+    maqueta.write_text(original, encoding="utf-8")
+    existing = service / "src" / "main" / "resources" / "templates" / "alumno" / "list.html"
+    existing.parent.mkdir(parents=True)
+    existing.write_text("propio", encoding="utf-8")
+    results.append(_expect_abort(service, "destino existente", ["list.html", "no se pisa"]))
+    shutil.rmtree(existing.parent)
+    return all(results)
+
+
+def _check_arch_rule(mvn, repo_local, service, package_dir, package):
+    """Prueba negativa: una clase de api.web que usa domain.model hace fallar ArchitectureTest."""
+    intruder = service / "src" / "main" / "java" / package_dir / "api" / "web" / "Intruso.java"
+    intruder.write_text(
+        f"package {package}.api.web;\n\nimport {package}.domain.model.Paged;\n\n"
+        "final class Intruso {\n    private Intruso() {}\n\n    static int total(Paged<String> page) {\n"
+        "        return page.content().size();\n    }\n}\n", encoding="utf-8")
+    code, out = _capture([mvn, "-B", "-ntp", *_repo_flag(repo_local), "test", "-Dtest=ArchitectureTest",
+                          "-Dsurefire.failIfNoSpecifiedTests=false", "-Dspotless.check.skip=true"], service)
+    intruder.unlink()
+    if code == 0 or "Intruso" not in out or "api.web" not in out:
+        return _fail("ArchitectureTest deberia fallar si api.web depende de domain.model", out)
+    print("OK [ui/regla ArchUnit]")
+    return True
+
+
+def run_e2e(service):
+    npm = shutil.which("npm")
+    if not npm:
+        return _fail("falta npm en el PATH")
+    e2e = service / "e2e"
+    for cmd in ([npm, "ci"], [npm, "run", "install-browsers"], [npm, "test"]):
+        if _run(cmd, e2e):
+            return _fail(f"fallo `{' '.join(cmd[1:])}` en la suite e2e generada")
+    return True
+
+
+def check_ui(mvn, repo_local, workdir, with_e2e):
+    """SDD-010 fase 1 y suite e2e de web-ui, sin persistence (no necesita Docker)."""
+    service = _generate(mvn, repo_local, "ui-probe", UI_CAPABILITIES, "true", workdir)
+    plain = _generate(mvn, repo_local, "ui-plain", "core,errors,new-entity-tool", "true", workdir)
+    bare = _generate(mvn, repo_local, "ui-bare", UI_CAPABILITIES, "false", workdir)
+    if not (service and plain and bare):
+        return False
+    ok = True
+    missing = [rel for rel in (*UI_SERVICE_FILES, "e2e/tests/ejemplo.spec.ts") if not (service / rel).is_file()]
+    if missing:
+        return _fail(f"el servicio con web-ui no trae {missing}")
+    extra = [rel for rel in ("maquetas", "e2e", "tools/NewEntityUi.java") if (plain / rel).exists()]
+    if extra:
+        ok = _fail(f"sin web-ui no deberian existir {extra}")
+    if (bare / "e2e/tests/ejemplo.spec.ts").exists() or not (bare / "e2e/tests/acceso.spec.ts").is_file():
+        ok = _fail("sin ejemplo la suite e2e debe traer solo acceso")
+    ok = _check_ui_aborts(service, plain) and ok
+
+    maqueta = service / "maquetas" / "thymeleaf" / "list.html"
+    maqueta.write_text(maqueta.read_text(encoding="utf-8").replace("</main>", f"<p>{MARKER_TEXT}</p>\n</main>"), encoding="utf-8")
+    if _run(verify_cmd(mvn, repo_local), service):
+        return _fail("el servicio con web-ui no pasa `mvn verify`")
+    code, out = _capture(new_entity_cmd(UI_ENTITY_FIELDS, "thymeleaf"), service)
+    if code:
+        return _fail("new_entity --ui=thymeleaf fallo", out)
+    screen = service / "src" / "main" / "resources" / "templates" / "ficha" / "list.html"
+    if MARKER_TEXT not in screen.read_text(encoding="utf-8"):
+        ok = _fail("la pantalla generada no sale de la maqueta del servicio")
+    if not (service / "e2e" / "tests" / "ficha.spec.ts").is_file():
+        ok = _fail("falta e2e/tests/ficha.spec.ts")
+    code, out = _capture(new_entity_cmd(NEW_ENTITY_FIELDS, "thymeleaf"), service)
+    if code:
+        return _fail("la segunda entidad con pantalla fallo", out)
+    if _run(verify_cmd(mvn, repo_local), service):
+        return _fail("las pantallas generadas no pasan `mvn verify`")
+    ok = _check_arch_rule(mvn, repo_local, service, "dev/smoke/uiprobe", "dev.smoke.uiprobe") and ok
+    if with_e2e:
+        # La prueba de la regla dejo clases compiladas del intruso: se limpia antes de levantar la app.
+        ok = not _run([mvn, "-B", "-ntp", "-q", *_repo_flag(repo_local), "clean"], service) and run_e2e(service) and ok
+    print("OK [ui]" if ok else "ERROR [ui]")
+    return ok
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo-local", help="repositorio Maven aislado (no toca el ~/.m2)")
@@ -188,6 +343,8 @@ def main():
     parser.add_argument("--matrix", action="store_true", help="corre las combinaciones minimas de SDD-009 (ignora --capabilities)")
     parser.add_argument("--only", help="con --matrix, solo las filas con estos nombres (separados por coma)")
     parser.add_argument("--check-negative", action="store_true", help="solo verifica los fallos esperados del groovy (A7, A8)")
+    parser.add_argument("--check-ui", action="store_true", help="solo SDD-010: maquetas, new_entity --ui y e2e de web-ui")
+    parser.add_argument("--run-e2e", action="store_true", help="con --check-ui, corre la suite Playwright generada")
     parser.add_argument("--skip-install", action="store_true", help="no reinstala el reactor (ya instalado con los cambios actuales)")
     parser.add_argument("--workdir", help="carpeta donde generar (se conserva); por defecto una temporal")
     args = parser.parse_args()
@@ -214,6 +371,8 @@ def main():
     try:
         if args.check_negative:
             return 0 if check_negative(mvn, args.repo_local, workdir) else 1
+        if args.check_ui:
+            return 0 if check_ui(mvn, args.repo_local, workdir, args.run_e2e) else 1
         failed = [f"{name}/{flag}" for name, caps, flag, entity in cases
                   if not run_case(mvn, args.repo_local, name, caps, flag, entity, workdir)]
     finally:

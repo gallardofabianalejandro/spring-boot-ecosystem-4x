@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
  *   java tools/NewEntity.java Alumno nombre:String edad:Integer email:String? fechaIngreso:LocalDate
  *   java tools/NewEntity.java Curso titulo:String precio:BigDecimal --path=cursos
  *   java tools/NewEntity.java Curso titulo:String --module=cursos   (solo con la capacidad modules)
+ *   java tools/NewEntity.java Curso titulo:String --ui=thymeleaf    (pantallas desde maquetas/thymeleaf; capacidad web-ui)
  * </pre>
  *
  * Tipos: String, Integer, Long, BigDecimal, Boolean, LocalDate, Instant, UUID. Un {@code ?} al final hace opcional el campo.
@@ -42,16 +43,24 @@ public class NewEntity {
     }
 
     private static void run(String[] args) throws IOException {
-        if (java.util.Arrays.stream(args).filter(a -> !a.startsWith("--module=")).count() < 2) {
+        var specArgs = java.util.Arrays.stream(args)
+                .filter(a -> !a.startsWith("--module=") && !a.startsWith("--ui=")).toArray(String[]::new);
+        var ui = java.util.Arrays.stream(args).filter(a -> a.startsWith("--ui=")).findFirst()
+                .map(a -> a.substring("--ui=".length())).orElse(null);
+        if (specArgs.length < 2) {
             throw new IllegalArgumentException("""
                     uso: java tools/NewEntity.java <Entidad> <campo:Tipo[?]>... [--path=segmento]
                     ejemplo: java tools/NewEntity.java Alumno nombre:String edad:Integer email:String? fechaIngreso:LocalDate
                     tipos: %s""".formatted(String.join(", ", new TreeSet<>(TYPES))));
         }
-        var spec = Spec.parse(java.util.Arrays.stream(args).filter(a -> !a.startsWith("--module=")).toArray(String[]::new));
+        var spec = Spec.parse(specArgs);
         var project = Project.read(Path.of("."));
         var module = project.moduleFor(spec, args);
-        var files = project.inModule(Generator.generate(spec, project), module);
+        var generated = Generator.generate(spec, project);
+        if (ui != null) {
+            generated.putAll(screens(ui, spec, project));
+        }
+        var files = project.inModule(generated, module);
 
         var existing = files.keySet().stream().filter(Files::exists).toList();
         if (!existing.isEmpty()) {
@@ -68,6 +77,38 @@ public class NewEntity {
 
                 Siguiente: task format && task verify   (o: mvn spotless:apply verify)
                 Endpoint:  /api/v1/%s""".formatted(spec.path()));
+        if (ui != null) {
+            System.out.println("Pantalla:  /" + spec.path());
+        }
+    }
+
+    /** Valida el front pedido y delega en tools/NewEntityUi.java, que solo existe en servicios con web-ui. */
+    @SuppressWarnings("unchecked")
+    private static Map<Path, String> screens(String front, Spec spec, Project project) throws IOException {
+        switch (front) {
+            case "thymeleaf" -> {
+                if (!project.has("web-ui")) {
+                    throw new IllegalStateException("--ui=thymeleaf requiere la capacidad web-ui, que este servicio no tiene");
+                }
+            }
+            case "angular" -> throw new IllegalStateException(project.has("spa")
+                    ? "--ui=angular no esta disponible todavia"
+                    : "--ui=angular requiere la capacidad spa, que este servicio no tiene");
+            case "react" -> throw new IllegalStateException("--ui=react no esta disponible: no hay archetype de React");
+            default -> throw new IllegalArgumentException(
+                    "front desconocido '" + front + "': usar --ui=thymeleaf, --ui=angular o --ui=react");
+        }
+        try {
+            var generate = Class.forName("NewEntityUi").getDeclaredMethod("generate", Spec.class, Project.class);
+            return (Map<Path, String>) generate.invoke(null, spec, project);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            throw new IOException(e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("no pude cargar tools/NewEntityUi.java: " + e);
+        }
     }
 
     // ---------------------------------------------------------------- entrada
@@ -156,9 +197,6 @@ public class NewEntity {
             var fields = new ArrayList<Field>();
             String path = null;
             for (int i = 1; i < args.length; i++) {
-                if (args[i].startsWith("--module=")) {
-                    continue;
-                }
                 if (args[i].startsWith("--path=")) {
                     path = args[i].substring("--path=".length()).replaceAll("^/+|/+$", "");
                 } else {
@@ -207,9 +245,14 @@ public class NewEntity {
         }
 
         boolean modules() {
+            return has("modules");
+        }
+
+        boolean has(String capability) {
             try {
                 var json = Files.readString(root.resolve(".platform.json"), StandardCharsets.UTF_8);
-                return Pattern.compile("\"capabilities\"\\s*:\\s*\"([^\"]*,)?modules(,[^\"]*)?\"").matcher(json).find();
+                return Pattern.compile("\"capabilities\"\\s*:\\s*\"([^\"]*,)?" + Pattern.quote(capability) + "(,[^\"]*)?\"")
+                        .matcher(json).find();
             } catch (IOException e) {
                 throw new IllegalStateException("no pude leer .platform.json", e);
             }

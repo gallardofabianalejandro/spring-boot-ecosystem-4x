@@ -1,0 +1,16 @@
+{
+  "name": "e2e",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Pruebas de punta a punta (Playwright) de las pantallas web. No forman parte de mvn verify.",
+  "scripts": {
+    "install-browsers": "node node_modules/@playwright/test/cli.js install chromium",
+    "test": "node node_modules/@playwright/test/cli.js test",
+    "test:headed": "node node_modules/@playwright/test/cli.js test --headed",
+    "report": "node node_modules/@playwright/test/cli.js show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11"
+  }
+}

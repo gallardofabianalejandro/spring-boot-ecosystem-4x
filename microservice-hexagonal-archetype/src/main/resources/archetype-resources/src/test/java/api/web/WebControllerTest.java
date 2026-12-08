@@ -86,9 +86,12 @@ class WebControllerTest {
         when(createUseCase.create(org.mockito.ArgumentMatchers.any(SampleItemData.class)))
                 .thenReturn(new SampleItem(UUID.randomUUID(), "nuevo", null, 0, BigDecimal.ZERO));
 
-        mockMvc.perform(post("/dashboard/items").param("name", "nuevo").with(csrf()))
+        var result = mockMvc.perform(post("/dashboard/items").param("name", "nuevo").with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("nuevo")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("nuevo")))
+                .andReturn();
+
+        ModelTypeAssertions.assertNoDomainTypes(result);
     }
 
     @Test

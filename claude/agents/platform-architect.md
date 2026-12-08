@@ -215,7 +215,7 @@ configurable; Render inyecta `PORT`, ya soportado) y producción en K8s con kust
 
 Después de generar (el esqueleto trae un demo `SampleItem` — hexagonal
 completo domain/application/infrastructure/api; con `-DincludeSample=false` nace sin él y la primera
-entidad se crea con `task new_entity`):
+entidad se crea con `task new_entity`; con `web-ui`, `--ui=thymeleaf` genera además sus pantallas y su spec e2e):
 
 1. **Reemplazar el demo por la entidad real** de la Tanda 1: renombrar/crear
    `domain/model/<Entidad>.java` (record), `domain/port/in/*UseCase.java`,

@@ -28,6 +28,22 @@ el ejemplo** una vez que el primer caso de uso real esté andando.
 Este servicio se generó sin CRUD de ejemplo (`includeSample=false`): creá la primera entidad con `task new_entity` (ver más abajo).
 #end
 
+#set( $webCaps = ",${capabilities}," )
+#if( $webCaps.contains(",web-ui,") )
+${symbol_pound}${symbol_pound} Pantallas y pruebas e2e
+
+- `task new_entity -- Alumno nombre:String edad:Integer --ui=thymeleaf` genera el CRUD y sus pantallas en `/alumnos`
+  (listado, formulario y detalle), con el enlace en el menu, pruebas `@WebMvcTest` y `e2e/tests/alumno.spec.ts`.
+- Las pantallas salen de `maquetas/thymeleaf/`: editarlas cambia las que se generen despues (ver su `README.md`).
+- `api.web` no usa `domain.model` (lo verifica `ArchitectureTest`): usa DTOs de vista y formulario.
+- Limites: sin relaciones ni filtros; un `Boolean?` se guarda como `false` si no se marca; las fechas con hora se
+  editan en UTC y con precision de segundos.
+- Pruebas de punta a punta (Playwright, no forman parte de `mvn verify`): `task e2e_install` una vez y `task e2e`
+  (sin Task: `cd e2e && npm ci && npm run install-browsers && npm test`). Levanta la app con el perfil `local` en el
+  puerto 8089. Con `persistence` u otra infraestructura hace falta Docker (usa `compose.yml`; los contenedores quedan
+  levantados), o `DB_URL` apuntando a una base propia. `BASE_URL` prueba una instancia ya levantada.
+
+#end
 ${symbol_pound}${symbol_pound} Arrancar
 
 ```bash

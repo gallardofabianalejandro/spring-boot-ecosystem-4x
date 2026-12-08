@@ -63,5 +63,8 @@ jobs:
       - name: Comprobar los fallos esperados de includeSample (valor invalido, marcadores ausentes)
         run: python3 tools/smoke_archetype.py --skip-install --check-negative
 
+      - name: Pantallas desde maquetas (new_entity --ui=thymeleaf) y estructura e2e de web-ui
+        run: python3 tools/smoke_archetype.py --skip-install --check-ui
+
       - name: Generar un servicio por modulos y verificarlo
         run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules

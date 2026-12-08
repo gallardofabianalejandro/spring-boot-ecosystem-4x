@@ -29,6 +29,8 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.2 / Java 25
    `includeSample` (`true` por defecto, el modo interactivo lo pregunta): con `-DincludeSample=false` el servicio nace sin el CRUD de
    ejemplo `SampleItem` (ni su pantalla Items, ni su e2e), compila y pasa `mvn verify`; la primera entidad se crea con `task new_entity`.
    Ver SDD-009.
+   Con `web-ui`, `task new_entity -- Alumno nombre:String --ui=thymeleaf` genera además las pantallas (listado, formulario y
+   detalle) desde `maquetas/thymeleaf/` del servicio, y el servicio trae una suite Playwright (`task e2e`). Ver SDD-010.
 4. **Con Claude Code** (entrevista guiada, agente `platform-architect` y `/new-service`):
    ```bash
    bash claude/install.sh      # copia agente y comando a ~/.claude; repetir tras cada git pull
