@@ -22,6 +22,7 @@ entidad concreta declare `@Entity` y listeners hereden de `AuditingEntityListene
 | `app.infra.persistence.enabled` | boolean | `true` | Apaga todo el starter |
 | `app.infra.persistence.auditing-enabled` | boolean | `true` | `@EnableJpaAuditing` + `AuditorAware` default |
 | `app.infra.persistence.idempotency.enabled` | boolean | `false` | Activa `JdbcIdempotencyStore` — opt-in explícito |
+| `app.infra.persistence.idempotency.table-name` | String | `idempotency_keys` | Tabla del store, con schema opcional (`ordering.idempotency_keys`) — para apps con un schema por módulo |
 
 ## Migración requerida para `JdbcIdempotencyStore`
 

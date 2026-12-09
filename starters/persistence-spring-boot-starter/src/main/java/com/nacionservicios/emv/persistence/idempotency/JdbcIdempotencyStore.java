@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -28,29 +29,43 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public class JdbcIdempotencyStore implements IdempotencyStore {
 
-    private static final String SELECT_SQL = "SELECT status, expires_at FROM idempotency_keys WHERE key = ?";
-    // Una sola sentencia: inserta, o reclama la fila si no está COMPLETED y ya venció. Filas afectadas: 1 = ganó, 0 =
-    // perdió.
-    private static final String ACQUIRE_SQL = """
-            INSERT INTO idempotency_keys (key, status, expires_at) VALUES (?, ?, ?)
-            ON CONFLICT (key) DO UPDATE SET status = EXCLUDED.status, expires_at = EXCLUDED.expires_at
-            WHERE idempotency_keys.status <> ? AND idempotency_keys.expires_at <= ?
-            """;
-    private static final String UPDATE_SQL = "UPDATE idempotency_keys SET status = ?, expires_at = ? WHERE key = ?";
-    private static final String DELETE_SQL = "DELETE FROM idempotency_keys WHERE key = ?";
+    private static final String DEFAULT_TABLE = "idempotency_keys";
+    private static final Pattern TABLE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?");
     private static final Duration COMPLETED_RETENTION = Duration.ofDays(365);
 
     private final JdbcTemplate jdbcTemplate;
+    private final String selectSql;
+    private final String acquireSql;
+    private final String updateSql;
+    private final String deleteSql;
 
     public JdbcIdempotencyStore(JdbcTemplate jdbcTemplate) {
+        this(jdbcTemplate, DEFAULT_TABLE);
+    }
+
+    /**
+     * @param tableName tabla, con schema opcional ({@code ordering.idempotency_keys}). Se concatena en el SQL, por
+     *     eso solo se aceptan identificadores simples.
+     */
+    public JdbcIdempotencyStore(JdbcTemplate jdbcTemplate, String tableName) {
+        if (!TABLE_NAME.matcher(tableName).matches()) {
+            throw new IllegalArgumentException("Nombre de tabla invalido para el store de idempotencia: " + tableName);
+        }
         this.jdbcTemplate = jdbcTemplate;
+        this.selectSql = "SELECT status, expires_at FROM " + tableName + " WHERE key = ?";
+        // Una sola sentencia: inserta, o reclama la fila si no esta COMPLETED y ya vencio. 1 fila afectada = gano.
+        this.acquireSql = "INSERT INTO " + tableName + " AS k (key, status, expires_at) VALUES (?, ?, ?) "
+                + "ON CONFLICT (key) DO UPDATE SET status = EXCLUDED.status, expires_at = EXCLUDED.expires_at "
+                + "WHERE k.status <> ? AND k.expires_at <= ?";
+        this.updateSql = "UPDATE " + tableName + " SET status = ?, expires_at = ? WHERE key = ?";
+        this.deleteSql = "DELETE FROM " + tableName + " WHERE key = ?";
     }
 
     @Override
     public boolean tryAcquire(String idempotencyKey, Duration ttl) {
         Instant now = Instant.now();
         int affected = jdbcTemplate.update(
-                ACQUIRE_SQL,
+                acquireSql,
                 idempotencyKey,
                 IdempotencyStatus.IN_PROGRESS.name(),
                 Timestamp.from(now.plus(ttl)),
@@ -62,7 +77,7 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
     @Override
     public void markCompleted(String idempotencyKey) {
         jdbcTemplate.update(
-                UPDATE_SQL,
+                updateSql,
                 IdempotencyStatus.COMPLETED.name(),
                 Timestamp.from(Instant.now().plus(COMPLETED_RETENTION)),
                 idempotencyKey);
@@ -70,7 +85,7 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
 
     @Override
     public void release(String idempotencyKey) {
-        jdbcTemplate.update(DELETE_SQL, idempotencyKey);
+        jdbcTemplate.update(deleteSql, idempotencyKey);
     }
 
     @Override
@@ -80,7 +95,7 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
 
     private Optional<Row> findRow(String idempotencyKey) {
         return jdbcTemplate.query(
-                SELECT_SQL,
+                selectSql,
                 rs -> rs.next()
                         ? Optional.of(new Row(
                                 rs.getString("status"),

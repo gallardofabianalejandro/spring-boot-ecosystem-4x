@@ -444,7 +444,7 @@ if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
 
 // Organizacion por modulos (capacidad modules): <paquete>/<modulo>/<capa>. Sin ella queda por capas.
 if (!caps.contains(",modules,")) {
-    ["ModularityTest.java", "ModuleTablesTest.java"].each { removePath(dir.resolve("src/test/java/${pkg}/${it}").toFile()) }
+    ["ModularityTest.java", "ModuleTablesTest.java", "ModuleBoundariesTest.java"].each { removePath(dir.resolve("src/test/java/${pkg}/${it}").toFile()) }
     removePath(dir.resolve("tools/Scaffold.java").toFile())
     return
 }

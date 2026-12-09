@@ -16,7 +16,8 @@ public record PersistenceProperties(
 ) {
 
     public record Idempotency(
-            @DefaultValue("false") boolean enabled
+            @DefaultValue("false") boolean enabled,
+            @DefaultValue("idempotency_keys") String tableName
     ) {
     }
 }

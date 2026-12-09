@@ -154,7 +154,7 @@ tasks:
   arch_check:
     desc: "Verifica capas y limites entre modulos, sin IA (task verify tambien los corre)"
     cmds:
-      - '{{.MVN}} -B -ntp test -Dtest="ArchitectureTest,ModularityTest,ModuleTablesTest,NullMarkedPackagesTest" -Dsurefire.failIfNoSpecifiedTests=false -Dskip.frontend=true'
+      - '{{.MVN}} -B -ntp test -Dtest="ArchitectureTest,ModularityTest,ModuleTablesTest,ModuleBoundariesTest,NullMarkedPackagesTest" -Dsurefire.failIfNoSpecifiedTests=false -Dskip.frontend=true'
 
   arch_review:
     desc: "Analisis de diseno con el agente arch-reviewer (requiere Claude Code y consume tokens)"

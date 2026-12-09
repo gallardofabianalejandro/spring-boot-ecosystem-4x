@@ -42,8 +42,10 @@ public class PersistenceAutoConfiguration {
     @ConditionalOnClass(JdbcTemplate.class)
     @ConditionalOnMissingBean(IdempotencyStore.class)
     @ConditionalOnProperty(prefix = "app.infra.persistence.idempotency", name = "enabled", havingValue = "true")
-    public IdempotencyStore jdbcIdempotencyStore(JdbcTemplate jdbcTemplate) {
-        return new JdbcIdempotencyStore(jdbcTemplate);
+    public IdempotencyStore jdbcIdempotencyStore(
+            JdbcTemplate jdbcTemplate,
+            @Value("${app.infra.persistence.idempotency.table-name:idempotency_keys}") String tableName) {
+        return new JdbcIdempotencyStore(jdbcTemplate, tableName);
     }
 
     @Configuration(proxyBeanMethods = false)
