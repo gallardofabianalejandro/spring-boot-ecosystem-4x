@@ -74,6 +74,23 @@ class PersistenceAutoConfigurationTest {
     }
 
     @Test
+    void jdbcIdempotencyStore_whenCoreAutoConfigAlsoPresent_thenJdbcWinsOverInMemory() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(
+                        com.nacionservicios.emv.core.autoconfigure.CoreAutoConfiguration.class,
+                        PersistenceAutoConfiguration.class))
+                .withUserConfiguration(JdbcTemplateConfig.class)
+                .withPropertyValues(
+                        "app.infra.persistence.auditing-enabled=false",
+                        "app.infra.persistence.idempotency.enabled=true")
+                .run(context -> {
+                    assertThat(context).hasSingleBean(IdempotencyStore.class);
+                    assertThat(context.getBean(IdempotencyStore.class))
+                            .isInstanceOf(com.nacionservicios.emv.persistence.idempotency.JdbcIdempotencyStore.class);
+                });
+    }
+
+    @Test
     void jdbcIdempotencyStore_whenUserBeanPresent_thenBacksOff() {
         contextRunner
                 .withUserConfiguration(JdbcTemplateConfig.class, CustomIdempotencyStoreConfig.class)
