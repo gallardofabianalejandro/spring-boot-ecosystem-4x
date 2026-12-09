@@ -7,6 +7,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.enofex.taikai.Taikai;
 import com.enofex.taikai.java.ImportsConfigurer;
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -26,14 +27,15 @@ class ArchitectureTest {
             .that()
             .resideInAPackage("..domain..")
             .should()
-            .dependOnClassesThat()
-            .resideInAnyPackage(
-                    "..application..",
-                    "..infrastructure..",
-                    "..api..",
-                    "org.springframework..",
-                    "jakarta.persistence..",
-                    "lombok..");
+            .dependOnClassesThat(JavaClass.Predicates.resideInAnyPackage(
+                            "..application..",
+                            "..infrastructure..",
+                            "..api..",
+                            "org.springframework..",
+                            "jakarta.persistence..",
+                            "lombok..")
+                    .and(DescribedPredicate.not(JavaClass.Predicates.resideInAPackage("org.springframework.modulith.."))))
+            .because("el dominio solo conoce las anotaciones de limites de Modulith (@NamedInterface, @ApplicationModule)");
 
     @ArchTest
     static final ArchRule applicationOnlyDependsOnDomain = noClasses()
