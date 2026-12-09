@@ -22,7 +22,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * {@code @Configuration} anidada, condicionada por separado — permite apagar
  * solo la auditoria sin perder el {@link IdempotencyStore} JDBC.
  */
-@AutoConfiguration(afterName = "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration")
+@AutoConfiguration(
+        afterName = "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration",
+        // Antes que el core: su IdempotencyStore en memoria se registra solo si no hay otro, asi que el JDBC (opt-in)
+        // tiene que estar definido primero o nunca gana.
+        beforeName = "com.nacionservicios.emv.core.autoconfigure.CoreAutoConfiguration")
 @EnableConfigurationProperties(PersistenceProperties.class)
 @ConditionalOnClass(EntityManagerFactory.class)
 @ConditionalOnProperty(prefix = "app.infra.persistence", name = "enabled", matchIfMissing = true)
