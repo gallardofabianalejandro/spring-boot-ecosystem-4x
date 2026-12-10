@@ -55,7 +55,7 @@ services:
     environment: *api-env
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.29-alpine
     ports:
       - "8088:80"
     volumes:
