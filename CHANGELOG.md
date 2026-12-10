@@ -25,13 +25,6 @@ Todos los cambios relevantes del ecosistema. Se genera con `python tools/release
 - docs(specs): SDD-009 archetype sin ejemplo y SDD-010 maquetas a pantallas (borradores)
 - chore(deps): update dependency prettier to v3.10.2
 
-## [2.7.0] - 2026-12-08
-
-### Novedades
-- archetype: new_entity --ui=thymeleaf genera pantallas desde maquetas/thymeleaf (SDD-010 fase 1), con DTOs de vista, pruebas y menu
-- archetype: suite e2e Playwright para servicios con web-ui, y un spec por cada entidad con pantalla
-- archetype: regla ArchUnit en web-ui, api.web no depende de domain.model
-
 ## [2.5.1] - 2026-12-05
 
 ### Otros cambios
