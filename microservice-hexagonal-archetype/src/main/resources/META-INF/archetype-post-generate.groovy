@@ -455,6 +455,19 @@ if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V3__create_event_publication.sql").toFile())
 }
 
+// Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
+if (caps.contains(",scale-local,")) {
+    if (!caps.contains(",persistence,")) {
+        throw new IllegalStateException("scale-local requiere persistence: sin base cada instancia tendria sus propios datos")
+    }
+    if (caps.contains(",kafka,") || caps.contains(",oidc-auth,")) {
+        throw new IllegalStateException("scale-local todavia no admite kafka ni oidc-auth: anuncian direcciones localhost")
+    }
+} else {
+    removePath(dir.resolve("compose.scale.yml").toFile())
+    removePath(dir.resolve("scale").toFile())
+}
+
 // Organizacion por modulos (capacidad modules): <paquete>/<modulo>/<capa>. Sin ella queda por capas.
 if (!caps.contains(",module-schemas,")) {
     removePath(dir.resolve("src/test/java/${pkg}/ModuleSchemasTest.java").toFile())
@@ -575,17 +588,4 @@ if (caps.contains(",module-schemas,")) {
             found.delete()
         }
     }
-}
-
-// Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
-if (caps.contains(",scale-local,")) {
-    if (!caps.contains(",persistence,")) {
-        throw new IllegalStateException("scale-local requiere persistence: sin base cada instancia tendria sus propios datos")
-    }
-    if (caps.contains(",kafka,") || caps.contains(",oidc-auth,")) {
-        throw new IllegalStateException("scale-local todavia no admite kafka ni oidc-auth: anuncian direcciones localhost")
-    }
-} else {
-    removePath(dir.resolve("compose.scale.yml").toFile())
-    removePath(dir.resolve("scale").toFile())
 }
