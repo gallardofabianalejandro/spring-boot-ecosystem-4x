@@ -45,6 +45,9 @@ MATRIX = [
      ("true",)),
     ("scale-local", "core,errors,security,jwt,persistence,jwt-auth,redis,mail,scale-local", ("true",)),
     ("scale-local-web", "core,errors,security,persistence,web-ui,mongo,jms,scale-local", ("false",)),
+    # La combinacion del lab eShop: todo junto.
+    ("lab-eshop", "core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,spa,redis,modules,"
+     "module-schemas,new-entity-tool,scale-local", ("true", "false")),
 ]
 NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
 # Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
