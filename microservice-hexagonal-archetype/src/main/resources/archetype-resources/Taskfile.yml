@@ -213,6 +213,25 @@ tasks:
       - "{{.MVN}} -B spring-boot:run -Dspring-boot.run.profiles=local,grafana-cloud"
 
 #end
+#set( $scaleCaps = ",${capabilities}," )
+#if( $scaleCaps.contains(",scale-local,") )
+  scale_up:
+    desc: "Escalado en local: nginx + 2 instancias en http://localhost:8088. LB=round-robin|least-conn|ip-hash|ponderado|hash"
+    cmds:
+      - "{{.MVN}} -B -DskipTests package jib:dockerBuild -Djib.to.image=${artifactId}:local"
+      - docker compose -f compose.scale.yml up -d
+
+  load:
+    desc: "Carga con k6 contra scale_up. VUS=20 DURATION=60s LOAD_PATH=/actuator/health/readiness"
+    cmds:
+      - docker compose -f compose.scale.yml run --rm k6
+
+  scale_down:
+    desc: Baja el entorno de escalado y borra sus datos
+    cmds:
+      - docker compose -f compose.scale.yml --profile load down -v
+
+#end
   build_image:
     desc: Construye la imagen con Jib (IMAGE_NAME configurable)
     cmds:

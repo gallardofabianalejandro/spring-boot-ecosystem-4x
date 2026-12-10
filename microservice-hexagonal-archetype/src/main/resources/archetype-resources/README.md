@@ -51,6 +51,21 @@ ${symbol_pound}${symbol_pound} Convenciones HTTP
 - **Concurrencia:** el recurso con version responde `ETag` (`ETags.of(version)`, del starter de errores) y exige
   `If-Match` al modificar (`ETags.requireVersion`: 428 sin header, 400 si no es una version; el 412 es una excepcion propia).
 
+#set( $scaleDoc = ",${capabilities}," )
+#if( $scaleDoc.contains(",scale-local,") )
+${symbol_pound}${symbol_pound} Escalado en local
+
+`task scale_up` construye la imagen y levanta nginx con dos instancias en `http://localhost:8088`; `task load` corre k6
+(`scale/smoke.js`, a reemplazar por el recorrido real) y `task scale_down` baja todo. `LB=` elige el reparto
+(`scale/nginx/upstream-*.conf`) y `API_CPUS=` la CPU por instancia. Antes: `task local-down`, usan los mismos puertos.
+
+- Las instancias no pueden guardar estado en memoria: sesion, cache y colas van a la base, Redis o el broker.
+- Tareas programadas: correrian en las dos instancias; usar un lock distribuido.
+#if( $scaleDoc.contains(",web-ui,") )
+- La web usa sesion en memoria: el reparto por defecto es `ip-hash` (sesion pegajosa). Para repartir libre, mover la sesion a Redis.
+#end
+
+#end
 ${symbol_pound}${symbol_pound} Arrancar
 
 ```bash
