@@ -4,7 +4,7 @@ version: '3'
 
 vars:
   MVN: '{{if eq OS "windows"}}mvn.cmd{{else}}mvn{{end}}'
-#if( $caps.contains(",spa,") )
+#if( $caps.contains(",spa,") || $caps.contains(",web-ui,") )
   NPM: '{{if eq OS "windows"}}npm.cmd{{else}}npm{{end}}'
 #end
   IMAGE_NAME: '{{default "gallardofabian/${artifactId}" .IMAGE_NAME}}'
@@ -286,8 +286,39 @@ tasks:
       - "{{.NPM}} run report"
 
 #end
+#if( $caps.contains(",web-ui,") )
+  setup:
+    desc: "Primera vez en una maquina: instala las pruebas e2e y revisa las herramientas"
+    deps: [e2e_install]
+    cmds:
+      - task: doctor
+
+  e2e_install:
+    desc: Instala Playwright y Chromium para las pruebas de punta a punta (una vez; descarga cientos de MB)
+    dir: e2e
+    cmds:
+      - "{{.NPM}} ci"
+      - "{{.NPM}} run install-browsers"
+
+  e2e:
+    desc: "Pruebas de punta a punta: levanta la app en el puerto 8089 (BASE_URL usa una ya levantada)"
+    dir: e2e
+    cmds:
+      - "{{.NPM}} test"
+
+  e2e_report:
+    desc: Abre el reporte HTML de la ultima corrida de e2e en el navegador (Ctrl+C para cerrarlo)
+    dir: e2e
+    cmds:
+      - "{{.NPM}} run report"
+
+#end
   new_entity:
+#if( $caps.contains(",web-ui,") )
+    desc: "Genera un CRUD completo (--ui=thymeleaf suma las pantallas). Ej: task new_entity -- Alumno nombre:String --ui=thymeleaf"
+#else
     desc: "Genera un CRUD completo. Ej: task new_entity -- Alumno nombre:String edad:Integer email:String?"
+#end
     cmds:
       - java tools/NewEntity.java {{.CLI_ARGS}}
 
@@ -336,7 +367,7 @@ tasks:
       - java -version
       - "{{.MVN}} -v"
       - docker --version
-#if( $caps.contains(",spa,") )
+#if( $caps.contains(",spa,") || $caps.contains(",web-ui,") )
       - node --version
 #end
 

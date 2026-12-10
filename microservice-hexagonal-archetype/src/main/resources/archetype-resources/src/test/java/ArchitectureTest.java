@@ -52,6 +52,17 @@ class ArchitectureTest {
             .should()
             .resideOutsideOfPackage("..infrastructure.persistence..");
 
+#if( $caps.contains(",web-ui,") )
+    // Las pantallas trabajan con DTOs de vista: el modelo de dominio no llega a api.web.
+    @ArchTest
+    static final ArchRule screensDoNotUseDomainModel = noClasses()
+            .that()
+            .resideInAPackage("..api.web..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..domain.model..");
+
+#end
     @ArchTest
     static final ArchRule restControllersLiveInApi = classes()
             .that()

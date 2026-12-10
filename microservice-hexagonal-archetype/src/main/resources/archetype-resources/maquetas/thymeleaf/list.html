@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('{{Entity}}')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1>{{Entity}}</h1>
+    <p><a role="button" th:href="@{/{{path}}/new}">Nuevo</a></p>
+    <div id="listado">
+        <p th:if="${items.isEmpty()}">Todavía no hay {{entities}}.</p>
+        <figure th:unless="${items.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <!--@fields-->
+                    <th>{{field.label}}</th>
+                    <!--@/fields-->
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${items}">
+                    <!--@fields-->
+                    <td th:text="${item.{{field.name}}}"></td>
+                    <!--@/fields-->
+                    <td>
+                        <a th:href="@{/{{path}}/{id}(id=${item.id})}">Ver</a>
+                        <a th:href="@{/{{path}}/{id}/edit(id=${item.id})}">Editar</a>
+                        <form method="post" th:action="@{/{{path}}/{id}/delete(id=${item.id},page=${page})}"
+                              th:attr="hx-post=@{/{{path}}/{id}/delete(id=${item.id},page=${page})}"
+                              hx-target="#listado" hx-select="#listado" hx-swap="outerHTML"
+                              hx-confirm="¿Borrar este registro?">
+                            <button type="submit" class="secondary">Borrar</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </figure>
+        <nav th:if="${totalPages > 1}">
+            <ul><li><a th:if="${page > 0}" th:href="@{/{{path}}(page=${page - 1})}">Anterior</a></li></ul>
+            <ul><li>Página <span th:text="${page + 1}">1</span> de <span th:text="${totalPages}">1</span></li></ul>
+            <ul><li><a th:if="${page + 1 < totalPages}" th:href="@{/{{path}}(page=${page + 1})}">Siguiente</a></li></ul>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

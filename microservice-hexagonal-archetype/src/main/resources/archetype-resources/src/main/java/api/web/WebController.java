@@ -1,9 +1,9 @@
 package ${package}.api.web;
 
 #if( $includeSample == "true" )
+import ${package}.api.request.SampleItemRequest;
 import ${package}.api.response.SampleItemResponse;
 import ${package}.application.dto.SampleItemDto;
-import ${package}.domain.model.SampleItemData;
 import ${package}.domain.port.in.CreateSampleItemUseCase;
 import java.math.BigDecimal;
 #end
@@ -51,7 +51,7 @@ public class WebController {
             model.addAttribute("error", "El nombre es obligatorio");
             return "dashboard :: created";
         }
-        var item = createUseCase.create(new SampleItemData(name, null, 0, BigDecimal.ZERO));
+        var item = createUseCase.create(new SampleItemRequest(name, "", 0, BigDecimal.ZERO).toData());
         model.addAttribute("item", SampleItemResponse.from(SampleItemDto.from(item)));
         return "dashboard :: created";
     }

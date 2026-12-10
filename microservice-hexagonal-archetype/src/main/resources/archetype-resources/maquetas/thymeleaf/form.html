@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('{{Entity}}')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main class="container">
+    <h1 th:text="${id == null ? 'Nuevo' : 'Editar'} + ' {{Entity}}'">{{Entity}}</h1>
+    <form method="post" th:action="${id == null} ? @{/{{path}}} : @{/{{path}}/{id}(id=${id})}" th:object="${form}">
+        <!--@fields-->
+        <label>{{field.label}} {{field.input}}</label>
+        <small th:if="${#fields.hasErrors('{{field.name}}')}" th:errors="*{{{field.name}}}"></small>
+        <!--@/fields-->
+        <button type="submit">Guardar</button>
+    </form>
+    <p><a th:href="@{/{{path}}}">Volver al listado</a></p>
+</main>
+</body>
+</html>

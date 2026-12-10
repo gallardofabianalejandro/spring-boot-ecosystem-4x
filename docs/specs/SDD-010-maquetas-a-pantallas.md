@@ -1,6 +1,6 @@
 # SDD-010 - De maquetas a pantallas: carpeta `maquetas/<front>` y `new_entity --ui` (2026-12-07)
 
-Estado: APROBADO para implementar solo la fase 1 (2026-12-07). Confirmado por el usuario: la carpeta `maquetas/<front>/` propuesta es correcta ("cualquier cosa la modificamos"). Las preguntas abiertas siguen con la recomendacion del documento. Rev. 2 con la aclaracion del usuario. Continua SDD-005 (generador de entidades), SDD-002 (web-ui), SDD-006 (modos de auth), SDD-004 y SDD-007 (spa Angular). Solo especificacion: no hay codigo, ni cambios en `catalog.json` ni en el archetype.
+Estado: APROBADO para implementar solo la fase 1 (2026-12-07). Confirmado por el usuario: la carpeta `maquetas/<front>/` propuesta es correcta ("cualquier cosa la modificamos"). Las preguntas abiertas siguen con la recomendacion del documento. Rev. 2 con la aclaracion del usuario. Continua SDD-005 (generador de entidades), SDD-002 (web-ui), SDD-006 (modos de auth), SDD-004 y SDD-007 (spa Angular). Fase 1 implementada en 2.7.0 (2026-12-08), con la ampliacion de la seccion 12; las fases 2 y 3 siguen sin implementar.
 
 ## 1. Objetivo
 Al crear un CRUD con `new_entity`, que se pueda generar tambien su pantalla funcional en el front que use el servicio, tomando como plantilla una maqueta base que vive en una carpeta organizada por front.
@@ -118,3 +118,18 @@ Es generacion de archivos, sin estado ni procesos. Idempotencia: valida todo pri
 - `simplicity-architect` y `adr-engineer`: revision antes de aprobar (el recorte por fases, la plantilla con placeholders frente a un descriptor, y si la regla `api.web` sin `domain.model` merece ADR).
 - `java-testing-engineer` (RED) y `spring-boot-engineer` (GREEN) solo para la fase 1, tras aprobacion.
 - `diagram-engineer`: opcional, flujo `new_entity --ui` -> validacion -> archivos.
+
+## 12. Ampliacion (2026-12-08): suite e2e Playwright para `web-ui`
+Pedida al implementar la fase 1; no estaba en la rev. 2.
+- Todo servicio con `web-ui` trae `e2e/` (aparte de la suite Angular de SDD-008, que no cambia): `acceso.spec.ts` siempre y `ejemplo.spec.ts` solo con `includeSample=true` (el ejemplo solo tiene pantalla de alta en el panel).
+- `new_entity --ui=thymeleaf` suma `e2e/tests/{entidad}.spec.ts`. Si el servicio ya no tiene `e2e/tests/support.ts`, avisa y no lo genera.
+- `playwright.config.ts` levanta `mvn -q spring-boot:run` con perfil `local` en el puerto 8089. Lee `.platform.json`: sin infraestructura apaga docker compose; con `persistence`, `redis`, `mongo`, `kafka`, `jms` o `mail` lo deja encendido (requiere Docker), salvo que se defina `DB_URL`. Con `BASE_URL` no levanta nada.
+- Con `web-ui-users` y `web-ui-hybrid` las pruebas registran su usuario (el registro solo existe en `local`); contra otro ambiente usar `E2E_USER` y `E2E_PASSWORD`.
+- No se genera workflow de GitHub para esta suite ni forma parte de `mvn verify`.
+
+## 13. Decisiones tomadas al implementar la fase 1
+- Menu: en vez de un fragmento por archivo, cada entidad aporta un bean `NavEntry` que `NavigationAdvice` pone en el modelo; el layout lo recorre en un hueco fijo. Agregar entidades no edita archivos existentes.
+- Borrado con HTMX usando `hx-select` sobre la pagina completa: el controller no tiene codigo especifico de fragmentos y funciona sin JavaScript.
+- `api.web` no puede usar `domain.model`: el alta pasa por `{Entidad}Request` y el listado por `{Entidad}PageDto` (nuevo, en `application/dto`). El `WebController` del ejemplo se ajusto para cumplir la regla (pregunta 6).
+- `NewEntity.java` valida el front y delega en `tools/NewEntityUi.java`, que solo existe con `web-ui`.
+- Limites: un `Boolean?` se guarda como `false` si no se marca; las fechas con hora se editan en UTC y con precision de segundos.

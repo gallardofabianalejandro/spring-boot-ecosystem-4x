@@ -41,6 +41,29 @@ class Commands(unittest.TestCase):
         self.assertIn("tools/NewEntity.java", cmd)
         self.assertTrue(any(":" in arg for arg in cmd[2:]))
 
+    def test_newEntityCmd_whenUi_thenFlagGoesLast(self):
+        cmd = sa.new_entity_cmd(["Curso", "titulo:String"], "thymeleaf")
+        self.assertEqual(["java", "tools/NewEntity.java", "Curso", "titulo:String", "--ui=thymeleaf"], cmd)
+
+    def test_newEntityCmd_whenNoUi_thenNoFlag(self):
+        self.assertFalse(any(arg.startswith("--ui") for arg in sa.new_entity_cmd()))
+
+    def test_uiEntityFields_whenCombined_thenCoverTheEightTypesAndOptionals(self):
+        types = {field.split(":")[1].rstrip("?") for field in sa.UI_ENTITY_FIELDS[1:]}
+        self.assertEqual({"String", "Integer", "Long", "BigDecimal", "Boolean", "LocalDate", "Instant", "UUID"}, types)
+        self.assertTrue(any(field.endswith("?") for field in sa.UI_ENTITY_FIELDS))
+
+    def test_treeSnapshot_whenFileChanges_thenDiffersAndIgnoresTarget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "target").mkdir()
+            (root / "a.txt").write_text("1", encoding="utf-8")
+            first = sa.tree_snapshot(root)
+            (root / "target" / "x").write_text("ruido", encoding="utf-8")
+            self.assertEqual(first, sa.tree_snapshot(root))
+            (root / "a.txt").write_text("2", encoding="utf-8")
+            self.assertNotEqual(first, sa.tree_snapshot(root))
+
     def test_verifyCmd_whenLocalRepo_thenIsolated(self):
         self.assertEqual(["mvn", "-B", "-ntp", "-Dmaven.repo.local=/x/m2", "verify"], sa.verify_cmd("mvn", "/x/m2"))
 

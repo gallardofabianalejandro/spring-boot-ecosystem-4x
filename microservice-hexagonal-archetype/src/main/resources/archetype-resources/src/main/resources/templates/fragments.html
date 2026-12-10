@@ -13,6 +13,7 @@
     <ul>
         <li><a th:href="@{/}">Inicio</a></li>
         <li><a th:href="@{/dashboard}">Panel</a></li>
+        <li th:each="entrada : ${navEntidades}"><a th:href="@{${entrada.path()}}" th:text="${entrada.label()}">Entidad</a></li>
     </ul>
 </nav>
 </body>
