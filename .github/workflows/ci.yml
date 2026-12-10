@@ -68,3 +68,6 @@ jobs:
 
       - name: Generar un servicio por modulos y verificarlo
         run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules,module-schemas,redis --then-new-entity
+
+      - name: Escalado en local (scale-local) sobre la variante web con Mongo y RabbitMQ
+        run: python3 tools/smoke_archetype.py --skip-install --include-sample false --capabilities core,errors,security,persistence,web-ui,mongo,jms,scale-local
