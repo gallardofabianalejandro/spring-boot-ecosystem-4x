@@ -2,6 +2,29 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.6.0] - 2026-12-10
+
+### Novedades
+- starters: ETags e If-Match en errores y cookie de refresh en jwt
+- archetype: opcion module-schemas y cache que no tumba la API
+- modules: ModuleBoundariesTest, regla de dominio con Modulith y tabla configurable del IdempotencyStore JDBC; SDD-013
+- persistence: el IdempotencyStore JDBC gana al del core; SDD-011/012 y ADR-008..012
+- archetype: pantallas desde maquetas con new_entity --ui=thymeleaf y e2e para web-ui (SDD-010 fase 1, 2.7.0)
+- archetype: flag includeSample para generar sin el CRUD de ejemplo (SDD-009, 2.6.0)
+
+### Correcciones
+- deps: update dependency com.google.cloud:libraries-bom to v26.95.0
+
+### Otros cambios
+- docs(labs): module-schemas y diagramas por cambio de arquitectura
+- chore(deps): update node.js to v26.15.0
+- chore(deps): update template-npm to v5.3.1
+- chore(deps): update dependency io.github.git-commit-id:git-commit-id-maven-plugin to v10.0.2
+- docs(specs): SDD-009 y SDD-010 aprobados (flag includeSample y carpeta maquetas)
+- docs(specs): SDD-010 rev. 2, maquetas por front validadas por new_entity
+- docs(specs): SDD-009 archetype sin ejemplo y SDD-010 maquetas a pantallas (borradores)
+- chore(deps): update dependency prettier to v3.10.2
+
 ## [2.7.0] - 2026-12-08
 
 ### Novedades
