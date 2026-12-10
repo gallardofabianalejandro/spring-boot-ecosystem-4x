@@ -134,19 +134,27 @@ def _capture(cmd, cwd):
     return done.returncode, done.stdout + done.stderr
 
 
+def scale_images(compose_text):
+    """Imagenes de nginx y k6 que entrega el compose generado (Renovate las actualiza ahi)."""
+    return tuple(re.search(rf"image:\s*({name}:\S+)", compose_text).group(1) for name in ("nginx", "grafana/k6"))
+
+
 def check_scale(service):
-    """SDD-014: el compose de escalado es valido y nginx acepta cada reparto. Sin Docker se omite."""
-    if not (service / "compose.scale.yml").exists() or shutil.which("docker") is None:
+    """SDD-014: compose valido, nginx acepta cada reparto y k6 carga el escenario. Sin Docker se omite."""
+    compose = service / "compose.scale.yml"
+    if not compose.exists() or shutil.which("docker") is None:
         return True
     if _run(["docker", "compose", "-f", "compose.scale.yml", "--profile", "load", "config", "-q"], service):
         return False
-    nginx = (service / "scale" / "nginx").resolve()
+    nginx_image, k6_image = scale_images(compose.read_text(encoding="utf-8"))
+    scale = (service / "scale").resolve()
+    nginx = scale / "nginx"
     for upstream in sorted(nginx.glob("upstream-*.conf")):
         if _run(["docker", "run", "--rm", "--add-host", "api-1:127.0.0.1", "--add-host", "api-2:127.0.0.1",
                  "-v", f"{nginx / 'server.conf'}:/etc/nginx/conf.d/default.conf:ro",
-                 "-v", f"{upstream}:/etc/nginx/conf.d/upstream.conf:ro", "nginx:1.27-alpine", "nginx", "-t"], service):
+                 "-v", f"{upstream}:/etc/nginx/conf.d/upstream.conf:ro", nginx_image, "nginx", "-t"], service):
             return False
-    return True
+    return _run(["docker", "run", "--rm", "-v", f"{scale}:/scale:ro", k6_image, "inspect", "/scale/smoke.js"], service) == 0
 
 
 def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entity, workdir):
