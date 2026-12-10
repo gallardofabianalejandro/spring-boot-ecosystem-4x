@@ -43,6 +43,8 @@ MATRIX = [
     ("modules-persistence-jwt", "core,errors,security,jwt,persistence,jwt-auth,modules,new-entity-tool", ("false",)),
     ("module-schemas-redis", "core,errors,security,jwt,persistence,jwt-auth,redis,modules,module-schemas,new-entity-tool",
      ("true",)),
+    ("scale-local", "core,errors,security,jwt,persistence,jwt-auth,redis,mail,scale-local", ("true",)),
+    ("scale-local-web", "core,errors,security,persistence,web-ui,mongo,jms,scale-local", ("false",)),
 ]
 NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
 # Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
@@ -132,6 +134,21 @@ def _capture(cmd, cwd):
     return done.returncode, done.stdout + done.stderr
 
 
+def check_scale(service):
+    """SDD-014: el compose de escalado es valido y nginx acepta cada reparto. Sin Docker se omite."""
+    if not (service / "compose.scale.yml").exists() or shutil.which("docker") is None:
+        return True
+    if _run(["docker", "compose", "-f", "compose.scale.yml", "--profile", "load", "config", "-q"], service):
+        return False
+    nginx = (service / "scale" / "nginx").resolve()
+    for upstream in sorted(nginx.glob("upstream-*.conf")):
+        if _run(["docker", "run", "--rm", "--add-host", "api-1:127.0.0.1", "--add-host", "api-2:127.0.0.1",
+                 "-v", f"{nginx / 'server.conf'}:/etc/nginx/conf.d/default.conf:ro",
+                 "-v", f"{upstream}:/etc/nginx/conf.d/upstream.conf:ro", "nginx:1.27-alpine", "nginx", "-t"], service):
+            return False
+    return True
+
+
 def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entity, workdir):
     """Genera un servicio, busca residuos si no lleva ejemplo y corre `mvn verify` (y una entidad nueva si se pide)."""
     artifact = f"probe-{name}-{include_sample}".replace("_", "-")
@@ -139,6 +156,9 @@ def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entit
         print(f"ERROR [{name}/{include_sample}]: fallo la generacion del servicio", file=sys.stderr)
         return False
     service = pathlib.Path(workdir) / artifact
+    if not check_scale(service):
+        print(f"ERROR [{name}/{include_sample}]: el entorno de escalado no es valido", file=sys.stderr)
+        return False
     if include_sample == "false":
         residues = find_sample_residues(service)
         if residues:

@@ -66,6 +66,7 @@
                 <include>CLAUDE.md</include>
                 <include>Taskfile.yml</include>
                 <include>compose.yml</include>
+                <include>compose.scale.yml</include>
                 <include>render.yaml</include>
                 <include>skaffold.yaml</include>
                 <include>.platform.json</include>
@@ -115,6 +116,12 @@
         </fileSet>
         <fileSet filtered="false" packaged="false" encoding="UTF-8">
             <directory>e2e-web</directory>
+            <includes>
+                <include>**/*</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" packaged="false" encoding="UTF-8">
+            <directory>scale</directory>
             <includes>
                 <include>**/*</include>
             </includes>

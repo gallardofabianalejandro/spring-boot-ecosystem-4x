@@ -1014,6 +1014,30 @@
       "docs": "docs/specs/SDD-013-monolito-modular-cache-escalado.md"
     },
     {
+      "id": "scale-local",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "desarrollo",
+      "provides": [
+        "balanceador-nginx",
+        "prueba-de-carga-k6"
+      ],
+      "propertyPrefix": "",
+      "requiredConfig": [],
+      "requires": [
+        "persistence"
+      ],
+      "conflictsWith": [
+        "kafka",
+        "oidc-auth"
+      ],
+      "advisories": [
+        "solo para probar en local: dos instancias tras nginx, con failover y seis formas de reparto",
+        "con web-ui el reparto por defecto es ip-hash (la sesion vive en memoria)"
+      ],
+      "docs": "docs/specs/SDD-014-escalado-local.md"
+    },
+    {
       "id": "obs-cloud",
       "kind": "archetype-option",
       "status": "available",
