@@ -79,6 +79,9 @@ spring:
     redis:
       host: ${symbol_dollar}{REDIS_HOST:localhost}
       port: ${symbol_dollar}{REDIS_PORT:6379}
+      # La primera conexion en planes chicos puede tardar segundos.
+      timeout: ${symbol_dollar}{REDIS_TIMEOUT:5s}
+      connect-timeout: ${symbol_dollar}{REDIS_CONNECT_TIMEOUT:5s}
   cache:
     type: redis
     redis:

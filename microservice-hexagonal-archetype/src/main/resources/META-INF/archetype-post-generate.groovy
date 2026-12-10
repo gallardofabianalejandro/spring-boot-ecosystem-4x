@@ -261,6 +261,7 @@ if (!caps.contains(",redis,")) {
     [
         "src/main/java/${pkg}/infrastructure/config/CacheConfig.java",
         "src/test/java/${pkg}/RedisCacheIntegrationTest.java",
+        "src/test/java/${pkg}/infrastructure/config/CacheConfigTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
@@ -443,6 +444,12 @@ if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
 }
 
 // Organizacion por modulos (capacidad modules): <paquete>/<modulo>/<capa>. Sin ella queda por capas.
+if (!caps.contains(",module-schemas,")) {
+    removePath(dir.resolve("src/test/java/${pkg}/ModuleSchemasTest.java").toFile())
+} else if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
+    throw new IllegalStateException("module-schemas requiere modules y persistence")
+}
+
 if (!caps.contains(",modules,")) {
     ["ModularityTest.java", "ModuleTablesTest.java", "ModuleBoundariesTest.java"].each { removePath(dir.resolve("src/test/java/${pkg}/${it}").toFile()) }
     removePath(dir.resolve("tools/Scaffold.java").toFile())
@@ -531,3 +538,29 @@ package ${basePackage}.shared;
 
 import org.springframework.modulith.ApplicationModule;
 """.toString(), "UTF-8")
+
+// Un schema por modulo: SQL y @Table calificados, y cada migracion en db/migration/<modulo>.
+if (caps.contains(",module-schemas,")) {
+    def owners = [app_user: "identity", sample_item: "sampleitem"]
+    def sources = []
+    dir.resolve("src").toFile().eachFileRecurse { f -> if (f.file && (f.name.endsWith(".java") || f.name.endsWith(".sql"))) { sources << f } }
+    sources.each { f ->
+        def original = f.getText("UTF-8")
+        def text = original
+        owners.each { table, module ->
+            text = text.replace('@Table(name = "' + table + '")', '@Table(schema = "' + module + '", name = "' + table + '")')
+            text = text.replaceAll("(?i)\\b(from|into|update|join|table if not exists)(\\s+)" + table + "\\b", { all, verb, space -> "${verb}${space}${module}.${table}" })
+        }
+        if (text != original) { f.setText(text, "UTF-8") }
+    }
+    def migrations = dir.resolve("src/main/resources/db/migration")
+    owners.each { table, module ->
+        def found = migrations.toFile().listFiles()?.find { it.name ==~ ("V\\d+__create_" + table + "\\.sql") }
+        if (found) {
+            def target = migrations.resolve(module)
+            Files.createDirectories(target)
+            target.resolve(found.name).toFile().setText("CREATE SCHEMA IF NOT EXISTS ${module};\n\n" + found.getText("UTF-8"), "UTF-8")
+            found.delete()
+        }
+    }
+}

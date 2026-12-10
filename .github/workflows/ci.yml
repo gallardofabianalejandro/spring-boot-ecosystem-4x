@@ -64,4 +64,4 @@ jobs:
         run: python3 tools/smoke_archetype.py --skip-install --check-negative
 
       - name: Generar un servicio por modulos y verificarlo
-        run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules
+        run: python3 tools/smoke_archetype.py --capabilities core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,new-entity-tool,modules,module-schemas,redis --then-new-entity

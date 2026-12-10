@@ -993,6 +993,27 @@
       "docs": "docs/adr/ADR-007-modular-layout.md"
     },
     {
+      "id": "module-schemas",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "desarrollo",
+      "provides": [
+        "schema-por-modulo"
+      ],
+      "propertyPrefix": "",
+      "requiredConfig": [],
+      "requires": [
+        "modules",
+        "persistence"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "un schema de BD y una carpeta de migraciones por modulo; task new_entity los respeta",
+        "pensado para servicios nuevos: en uno ya desplegado hay que migrar las tablas a mano"
+      ],
+      "docs": "docs/specs/SDD-013-monolito-modular-cache-escalado.md"
+    },
+    {
       "id": "obs-cloud",
       "kind": "archetype-option",
       "status": "available",

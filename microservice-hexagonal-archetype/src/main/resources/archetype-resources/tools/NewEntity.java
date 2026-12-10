@@ -215,6 +215,39 @@ public class NewEntity {
             }
         }
 
+        boolean moduleSchemas() {
+            try {
+                var json = Files.readString(root.resolve(".platform.json"), StandardCharsets.UTF_8);
+                return Pattern.compile("\"capabilities\"\\s*:\\s*\"([^\"]*,)?module-schemas(,[^\"]*)?\"").matcher(json).find();
+            } catch (IOException e) {
+                throw new IllegalStateException("no pude leer .platform.json", e);
+            }
+        }
+
+        /** Con un schema por modulo: califica la tabla y deja la migracion en db/migration/<modulo>. */
+        Map<Path, String> inSchema(Map<Path, String> files, String module) {
+            var create = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z0-9_]+)");
+            var table = files.values().stream().map(create::matcher).filter(java.util.regex.Matcher::find)
+                    .map(m -> m.group(1)).findFirst().orElse(null);
+            if (table == null) {
+                return files;
+            }
+            var result = new LinkedHashMap<Path, String>();
+            for (var entry : files.entrySet()) {
+                var path = entry.getKey();
+                var content = entry.getValue()
+                        .replace("@Table(name = \"" + table + "\")", "@Table(schema = \"" + module + "\", name = \"" + table + "\")")
+                        .replaceAll("(?i)\\b(from|into|update|join|table if not exists)(\\s+)" + table + "\\b",
+                                "$1$2" + module + "." + table);
+                if (path.toString().endsWith(".sql")) {
+                    path = path.resolveSibling(module).resolve(path.getFileName());
+                    content = "CREATE SCHEMA IF NOT EXISTS " + module + ";\n\n" + content;
+                }
+                result.put(path, content);
+            }
+            return result;
+        }
+
         /** Modulo destino: --module=x o, si no se indica, el nombre de la entidad. Null en servicios por capas. */
         String moduleFor(Spec spec, String[] args) {
             var given = java.util.Arrays.stream(args).filter(a -> a.startsWith("--module=")).findFirst()
@@ -228,6 +261,9 @@ public class NewEntity {
             var module = given.orElse(spec.entity().toLowerCase());
             if (!module.matches("[a-z][a-z0-9]*") || Set.of("domain", "application", "infrastructure", "api").contains(module)) {
                 throw new IllegalArgumentException("nombre de modulo invalido: '" + module + "'");
+            }
+            if (moduleSchemas() && Set.of("all", "default", "group", "order", "public", "select", "table", "user").contains(module)) {
+                throw new IllegalArgumentException("'" + module + "' es palabra reservada de SQL: usar otro --module");
             }
             return module;
         }
@@ -265,7 +301,7 @@ public class NewEntity {
                 }
                 result.put(path, content);
             }
-            return result;
+            return moduleSchemas() ? inSchema(result, module) : result;
         }
 
         Path java(String sub, String file) {
@@ -281,7 +317,7 @@ public class NewEntity {
             if (!Files.isDirectory(dir)) {
                 return 1;
             }
-            try (var stream = Files.list(dir)) {
+            try (var stream = Files.walk(dir)) {
                 return stream.map(p -> p.getFileName().toString())
                         .map(n -> Pattern.compile("V(\\d+)__.*\\.sql").matcher(n))
                         .filter(java.util.regex.Matcher::matches)
