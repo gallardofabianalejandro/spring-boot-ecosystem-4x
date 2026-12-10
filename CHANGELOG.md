@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.7.2] - 2026-12-10
+
+### Correcciones
+- archetype: scale-local quedaba en servicios sin modules y sin validar
+
+### Otros cambios
+- ci(archetype): matriz de combinaciones en GitHub, con la del lab
+
 ## [2.7.1] - 2026-12-10
 
 ### Otros cambios
