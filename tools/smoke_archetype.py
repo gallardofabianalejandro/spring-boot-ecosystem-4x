@@ -45,6 +45,9 @@ MATRIX = [
      ("true",)),
     ("scale-local", "core,errors,security,jwt,persistence,jwt-auth,redis,mail,scale-local", ("true",)),
     ("scale-local-web", "core,errors,security,persistence,web-ui,mongo,jms,scale-local", ("false",)),
+    # La combinacion del lab eShop: todo junto.
+    ("lab-eshop", "core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,spa,redis,modules,"
+     "module-schemas,new-entity-tool,scale-local", ("true", "false")),
 ]
 NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
 # Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
@@ -139,10 +142,14 @@ def scale_images(compose_text):
     return tuple(re.search(rf"image:\s*({name}:\S+)", compose_text).group(1) for name in ("nginx", "grafana/k6"))
 
 
-def check_scale(service):
+def check_scale(service, capabilities):
     """SDD-014: compose valido, nginx acepta cada reparto y k6 carga el escenario. Sin Docker se omite."""
     compose = service / "compose.scale.yml"
-    if not compose.exists() or shutil.which("docker") is None:
+    wanted = "scale-local" in capabilities.split(",")
+    if compose.exists() != wanted or (service / "scale").exists() != wanted:
+        print(f"ERROR: los archivos de scale-local no corresponden a la capacidad (pedida: {wanted})", file=sys.stderr)
+        return False
+    if not wanted or shutil.which("docker") is None:
         return True
     if _run(["docker", "compose", "-f", "compose.scale.yml", "--profile", "load", "config", "-q"], service):
         return False
@@ -164,7 +171,7 @@ def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entit
         print(f"ERROR [{name}/{include_sample}]: fallo la generacion del servicio", file=sys.stderr)
         return False
     service = pathlib.Path(workdir) / artifact
-    if not check_scale(service):
+    if not check_scale(service, capabilities):
         print(f"ERROR [{name}/{include_sample}]: el entorno de escalado no es valido", file=sys.stderr)
         return False
     if include_sample == "false":
@@ -230,6 +237,10 @@ def check_negative(mvn, repo_local, workdir):
         if code == 0 or "app.routes.ts no tiene los marcadores" not in out:
             print(f"ERROR: un molde sin marcadores deberia fallar nombrando el archivo (includeSample={flag})", file=sys.stderr)
             ok = False
+    code, out = _capture(generate_cmd(mvn, repo_local, "neg-scale", "core,errors,scale-local"), workdir)
+    if code == 0 or "scale-local requiere persistence" not in out:
+        print("ERROR: scale-local sin persistence deberia fallar con un mensaje claro", file=sys.stderr)
+        ok = False
     print("OK [negativos]" if ok else "ERROR [negativos]")
     return ok
 

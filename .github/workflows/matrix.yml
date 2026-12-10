@@ -1,0 +1,35 @@
+name: Matriz de combinaciones
+
+# Genera y verifica cada combinacion de capacidades. A mano, o cuando cambia la propia matriz.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/matrix.yml
+      - tools/smoke_archetype.py
+
+permissions:
+  contents: read
+
+jobs:
+  combinacion:
+    name: ${{ matrix.caso }}
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        caso: [defecto, core-errors, web-ui-persistence, web-ui-users-persistence, oidc-spa, modules-persistence-jwt, module-schemas-redis, scale-local, scale-local-web, lab-eshop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Generar y verificar la combinacion
+        run: python3 tools/smoke_archetype.py --matrix --only ${{ matrix.caso }}
