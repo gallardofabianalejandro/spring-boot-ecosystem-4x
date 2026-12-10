@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.7.1] - 2026-12-10
+
+### Otros cambios
+- test(archetype): el smoke valida las imagenes de nginx y k6 que entrega el compose
+- chore(deps): update nginx docker tag to v1.29
+- chore(deps): update grafana/k6 docker tag to v1.8.3
+
 ## [2.7.0] - 2026-12-10
 
 ### Novedades
