@@ -33,6 +33,21 @@ public class SampleItemUseCaseImpl implements CreateSampleItemUseCase, GetSample
     }
 
     @Override
+    public SampleItem createOnce(SampleItemData data, UUID idempotencyKey) {
+        var item = SampleItem.create(data, idempotencyKey);
+        var existing = repository.findById(item.id());
+        if (existing.isPresent()) {
+            // La misma clave con otros datos no es un reintento: se rechaza.
+            if (!existing.get().equals(item)) {
+                throw new SampleItemAlreadyExistsException(item.name());
+            }
+            return existing.get();
+        }
+        ensureNameIsFree(item.name(), item.id());
+        return repository.save(item);
+    }
+
+    @Override
     public SampleItem getById(UUID id) {
         return repository.findById(id).orElseThrow(() -> new SampleItemNotFoundException(id));
     }

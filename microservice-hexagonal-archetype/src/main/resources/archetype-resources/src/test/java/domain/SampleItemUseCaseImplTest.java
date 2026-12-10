@@ -52,6 +52,34 @@ class SampleItemUseCaseImplTest {
     }
 
     @Test
+    void createOnce_whenSameKeyAndData_thenReturnsTheExistingItemWithoutSaving() {
+        var existing = SampleItem.create(DATA, OTHER_ID);
+        when(repository.findById(existing.id())).thenReturn(Optional.of(existing));
+
+        assertThat(useCase.createOnce(DATA, OTHER_ID)).isEqualTo(existing);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void createOnce_whenSameKeyAndOtherData_thenRejects() {
+        var existing = SampleItem.create(DATA, OTHER_ID);
+        when(repository.findById(existing.id())).thenReturn(Optional.of(existing));
+        var other = new SampleItemData("otro", "desc", 2, BigDecimal.TEN);
+
+        assertThatThrownBy(() -> useCase.createOnce(other, OTHER_ID)).isInstanceOf(SampleItemAlreadyExistsException.class);
+    }
+
+    @Test
+    void createOnce_whenNewKey_thenSaves() {
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var created = useCase.createOnce(DATA, OTHER_ID);
+
+        assertThat(created.id()).isEqualTo(SampleItem.create(DATA, OTHER_ID).id());
+        verify(repository).save(created);
+    }
+
+    @Test
     void getById_whenNotFound_thenThrowsDomainException() {
         when(repository.findById(ID)).thenReturn(Optional.empty());
 

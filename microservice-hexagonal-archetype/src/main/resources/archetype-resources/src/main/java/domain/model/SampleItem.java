@@ -2,6 +2,7 @@ package ${package}.domain.model;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -31,6 +32,12 @@ public record SampleItem(UUID id, String name, @Nullable String description, int
 
     public static SampleItem create(SampleItemData data) {
         return new SampleItem(UUID.randomUUID(), data.name(), data.description(), data.quantity(), data.price());
+    }
+
+    /** Id derivado de la Idempotency-Key: reintentar el mismo alta apunta siempre al mismo item. */
+    public static SampleItem create(SampleItemData data, UUID idempotencyKey) {
+        var id = UUID.nameUUIDFromBytes(("sample-item:" + idempotencyKey).getBytes(StandardCharsets.UTF_8));
+        return new SampleItem(id, data.name(), data.description(), data.quantity(), data.price());
     }
 
     /** Copia con los datos nuevos y el mismo id (los records son inmutables). */
