@@ -1,6 +1,6 @@
 # SDD-013: monolito modular, schema por modulo, cache y escalado
 
-- Estado: casi completo (2026-12-09). Origen: lab 1 del curso de microservicios, etapa 3.
+- Estado: completo (2026-12-09). Origen: lab 1 del curso de microservicios, etapa 3.
 
 ## Contexto
 El lab paso de 3 capas a un monolito modular (catalog, basket, ordering, identity) con un schema de BD por modulo y, a
@@ -23,8 +23,8 @@ continuacion, cache Redis y varias instancias. Cada punto mostro algo que el arc
 | ArchUnit | `ModuleBoundariesTest` corre en el smoke por modulos del CI |
 
 ## Pendiente (no implementado)
-1. Convencion de cache HTTP (`Cache-Control`) y `@Cacheable` de ejemplo en la capa application.
-2. Publicar el release para que el menu genere con estas opciones.
+1. `@Cacheable` en el CRUD de ejemplo: descartado (mostraria datos viejos al editar). La convencion de `Cache-Control` quedo en el README generado.
+2. Release 2.6.0: publica estas opciones.
 3. `module-schemas` es para servicios nuevos: no migra tablas de uno ya desplegado.
 
 ## Hallazgos del lab
