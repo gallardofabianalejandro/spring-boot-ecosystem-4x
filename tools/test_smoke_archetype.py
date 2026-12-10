@@ -99,5 +99,11 @@ class Residues(unittest.TestCase):
         self.assertEqual([], sa.find_sample_residues(root))
 
 
+class ScaleImagesTest(unittest.TestCase):
+    def test_scale_images_when_compose_then_returns_versions_in_use(self):
+        text = "    image: ${SCALE_IMAGE:-x:local}\n    image: nginx:1.29-alpine\n    image: grafana/k6:1.8.3\n"
+        self.assertEqual(("nginx:1.29-alpine", "grafana/k6:1.8.3"), sa.scale_images(text))
+
+
 if __name__ == "__main__":
     unittest.main()
