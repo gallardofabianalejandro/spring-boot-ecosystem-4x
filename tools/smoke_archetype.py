@@ -38,6 +38,8 @@ MATRIX = [
     ("web-ui-users-persistence", "core,errors,security,persistence,web-ui,web-ui-users", ("false",)),
     ("oidc-spa", "core,errors,security,oidc,oidc-auth,spa", ("false",)),
     ("modules-persistence-jwt", "core,errors,security,jwt,persistence,jwt-auth,modules,new-entity-tool", ("false",)),
+    ("module-schemas-redis", "core,errors,security,jwt,persistence,jwt-auth,redis,modules,module-schemas,new-entity-tool",
+     ("true",)),
 ]
 NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
 # Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
