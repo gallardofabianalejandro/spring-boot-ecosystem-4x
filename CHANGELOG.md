@@ -9,11 +9,6 @@ Todos los cambios relevantes del ecosistema. Se genera con `python tools/release
 - archetype: suite e2e Playwright para servicios con web-ui, y un spec por cada entidad con pantalla
 - archetype: regla ArchUnit en web-ui, api.web no depende de domain.model
 
-## [2.6.0] - 2026-12-07
-
-### Novedades
-- archetype: opcion includeSample para generar el servicio sin el CRUD de ejemplo SampleItem
-
 ## [2.5.1] - 2026-12-05
 
 ### Otros cambios
