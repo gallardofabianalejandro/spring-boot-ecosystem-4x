@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.7.0] - 2026-12-10
+
+### Novedades
+- archetype: opcion scale-local con nginx, dos instancias y carga k6 (SDD-014)
+
+### Otros cambios
+- ci(archetype): probar scale-local con la variante web, mongo y rabbitmq
+
 ## [2.6.0] - 2026-12-10
 
 ### Novedades
