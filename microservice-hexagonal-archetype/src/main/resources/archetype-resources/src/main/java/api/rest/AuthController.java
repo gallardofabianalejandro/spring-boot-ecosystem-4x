@@ -7,12 +7,11 @@ import ${package}.domain.model.AuthTokens;
 import ${package}.domain.port.in.LoginUseCase;
 import ${package}.domain.port.in.RefreshTokenUseCase;
 import ${package}.infrastructure.config.AuthProperties;
+import com.nacionservicios.emv.jwt.web.RefreshCookie;
 import jakarta.validation.Valid;
-import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -30,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(prefix = "app.auth", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class AuthController {
 
-    static final String REFRESH_COOKIE = "refresh_token";
     private static final String COOKIE_PATH = "/api/auth";
 
     private final LoginUseCase loginUseCase;
@@ -54,7 +52,7 @@ public class AuthController {
      */
     @PostMapping("/refresh")
     public ResponseEntity<AccessTokenResponse> refresh(
-            @CookieValue(name = REFRESH_COOKIE) String refreshToken,
+            @CookieValue(name = RefreshCookie.NAME) String refreshToken,
             @RequestHeader(name = "X-Requested-With") String requestedWith) {
         return withRefreshCookie(refreshUseCase.refresh(refreshToken));
     }
@@ -62,7 +60,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie("", Duration.ZERO).toString())
+                .header(HttpHeaders.SET_COOKIE, RefreshCookie.expired(COOKIE_PATH, properties.secureCookie()).toString())
                 .build();
     }
 
@@ -78,17 +76,8 @@ public class AuthController {
 
     private ResponseEntity<AccessTokenResponse> withRefreshCookie(AuthTokens tokens) {
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(tokens.refreshToken(), tokens.refreshTtl()).toString())
+                .header(HttpHeaders.SET_COOKIE, RefreshCookie.of(tokens.refreshToken(), tokens.refreshTtl(), COOKIE_PATH,
+                        properties.secureCookie()).toString())
                 .body(new AccessTokenResponse(tokens.accessToken()));
-    }
-
-    private ResponseCookie refreshCookie(String value, Duration maxAge) {
-        return ResponseCookie.from(REFRESH_COOKIE, value)
-                .httpOnly(true)
-                .secure(properties.secureCookie())
-                .sameSite("Strict")
-                .path(COOKIE_PATH)
-                .maxAge(maxAge)
-                .build();
     }
 }

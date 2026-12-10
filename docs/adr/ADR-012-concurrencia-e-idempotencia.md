@@ -16,4 +16,4 @@ Dos pestañas o un doble clic pisaban cambios o duplicaban pedidos. El Idempoten
 
 ## Consecuencias
 - Hallazgo corregido: la autoconfiguracion de persistence perdia contra el store en memoria del core (la clave no sobrevivia al reinicio); ahora se registra antes (test en PersistenceAutoConfigurationTest).
-- Pendiente en el ecosistema: helpers de ETag/If-Match y de Idempotency-Key en los starters.
+- 2026-12-09: `ETags` (ETag/If-Match) quedo en el starter de errores. `Idempotency-Key` ya tiene `IdempotencyStore` en core/persistence.

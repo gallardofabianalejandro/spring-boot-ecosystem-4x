@@ -44,6 +44,13 @@ ${symbol_pound}${symbol_pound} Pantallas y pruebas e2e
   levantados), o `DB_URL` apuntando a una base propia. `BASE_URL` prueba una instancia ya levantada.
 
 #end
+${symbol_pound}${symbol_pound} Convenciones HTTP
+
+- **Cache-Control:** por defecto no se cachea. Solo los datos de referencia que toleran atraso (un catalogo) declaran
+  `CacheControl.maxAge(Duration.ofSeconds(60)).cachePrivate()` en su respuesta. Lo que el usuario edita y vuelve a leer, nunca.
+- **Concurrencia:** el recurso con version responde `ETag` (`ETags.of(version)`, del starter de errores) y exige
+  `If-Match` al modificar (`ETags.requireVersion`: 428 sin header, 400 si no es una version; el 412 es una excepcion propia).
+
 ${symbol_pound}${symbol_pound} Arrancar
 
 ```bash
