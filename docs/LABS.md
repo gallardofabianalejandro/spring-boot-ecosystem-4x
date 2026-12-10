@@ -6,7 +6,10 @@ Trabajar en una rama por lab y hacer commit al cerrar.
 ## Preparacion
 - Docker Desktop abierto; `mise install` (Java, Maven, task); Claude Code para `task arch_review`.
 - Variables `GH_PACKAGES_USER` y `GH_PACKAGES_TOKEN` (ver `PUBLICAR_Y_CONSUMIR.md`).
-- Generar el servicio con la capacidad `modules` (selector, `/new-service` o `archetype:generate`).
+- Generar el servicio con la capacidad `modules` (selector, `/new-service` o `archetype:generate`). Opcional:
+  `module-schemas`, un schema de BD y una carpeta de migraciones por modulo.
+- Cada cambio de arquitectura se documenta con una vista general (con iconos) y un detalle de componentes en draw.io,
+  sin modificar los anteriores.
 
 ## Lab 1 - Un modulo (hexagonal)
 1. `task new_entity -- Curso titulo:String cupo:Integer descripcion:String? --module=cursos`
