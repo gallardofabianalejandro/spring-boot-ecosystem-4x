@@ -152,6 +152,12 @@ class Rules(unittest.TestCase):
         self.assertNotIn("jwt-auth", sel)
         self.assertIn("jwt-auth", r.conflicts_of(self.cat, sel))
 
+    def test_select_whenJwtResource_thenBlocksTheCapabilitiesThatDefineHowToLogIn(self):
+        sel, _ = r.select(self.cat, set(), "jwt-resource")
+        blocked = r.conflicts_of(self.cat, sel)
+        for other in ("jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt"):
+            self.assertIn(other, blocked)
+
     def test_describeMode_whenAvailable_thenListsEverySection(self):
         text = r.describe_mode(r.auth_modes(self.cat, "web-ui")[0])
         for title in ("Que se genera", "Que hay que configurar", "Que ofrece", "Limitaciones", "Cuando elegirlo"):

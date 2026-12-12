@@ -830,6 +830,23 @@
       "docs": "docs/specs/SDD-002-web-ui-mail-render.md"
     },
     {
+      "id": "jwt-resource",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "seguridad",
+      "provides": ["securityfilterchain-jwt-stateless", "jwt-decoder-hs256", "resource-server-only"],
+      "propertyPrefix": "app.resource.jwt",
+      "requiredConfig": ["app.resource.jwt.secret (env JWT_SECRET, minimo 32 bytes, el mismo que usa quien emite los tokens)"],
+      "requires": [],
+      "conflictsWith": ["jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt", "oidc"],
+      "advisories": [
+        "servicio que solo valida tokens HS256 de otro servicio: no hay login, registro ni usuarios",
+        "requiere includeSample=false (el ejemplo no trae tokens de prueba)",
+        "emisor esperado: app.resource.jwt.issuer (por defecto ecosystem); /api/** exige token, salud y documentacion quedan abiertas"
+      ],
+      "docs": "docs/adr/ADR-015-jwt-resource-solo-valida.md"
+    },
+    {
       "id": "jwt-auth",
       "kind": "archetype-option",
       "status": "available",

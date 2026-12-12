@@ -159,7 +159,7 @@ def describe_mode(mode):
     return "\n".join(lines).rstrip()
 
 
-SECURITY_CAPS = ("security", "jwt-auth", "oidc-auth", "web-ui")
+SECURITY_CAPS = ("security", "jwt-auth", "oidc-auth", "web-ui", "jwt-resource")
 
 
 def security_warning(selected):
@@ -167,7 +167,7 @@ def security_warning(selected):
     if not selected or any(c in selected for c in SECURITY_CAPS):
         return ""
     return ("Ninguna capacidad de seguridad tildada: el servicio queda ABIERTO, sin autenticacion. "
-            "Para protegerlo: security (API key), jwt-auth, oidc-auth o web-ui.")
+            "Para protegerlo: security (API key), jwt-auth, jwt-resource, oidc-auth o web-ui.")
 
 
 def derive_package(group_id, artifact_id):
