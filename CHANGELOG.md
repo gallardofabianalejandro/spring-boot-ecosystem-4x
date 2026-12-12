@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.10.0] - 2026-12-12
+
+### Novedades
+- errors: ProblemFactory, ApiV1 y ApiV1ExceptionHandler en el starter de errores (#65)
+
 ## [2.9.0] - 2026-12-12
 
 ### Novedades
