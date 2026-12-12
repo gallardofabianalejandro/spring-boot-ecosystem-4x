@@ -77,3 +77,7 @@ class UserApiConfig {
 
 - [core-spring-boot-starter](../core-spring-boot-starter) — MDC y correlation-id
 - [error-handling-spring-boot-starter](../error-handling-spring-boot-starter) — Manejo de errores HTTP
+
+## Dependencia necesaria en el servicio
+
+El servicio debe declarar `spring-boot-starter-restclient` (el archetype lo hace con la capacidad `httpclient`). Sin el no existe el `RestClient.Builder` de Boot: el cliente funciona pero no propaga `traceparent` y la traza se corta entre servicios.
