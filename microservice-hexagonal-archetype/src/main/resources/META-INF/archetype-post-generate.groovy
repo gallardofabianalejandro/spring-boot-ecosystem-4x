@@ -29,6 +29,17 @@ def webDb = webUsers || webHybrid
 if (webUsers && webHybrid) {
     throw new IllegalStateException("web-ui-users y web-ui-hybrid son excluyentes: son dos modos distintos de autenticar la web")
 }
+def jwtResource = caps.contains(",jwt-resource,")
+if (jwtResource) {
+    ["jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt", "oidc"].each { other ->
+        if (caps.contains(",${other},")) {
+            throw new IllegalStateException("jwt-resource (solo valida tokens de otro servicio) no se combina con ${other}")
+        }
+    }
+    if (withSample) {
+        throw new IllegalStateException("jwt-resource requiere includeSample=false: el ejemplo no trae tokens de prueba")
+    }
+}
 if (webDb && !caps.contains(",web-ui,")) {
     throw new IllegalStateException("web-ui-users y web-ui-hybrid son modos de web-ui: requieren la capacidad web-ui")
 }
@@ -237,6 +248,15 @@ if (!caps.contains(",web-ui,") && !caps.contains(",jwt-auth,") && !caps.contains
         "src/main/java/${pkg}/infrastructure/config/AuthDisabledGuard.java",
         "src/test/java/${pkg}/infrastructure/config/AuthDisabledGuardTest.java",
         "src/test/java/${pkg}/api/AuthSwitchTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// Archivos de la capacidad jwt-resource (servicio que solo valida tokens).
+if (!jwtResource) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/JwtResourceSecurityConfig.java",
+        "src/main/java/${pkg}/infrastructure/config/JwtResourceProperties.java",
+        "src/test/java/${pkg}/infrastructure/config/JwtResourceSecurityConfigTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 

@@ -384,6 +384,16 @@
             <artifactId>spring-security-oauth2-jose</artifactId>
         </dependency>
 #end
+#if( $caps.contains(",jwt-resource,") )
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+#end
 #if( $caps.contains(",oidc-auth,") )
         <dependency>
             <groupId>com.nacionservicios.emv</groupId>
@@ -449,7 +459,7 @@
         </dependency>
 #end
 #end
-#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") || $caps.contains(",oidc-auth,") )
+#if( $caps.contains(",web-ui,") || $caps.contains(",jwt-auth,") || $caps.contains(",oidc-auth,") || $caps.contains(",jwt-resource,") )
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-test</artifactId>

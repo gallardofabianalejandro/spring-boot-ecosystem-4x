@@ -33,6 +33,11 @@ app:
   web:
     username: test
     password: test
+#if( $caps.contains(",jwt-resource,") )
+  resource:
+    jwt:
+      secret: test-only-secret-test-only-secret-0123456789
+#end
 #if( $caps.contains(",oidc-auth,") )
   oidc:
     issuer-uri: http://localhost:8180/realms/ecosystem
