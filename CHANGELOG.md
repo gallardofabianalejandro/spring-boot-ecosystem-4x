@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.8.0] - 2026-12-11
+
+### Novedades
+- httpclient: timeouts, builder de Boot y reenvio opcional del Authorization
+
+### Correcciones
+- resilience: el starter trae AspectJ y prueba la receta con @Retry y @CircuitBreaker
+
 ## [2.7.2] - 2026-12-10
 
 ### Correcciones
