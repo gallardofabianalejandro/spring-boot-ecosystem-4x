@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.9.0] - 2026-12-12
+
+### Novedades
+- archetype: opcion jwt-resource (#64)
+
+### Correcciones
+- archetype: la capacidad httpclient incluye spring-boot-starter-restclient (#63)
+
 ## [2.8.0] - 2026-12-11
 
 ### Novedades
