@@ -1,5 +1,28 @@
 {
   "properties": [
-    { "name": "app.infra.httpclient.enabled", "type": "java.lang.Boolean", "description": "Activa el RestClient con propagación de correlation-id.", "defaultValue": true }
+    {
+      "name": "app.infra.httpclient.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el RestClient de la plataforma.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.httpclient.connect-timeout",
+      "type": "java.time.Duration",
+      "description": "Tiempo máximo para abrir la conexión.",
+      "defaultValue": "2s"
+    },
+    {
+      "name": "app.infra.httpclient.read-timeout",
+      "type": "java.time.Duration",
+      "description": "Tiempo máximo esperando la respuesta.",
+      "defaultValue": "3s"
+    },
+    {
+      "name": "app.infra.httpclient.relay-authorization",
+      "type": "java.lang.Boolean",
+      "description": "Reenvía el Authorization de la petición entrante en las llamadas salientes.",
+      "defaultValue": false
+    }
   ]
 }
