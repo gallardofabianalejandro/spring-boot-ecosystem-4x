@@ -1,6 +1,8 @@
 package com.nacionservicios.emv.errorhandling.autoconfigure;
 
 import com.nacionservicios.emv.errorhandling.handler.GlobalExceptionHandler;
+import com.nacionservicios.emv.errorhandling.web.ApiV1ExceptionHandler;
+import com.nacionservicios.emv.errorhandling.web.ProblemFactory;
 import io.micrometer.tracing.Tracer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -32,5 +34,17 @@ public class ErrorHandlingAutoConfiguration {
     public GlobalExceptionHandler globalExceptionHandler(ErrorHandlingProperties properties,
                                                            ObjectProvider<Tracer> tracerProvider) {
         return new GlobalExceptionHandler(properties, tracerProvider);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ProblemFactory.class)
+    public ProblemFactory problemFactory(ErrorHandlingProperties properties) {
+        return new ProblemFactory(properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ApiV1ExceptionHandler.class)
+    public ApiV1ExceptionHandler apiV1ExceptionHandler(ProblemFactory problems) {
+        return new ApiV1ExceptionHandler(problems);
     }
 }
