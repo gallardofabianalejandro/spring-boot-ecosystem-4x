@@ -275,6 +275,11 @@
             <groupId>com.nacionservicios.emv</groupId>
             <artifactId>httpclient-spring-boot-starter</artifactId>
         </dependency>
+        <!-- Aporta el RestClient.Builder de Boot: sin el, el cliente no propaga traceparent ni toma los customizers -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
 #end
 #if( $caps.contains(",grpc,") )
         <dependency>
