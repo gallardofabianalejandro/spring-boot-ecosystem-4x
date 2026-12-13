@@ -48,6 +48,16 @@ class OutboxAutoConfigurationTest {
     }
 
     @Test
+    void context_whenBootJacksonIsPresent_thenOutboxEventsIsCreatedWithTheJsonSerializer() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(OutboxAutoConfiguration.class,
+                        org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration.class))
+                .withBean(JdbcTemplate.class, () -> Mockito.mock(JdbcTemplate.class))
+                .withBean(DataSource.class, () -> Mockito.mock(DataSource.class))
+                .run(ctx -> assertThat(ctx).hasSingleBean(OutboxEvents.class).hasSingleBean(PayloadSerializer.class));
+    }
+
+    @Test
     void context_whenDisabled_thenNoBeans() {
         withJdbc().withPropertyValues("app.infra.outbox.enabled=false")
                 .run(ctx -> assertThat(ctx).doesNotHaveBean(OutboxRecorder.class));
