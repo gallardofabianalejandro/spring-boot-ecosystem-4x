@@ -62,6 +62,7 @@ import java.util.Optional;
 public abstract class AbstractIdempotentKafkaListener<T> {
 
     private static final Duration DEFAULT_TTL = Duration.ofMinutes(10);
+    private static final String CLOUD_EVENT_ID_HEADER = "ce_id";
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
@@ -88,12 +89,17 @@ public abstract class AbstractIdempotentKafkaListener<T> {
     protected abstract Class<T> payloadType();
 
     /**
-     * Identidad de negocio del mensaje. Por defecto vacío: la clave se arma con
-     * topic+partition+offset. Devolver la clave del dominio cuando el productor
-     * pueda republicar el mismo evento (otro offset, misma operación).
+     * Identidad de negocio del mensaje. Por defecto, el id de CloudEvents (header {@code ce_id}, modo binario) si el
+     * productor lo manda: un reenvio del outbox cae en otro offset pero conserva el id. Sin ese header, la clave se
+     * arma con topic+partition+offset. Sobreescribir para usar la clave del dominio.
      */
     protected Optional<String> businessKey(ConsumerRecord<?, ?> record) {
-        return Optional.empty();
+        Header header = record.headers().lastHeader(CLOUD_EVENT_ID_HEADER);
+        if (header == null || header.value() == null) {
+            return Optional.empty();
+        }
+        String id = new String(header.value(), StandardCharsets.UTF_8);
+        return id.isBlank() ? Optional.empty() : Optional.of(id);
     }
 
     /** TTL de la clave "en curso". Default 10 minutos, igual que el core-starter. */

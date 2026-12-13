@@ -205,18 +205,20 @@ app:
     registration-enabled: false
 #end
 #end
-#if( $caps.contains(",jwt-resource,") )
-  resource:
-    jwt:
-      secret: ${symbol_dollar}{JWT_SECRET}
-      issuer: ${symbol_dollar}{JWT_ISSUER:ecosystem}
-#end
 #if( $caps.contains(",oidc-auth,") )
   oidc:
     issuer-uri: ${symbol_dollar}{OIDC_ISSUER_URI}
     client-id: ${symbol_dollar}{OIDC_CLIENT_ID:ecosystem-spa}
 #end
   infra:
+#if( $caps.contains(",jwt-resource,") )
+    security:
+      mode: resource
+      resource:
+        jwks-uri: ${symbol_dollar}{JWKS_URI:}
+        issuer: ${symbol_dollar}{JWT_ISSUER:ecosystem}
+        audience: ${symbol_dollar}{JWT_AUDIENCE:}
+#end
 #if( $caps.contains(",jwt-auth,") )
     security:
       mode: jwt
@@ -300,16 +302,16 @@ app:
     secure-cookie: false
     registration-enabled: true
 #end
-#if( $caps.contains(",jwt-resource,") )
-  resource:
-    jwt:
-      secret: local-dev-only-secret-not-for-production-0123456789
-#end
 #if( $caps.contains(",oidc-auth,") )
   oidc:
     issuer-uri: http://localhost:8180/realms/ecosystem
 #end
   infra:
+#if( $caps.contains(",jwt-resource,") )
+    security:
+      resource:
+        secret: local-dev-only-secret-not-for-production-0123456789
+#end
 #if( $caps.contains(",jwt-auth,") )
     jwt:
       secret: local-dev-only-secret-not-for-production-0123456789

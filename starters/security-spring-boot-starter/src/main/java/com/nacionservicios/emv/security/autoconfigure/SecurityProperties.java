@@ -14,14 +14,17 @@ import java.util.List;
 public record SecurityProperties(
         @DefaultValue("true") boolean enabled,
         @DefaultValue("api-key") Mode mode,
-        ApiKey apiKey
+        ApiKey apiKey,
+        Resource resource
 ) {
 
     /** Mecanismo de autenticación activo. Solo uno a la vez. */
     public enum Mode {
         API_KEY,
         JWT,
-        OIDC
+        OIDC,
+        /** Servicio que solo valida access tokens emitidos por otro (ADR-016). */
+        RESOURCE
     }
 
     public record ApiKey(
@@ -38,6 +41,28 @@ public record SecurityProperties(
                 "/v3/api-docs.yaml",
                 "/actuator/**"
             }) List<String> excludedPaths
+    ) {
+    }
+
+    /**
+     * Modo {@code resource}: valida el access token con el JWKS de quien lo emite (RS256, {@code typ: at+jwt}) o,
+     * solo en local/test, con un secreto HS256 compartido ({@code secret}, deprecado).
+     */
+    public record Resource(
+            String jwksUri,
+            @DefaultValue("ecosystem") String issuer,
+            String audience,
+            @Deprecated String secret,
+            @DefaultValue("roles") String rolesClaim,
+            @DefaultValue("/api/**") String protectedPath,
+            @DefaultValue({
+                "/error",
+                "/actuator/health/**",
+                "/actuator/info",
+                "/v3/api-docs/**",
+                "/swagger-ui/**",
+                "/swagger-ui.html"
+            }) List<String> publicPaths
     ) {
     }
 }
