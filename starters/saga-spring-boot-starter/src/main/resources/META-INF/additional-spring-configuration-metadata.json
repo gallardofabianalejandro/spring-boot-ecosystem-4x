@@ -1,0 +1,5 @@
+{
+  "properties": [
+    {"name": "app.infra.saga.enabled", "type": "java.lang.Boolean", "description": "Activa el starter saga.", "defaultValue": true}
+  ]
+}
