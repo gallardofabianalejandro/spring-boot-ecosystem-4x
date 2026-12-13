@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.16.0] - 2026-12-13
+
+### Added
+- Idempotencia por request con resultado guardado: `IdempotentExecutor` (una accion como maximo una vez por clave; el reintento con la misma huella devuelve el resultado, otra huella falla con `IdempotencyConflictException`, en curso con `RequestInProgressException`, y si la accion falla la clave se libera), puerto `IdempotentRequestStore`, `ResultCodec`, `Fingerprint` y `InMemoryIdempotentRequestStore`.
+
 ## [2.1.0] - 2026-09-13
 
 ### Added

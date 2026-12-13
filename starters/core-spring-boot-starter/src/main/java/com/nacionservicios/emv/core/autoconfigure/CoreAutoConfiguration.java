@@ -2,6 +2,9 @@ package com.nacionservicios.emv.core.autoconfigure;
 
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import com.nacionservicios.emv.core.idempotency.InMemoryIdempotencyStore;
+import com.nacionservicios.emv.core.idempotency.InMemoryIdempotentRequestStore;
+import com.nacionservicios.emv.core.idempotency.IdempotentExecutor;
+import com.nacionservicios.emv.core.idempotency.IdempotentRequestStore;
 import com.nacionservicios.emv.core.lifecycle.GracefulShutdownLifecycle;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -29,6 +32,20 @@ public class CoreAutoConfiguration {
     @ConditionalOnProperty(prefix = "app.infra.core.idempotency", name = "enabled", matchIfMissing = true)
     public IdempotencyStore idempotencyStore() {
         return new InMemoryIdempotencyStore();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(IdempotentRequestStore.class)
+    @ConditionalOnProperty(prefix = "app.infra.core.idempotency", name = "enabled", matchIfMissing = true)
+    public IdempotentRequestStore idempotentRequestStore() {
+        return new InMemoryIdempotentRequestStore();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(IdempotentExecutor.class)
+    @ConditionalOnProperty(prefix = "app.infra.core.idempotency", name = "enabled", matchIfMissing = true)
+    public IdempotentExecutor idempotentExecutor(IdempotentRequestStore store) {
+        return new IdempotentExecutor(store);
     }
 
     @Bean
