@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.13.0] - 2026-12-13
+
+### Novedades
+- errors,testing,archetype: DependencyUnavailableException y archetype sobre el starter de testing (#70)
+
 ## [2.12.0] - 2026-12-13
 
 ### Novedades
