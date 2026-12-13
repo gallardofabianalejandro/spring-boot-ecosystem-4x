@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.11.0] - 2026-12-12
+
+### Novedades
+- security: modo resource, archetype jwt-resource sin codigo propio, dedupe kafka por ce_id (#68)
+
 ## [2.10.0] - 2026-12-12
 
 ### Novedades
