@@ -209,6 +209,11 @@
             </dependency>
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>saga-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>redis-spring-boot-starter</artifactId>
                 <version>${platform.version}</version>
             </dependency>

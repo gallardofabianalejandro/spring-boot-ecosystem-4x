@@ -1,0 +1,32 @@
+# saga-spring-boot-starter
+
+Saga orquestada y embebida: una maquina de estados persistida en PostgreSQL que ejecuta pasos, compensa en orden inverso, espera senales y reintenta. Sin infraestructura nueva (ADR-018, SDD-016).
+
+## Uso
+```java
+record Checkout(String orderId, String paymentId, boolean reserved) {}
+
+@Bean
+SagaDefinition<Checkout> checkoutSaga(Stock stock, Payments payments, Orders orders) {
+    return SagaDefinition.named("checkout", Checkout.class)
+        .step("reserve-stock", c -> { stock.reserve(c.data().orderId(), c.idempotencyKey()); return c.data(); },
+                               c -> stock.release(c.data().orderId(), c.idempotencyKey()))
+        .awaits("payment-confirmed", Duration.ofMinutes(15), c -> payments.cancel(c.data().paymentId()))
+        .pivot("confirm-order", c -> { orders.confirm(c.data().orderId()); return c.data(); })
+        .retryable("notify", c -> { /* correo */ return c.data(); })
+        .build();
+}
+
+UUID id = orchestrator.start(def, orderId, new Checkout(orderId, null, false));   // idempotente por businessKey
+orchestrator.signal(id, "payment-confirmed", (Checkout d) -> d);                   // por ejemplo desde el webhook del PSP
+```
+
+## Reglas
+- `SagaStepFailedException` = fallo de negocio: compensa los pasos previos en orden inverso. Cualquier otra excepcion es transitoria: reintenta con backoff y, agotados los intentos, se trata como fallo de negocio.
+- **Pivote**: primer paso cuyo exito no se deshace. Antes se compensa; despues solo `retryable`, y si agota intentos la saga queda `FAILED` (`orchestrator.stuck()`, `resume(id)`).
+- `awaits`: la saga queda `WAITING` hasta la senal o hasta el plazo (entonces compensa). Senal duplicada o tardia: ignorada.
+- Los pasos y compensaciones **deben ser idempotentes**: un trabajador caido hace que otro re-ejecute el paso. Usar `SagaContext.idempotencyKey()` (`sagaId:paso`) hacia el servicio o proveedor.
+- No reordenar pasos de una definicion con sagas en vuelo; para eso (o para flujos de dias con versionado) usar un motor durable detras del mismo contrato.
+
+## Configuracion (`app.infra.saga.*`)
+`enabled` (true), `poll-interval` (500ms), `batch-size` (10), `lease` (30s), `max-attempts` (5), `initial-backoff` (1s), `max-backoff` (1m). Tablas: `db/saga/saga_tables.sql`.

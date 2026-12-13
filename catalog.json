@@ -263,6 +263,37 @@
       ]
     },
     {
+      "id": "saga",
+      "starter": "com.nacionservicios.emv:saga-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": [
+        "saga-orchestration",
+        "saga-compensation",
+        "saga-await-signal"
+      ],
+      "propertyPrefix": "app.infra.saga",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core",
+        "persistence"
+      ],
+      "conflictsWith": [
+        "module-schemas"
+      ],
+      "testcontainer": "postgres:16-alpine",
+      "docs": "starters/saga-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-jdbc",
+        "org.postgresql:postgresql (runtime)"
+      ],
+      "advisories": [
+        "Copiar db/saga/saga_tables.sql a una migracion de Flyway; los pasos deben ser idempotentes (usar SagaContext.idempotencyKey()); combinar con outbox para publicar eventos"
+      ]
+    },
+    {
       "id": "outbox",
       "starter": "com.nacionservicios.emv:outbox-spring-boot-starter",
       "status": "available",
