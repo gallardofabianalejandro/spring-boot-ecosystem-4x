@@ -21,6 +21,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * }
  * </pre>
  */
+/** @deprecated usar {@code @ServiceConnection} sobre un bean {@code PostgreSQLContainer} (Spring Boot lo conecta solo). */
+@Deprecated(since = "2.12.0")
 public class PlatformPostgresContainer extends PostgreSQLContainer {
 
     public PlatformPostgresContainer() {
