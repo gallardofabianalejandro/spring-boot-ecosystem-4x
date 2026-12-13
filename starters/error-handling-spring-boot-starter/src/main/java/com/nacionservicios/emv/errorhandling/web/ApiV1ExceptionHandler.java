@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.errorhandling.web;
 
+import com.nacionservicios.emv.errorhandling.domain.DependencyUnavailableException;
 import java.util.LinkedHashMap;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -46,5 +47,11 @@ public class ApiV1ExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     ResponseEntity<ProblemDetail> domainValidation(IllegalArgumentException e) {
         return problems.problem(HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR", e.getMessage());
+    }
+
+    /** Una dependencia (otro servicio) no respondio: 503 con Retry-After, sin detalle tecnico. */
+    @ExceptionHandler(DependencyUnavailableException.class)
+    public ResponseEntity<ProblemDetail> dependencyUnavailable(DependencyUnavailableException e) {
+        return problems.withRetryAfter(problems.problem(HttpStatus.SERVICE_UNAVAILABLE, e.errorCode().code(), e.getMessage()));
     }
 }

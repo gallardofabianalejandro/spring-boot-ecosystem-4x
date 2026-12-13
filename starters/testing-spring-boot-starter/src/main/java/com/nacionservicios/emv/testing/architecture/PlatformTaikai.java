@@ -13,10 +13,14 @@ public final class PlatformTaikai {
     /**
      * @param namespace paquete raiz del servicio (tambien el de la clase Application)
      * @param configNameRegex nombres validos de las clases de configuracion, p. ej. {@code ".+(Config|Guard)"}
+     * @param excludedClasses clases que no se analizan (p. ej. configs de seguridad cuyo build() declara throws Exception)
      */
-    public static void check(String namespace, String configNameRegex) {
-        Taikai.builder()
-                .namespace(namespace)
+    public static void check(String namespace, String configNameRegex, String... excludedClasses) {
+        var builder = Taikai.builder().namespace(namespace);
+        for (String excluded : excludedClasses) {
+            builder = builder.excludeClasses(excluded);
+        }
+        builder
                 .java(java -> java.noUsageOfDeprecatedAPIs()
                         .methodsShouldNotDeclareGenericExceptions()
                         .utilityClassesShouldBeFinalAndHavePrivateConstructor()
