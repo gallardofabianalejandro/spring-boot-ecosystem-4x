@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.15.1] - 2026-12-13
+
+### Fixed
+- `OutboxEvents` no se creaba en la aplicacion: la autoconfiguracion corria antes que la de Jackson de Boot y no veia el `JsonMapper`.
+
 ## [2.15.0] - 2026-12-13
 
 ### Added
