@@ -57,21 +57,21 @@ public final class OpenApiContract {
         return actual;
     }
 
-    /** Falla si un schema del contrato falta en la API o tiene otras propiedades. */
+    /**
+     * Falla si algun schema del contrato (con propiedades) no tiene en la API otro con exactamente las mismas
+     * propiedades. Los nombres pueden diferir: el contrato usa nombres logicos y springdoc los deriva de las clases.
+     */
     public static void assertSameSchemas(Path written, String liveJson) {
         var expected = schemaProperties(load(written));
-        var actual = schemaProperties(new Yaml().load(liveJson));
+        var actual = schemaProperties(new Yaml().load(liveJson)).values();
         var problems = new TreeSet<String>();
         expected.forEach((name, props) -> {
-            var live = actual.get(name);
-            if (live == null) {
-                problems.add(name + ": falta en la API");
-            } else if (!live.equals(props)) {
-                problems.add(name + ": contrato " + props + " vs API " + live);
+            if (!props.isEmpty() && !actual.contains(props)) {
+                problems.add(name + " " + props);
             }
         });
         if (!problems.isEmpty()) {
-            throw new AssertionError("schemas distintos: " + problems);
+            throw new AssertionError("schemas del contrato sin equivalente en la API (mismas propiedades): " + problems);
         }
     }
 

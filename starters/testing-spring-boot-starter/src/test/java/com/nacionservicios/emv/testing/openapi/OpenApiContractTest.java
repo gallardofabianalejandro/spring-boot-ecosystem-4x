@@ -63,8 +63,8 @@ class OpenApiContractTest {
     }
 
     @Test
-    void assertSameSchemas_whenPropertiesMatch_thenPasses(@TempDir Path dir) throws Exception {
-        OpenApiContract.assertSameSchemas(write(dir), live("/x: {}", "id: {}\n        total: {}"));
+    void assertSameSchemas_whenPropertiesMatchUnderAnotherName_thenPasses(@TempDir Path dir) throws Exception {
+        OpenApiContract.assertSameSchemas(write(dir), live("/x: {}", "id: {}\n        total: {}").replace("Order:", "OrderResponse:"));
     }
 
     @Test
