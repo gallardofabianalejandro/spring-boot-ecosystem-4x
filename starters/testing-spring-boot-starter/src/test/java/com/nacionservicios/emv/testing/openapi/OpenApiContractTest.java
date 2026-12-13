@@ -68,6 +68,11 @@ class OpenApiContractTest {
     }
 
     @Test
+    void assertSameSchemas_whenTheDifferingSchemaIsIgnored_thenPasses(@TempDir Path dir) throws Exception {
+        OpenApiContract.assertSameSchemas(write(dir), live("/x: {}", "id: {}\n        amount: {}"), java.util.Set.of("Order"));
+    }
+
+    @Test
     void assertSameSchemas_whenAPropertyDiffers_thenFailsNamingTheSchema(@TempDir Path dir) throws Exception {
         var live = live("/x: {}", "id: {}\n        amount: {}");
 

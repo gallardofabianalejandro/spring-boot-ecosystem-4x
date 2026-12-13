@@ -62,11 +62,16 @@ public final class OpenApiContract {
      * propiedades. Los nombres pueden diferir: el contrato usa nombres logicos y springdoc los deriva de las clases.
      */
     public static void assertSameSchemas(Path written, String liveJson) {
+        assertSameSchemas(written, liveJson, Set.of());
+    }
+
+    /** Igual, ignorando schemas de envoltura que springdoc no refleja (p. ej. Problem, Page). */
+    public static void assertSameSchemas(Path written, String liveJson, Set<String> ignoredNames) {
         var expected = schemaProperties(load(written));
         var actual = schemaProperties(new Yaml().load(liveJson)).values();
         var problems = new TreeSet<String>();
         expected.forEach((name, props) -> {
-            if (!props.isEmpty() && !actual.contains(props)) {
+            if (!ignoredNames.contains(name) && !props.isEmpty() && !actual.contains(props)) {
                 problems.add(name + " " + props);
             }
         });
