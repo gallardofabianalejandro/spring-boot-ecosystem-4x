@@ -3,6 +3,7 @@ package com.nacionservicios.emv.persistence.autoconfigure;
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import com.nacionservicios.emv.persistence.audit.ConfigurableAuditorAware;
 import com.nacionservicios.emv.persistence.idempotency.JdbcIdempotencyStore;
+import com.nacionservicios.emv.persistence.idempotency.JdbcIdempotentRequestStore;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -46,6 +47,15 @@ public class PersistenceAutoConfiguration {
             JdbcTemplate jdbcTemplate,
             @Value("${app.infra.persistence.idempotency.table-name:idempotency_keys}") String tableName) {
         return new JdbcIdempotencyStore(jdbcTemplate, tableName);
+    }
+
+    @Bean
+    @ConditionalOnClass(JdbcTemplate.class)
+    @ConditionalOnMissingBean(com.nacionservicios.emv.core.idempotency.IdempotentRequestStore.class)
+    @ConditionalOnProperty(prefix = "app.infra.persistence.idempotency", name = "enabled", havingValue = "true")
+    public com.nacionservicios.emv.core.idempotency.IdempotentRequestStore jdbcIdempotentRequestStore(JdbcTemplate jdbcTemplate,
+            @Value("${app.infra.persistence.idempotency.requests-table-name:idempotent_requests}") String tableName) {
+        return new JdbcIdempotentRequestStore(jdbcTemplate, tableName, java.time.Clock.systemUTC());
     }
 
     @Configuration(proxyBeanMethods = false)

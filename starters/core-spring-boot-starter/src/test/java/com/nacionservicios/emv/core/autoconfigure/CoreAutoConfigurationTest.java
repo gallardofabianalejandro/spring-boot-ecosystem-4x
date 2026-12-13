@@ -34,6 +34,15 @@ class CoreAutoConfigurationTest {
     }
 
     @Test
+    void idempotentExecutor_whenEnabled_thenRegistersInMemoryRequestStoreAndExecutor() {
+        contextRunner.run(context -> {
+            assertThat(context.getBean(com.nacionservicios.emv.core.idempotency.IdempotentRequestStore.class))
+                    .isInstanceOf(com.nacionservicios.emv.core.idempotency.InMemoryIdempotentRequestStore.class);
+            assertThat(context).hasSingleBean(com.nacionservicios.emv.core.idempotency.IdempotentExecutor.class);
+        });
+    }
+
+    @Test
     void idempotencyStore_whenDisabledByProperty_thenNoBean() {
         contextRunner
                 .withPropertyValues("app.infra.core.idempotency.enabled=false")

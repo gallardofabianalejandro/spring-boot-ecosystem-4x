@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.16.0] - 2026-12-13
+
+### Added
+- `JdbcIdempotentRequestStore` (PostgreSQL, claim atomico con INSERT ... ON CONFLICT) con `app.infra.persistence.idempotency.enabled=true`; script `db/idempotency/idempotent_requests.sql`. Gana al store en memoria del core.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added
