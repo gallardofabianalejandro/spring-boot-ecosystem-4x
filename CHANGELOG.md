@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.15.0] - 2026-12-13
+
+### Novedades
+- outbox,archetype: sinks Rabbit y Pub/Sub, capacidad outbox del archetype (#73)
+
 ## [2.14.0] - 2026-12-13
 
 ### Novedades
