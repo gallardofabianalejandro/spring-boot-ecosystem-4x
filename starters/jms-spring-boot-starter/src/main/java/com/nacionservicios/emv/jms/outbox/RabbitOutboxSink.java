@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.jms.outbox;
 
+import com.nacionservicios.emv.outbox.CloudEvents;
 import com.nacionservicios.emv.outbox.OutboxMessage;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import java.nio.charset.StandardCharsets;
@@ -34,14 +35,7 @@ public class RabbitOutboxSink implements OutboxSink {
         props.setMessageId(message.id().toString());
         props.setContentType(MessageProperties.CONTENT_TYPE_JSON);
         props.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-        message.headers().forEach(props::setHeader);
-        props.setHeader("ce_specversion", "1.0");
-        props.setHeader("ce_id", message.id().toString());
-        props.setHeader("ce_type", message.type());
-        props.setHeader("ce_source", source);
-        if (message.traceparent() != null) {
-            props.setHeader("traceparent", message.traceparent());
-        }
+        CloudEvents.attributes(message, source).forEach(props::setHeader);
         var amqp = new Message(message.payload().getBytes(StandardCharsets.UTF_8), props);
         var routingKey = message.key() == null ? "" : message.key();
         if (waitForConfirms) {

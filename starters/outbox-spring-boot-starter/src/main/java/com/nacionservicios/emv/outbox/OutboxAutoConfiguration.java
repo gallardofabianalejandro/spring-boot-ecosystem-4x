@@ -50,6 +50,13 @@ public class OutboxAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnBean({OutboxRecorder.class, PayloadSerializer.class})
+    @ConditionalOnMissingBean
+    OutboxEvents outboxEvents(OutboxRecorder recorder, PayloadSerializer serializer) {
+        return new OutboxEvents(recorder, serializer);
+    }
+
+    @Bean
     @ConditionalOnBean({JdbcTemplate.class, OutboxSink.class, PlatformTransactionManager.class})
     @ConditionalOnMissingBean
     OutboxRelay outboxRelay(JdbcTemplate jdbc, PlatformTransactionManager txm, OutboxSink sink, OutboxProperties props, Clock clock) {
@@ -75,6 +82,18 @@ public class OutboxAutoConfiguration {
                 var span = tracer.currentSpan();
                 return span == null ? null : "00-" + span.context().traceId() + "-" + span.context().spanId() + "-01";
             };
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(tools.jackson.databind.json.JsonMapper.class)
+    static class JsonConfiguration {
+
+        @Bean
+        @ConditionalOnBean(tools.jackson.databind.json.JsonMapper.class)
+        @ConditionalOnMissingBean(PayloadSerializer.class)
+        PayloadSerializer jsonPayloadSerializer(tools.jackson.databind.json.JsonMapper json) {
+            return json::writeValueAsString;
         }
     }
 }

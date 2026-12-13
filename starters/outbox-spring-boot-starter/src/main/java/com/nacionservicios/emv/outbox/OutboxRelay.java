@@ -40,7 +40,10 @@ public class OutboxRelay {
         this.cleanupSql = "DELETE FROM " + t + " WHERE status = 'SENT' AND sent_at < ?";
     }
 
-    /** Procesa un lote; devuelve cuantos mensajes se entregaron. */
+    /**
+     * Procesa un lote; devuelve cuantos mensajes se entregaron. Ante el primer fallo corta el lote: con el broker caido
+     * no se espera el timeout de cada mensaje con la transaccion y los locks tomados.
+     */
     public int poll() {
         Integer delivered = tx.execute(status -> {
             var now = clock.instant();
@@ -57,6 +60,7 @@ public class OutboxRelay {
                     ok++;
                 } catch (Exception e) {
                     fail(row, e);
+                    break;
                 }
             }
             return ok;

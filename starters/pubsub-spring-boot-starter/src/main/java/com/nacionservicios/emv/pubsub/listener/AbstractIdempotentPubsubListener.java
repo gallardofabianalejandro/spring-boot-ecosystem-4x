@@ -59,6 +59,7 @@ import java.util.function.Consumer;
  */
 public abstract class AbstractIdempotentPubsubListener<T> implements Consumer<BasicAcknowledgeablePubsubMessage> {
 
+    private static final String CLOUD_EVENT_ID_ATTRIBUTE = "ce_id";
     private static final Duration DEFAULT_TTL = Duration.ofMinutes(10);
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
@@ -100,13 +101,13 @@ public abstract class AbstractIdempotentPubsubListener<T> implements Consumer<Ba
     protected abstract Class<T> payloadType();
 
     /**
-     * Identidad de negocio del mensaje. Por defecto vacío: la clave se arma con
-     * el {@code messageId} del broker, que protege contra reentregas pero no
-     * contra una republicación del mismo evento (cada publish genera un
-     * {@code messageId} nuevo).
+     * Identidad de negocio del mensaje. Por defecto, el atributo {@code ce_id} de CloudEvents si el productor lo manda:
+     * un reenvio del outbox genera otro {@code messageId} pero conserva el id del evento. Sin ese atributo, la clave se
+     * arma con el {@code messageId} del broker, que protege contra reentregas pero no contra una republicacion.
      */
     protected Optional<String> businessKey(BasicAcknowledgeablePubsubMessage message) {
-        return Optional.empty();
+        String id = message.getPubsubMessage().getAttributesMap().get(CLOUD_EVENT_ID_ATTRIBUTE);
+        return id == null || id.isBlank() ? Optional.empty() : Optional.of(id);
     }
 
     /** TTL de la clave "en curso". Default 10 minutos, igual que el core-starter. */

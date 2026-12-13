@@ -3,6 +3,7 @@ package com.nacionservicios.emv.pubsub.outbox;
 import com.google.cloud.spring.pubsub.core.publisher.PubSubPublisherOperations;
 import com.google.protobuf.ByteString;
 import com.google.pubsub.v1.PubsubMessage;
+import com.nacionservicios.emv.outbox.CloudEvents;
 import com.nacionservicios.emv.outbox.OutboxMessage;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import java.nio.charset.StandardCharsets;
@@ -29,17 +30,10 @@ public class PubsubOutboxSink implements OutboxSink {
     public void send(OutboxMessage message) throws Exception {
         var builder = PubsubMessage.newBuilder()
                 .setData(ByteString.copyFrom(message.payload(), StandardCharsets.UTF_8))
-                .putAllAttributes(message.headers())
-                .putAttributes("ce_specversion", "1.0")
-                .putAttributes("ce_id", message.id().toString())
-                .putAttributes("ce_type", message.type())
-                .putAttributes("ce_source", source)
-                .putAttributes("content-type", "application/json");
+                .putAllAttributes(CloudEvents.attributes(message, source))
+                .putAttributes(CloudEvents.CONTENT_TYPE, CloudEvents.JSON);
         if (message.key() != null) {
             builder.putAttributes("ce_key", message.key());
-        }
-        if (message.traceparent() != null) {
-            builder.putAttributes("traceparent", message.traceparent());
         }
         publisher.publish(message.destination(), builder.build()).get(sendTimeout.toMillis(), TimeUnit.MILLISECONDS);
     }
