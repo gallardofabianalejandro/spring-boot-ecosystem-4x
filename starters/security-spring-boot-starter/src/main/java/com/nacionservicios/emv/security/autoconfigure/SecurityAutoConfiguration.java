@@ -9,6 +9,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.nacionservicios.emv.security.resource.ResourceJwtDecoders;
+import com.nacionservicios.emv.security.resource.ResourceSecurityFilterChains;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -46,6 +51,25 @@ public class SecurityAutoConfiguration {
                     properties.apiKey().value(),
                     properties.apiKey().excludedPaths()
             );
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnSecurityMode(SecurityProperties.Mode.RESOURCE)
+    @ConditionalOnClass(NimbusJwtDecoder.class)
+    static class ResourceModeConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(JwtDecoder.class)
+        JwtDecoder resourceJwtDecoder(SecurityProperties properties) {
+            return ResourceJwtDecoders.create(properties.resource());
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(SecurityFilterChain.class)
+        SecurityFilterChain resourceSecurityFilterChain(HttpSecurity http, JwtDecoder decoder, SecurityProperties properties)
+                throws Exception {
+            return ResourceSecurityFilterChains.build(http, decoder, properties.resource());
         }
     }
 }

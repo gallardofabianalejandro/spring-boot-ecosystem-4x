@@ -34,9 +34,10 @@ app:
     username: test
     password: test
 #if( $caps.contains(",jwt-resource,") )
-  resource:
-    jwt:
-      secret: test-only-secret-test-only-secret-0123456789
+  infra:
+    security:
+      resource:
+        secret: test-only-secret-test-only-secret-0123456789
 #end
 #if( $caps.contains(",oidc-auth,") )
   oidc:

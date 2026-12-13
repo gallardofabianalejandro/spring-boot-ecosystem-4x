@@ -31,7 +31,7 @@ if (webUsers && webHybrid) {
 }
 def jwtResource = caps.contains(",jwt-resource,")
 if (jwtResource) {
-    ["jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt", "oidc"].each { other ->
+    ["jwt-auth", "oidc-auth", "web-ui", "spa", "jwt", "oidc"].each { other ->
         if (caps.contains(",${other},")) {
             throw new IllegalStateException("jwt-resource (solo valida tokens de otro servicio) no se combina con ${other}")
         }
@@ -251,14 +251,12 @@ if (!caps.contains(",web-ui,") && !caps.contains(",jwt-auth,") && !caps.contains
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
-// Archivos de la capacidad jwt-resource (servicio que solo valida tokens).
-if (!jwtResource) {
-    [
+// jwt-resource usa el modo resource del starter security (ADR-016): el archetype ya no genera cadena ni decoder.
+[
         "src/main/java/${pkg}/infrastructure/config/JwtResourceSecurityConfig.java",
         "src/main/java/${pkg}/infrastructure/config/JwtResourceProperties.java",
         "src/test/java/${pkg}/infrastructure/config/JwtResourceSecurityConfigTest.java",
-    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
-}
+].each { rel -> removePath(dir.resolve(rel).toFile()) }
 
 // MeResponse la usan jwt-auth y oidc-auth.
 if (!caps.contains(",jwt-auth,") && !caps.contains(",oidc-auth,")) {
