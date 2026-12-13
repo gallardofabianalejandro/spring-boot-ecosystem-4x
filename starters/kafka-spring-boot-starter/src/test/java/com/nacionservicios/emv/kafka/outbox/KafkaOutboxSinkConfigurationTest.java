@@ -6,15 +6,22 @@ import com.nacionservicios.emv.kafka.autoconfigure.KafkaAutoConfiguration;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
+import java.util.Map;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.mockito.Mockito;
+import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 class KafkaOutboxSinkConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(KafkaAutoConfiguration.class))
-            .withBean(KafkaProperties.class, KafkaProperties::new)
-            .withPropertyValues("spring.kafka.bootstrap-servers=localhost:1");
+            .withBean(ProducerFactory.class, () -> {
+                var factory = Mockito.mock(ProducerFactory.class);
+                Mockito.when(factory.getConfigurationProperties())
+                        .thenReturn(Map.of(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:1"));
+                return factory;
+            });
 
     @Test
     void context_whenOutboxNotEnabled_thenNoSink() {

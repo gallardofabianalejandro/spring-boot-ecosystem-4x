@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.15.0] - 2026-12-13
+
+### Added
+- `AbstractJsonKafkaListener<T>`: listener idempotente de eventos JSON; un JSON invalido falla con `ConversionException` (no se reintenta, va al dead-letter).
+- `DefaultErrorHandler` por defecto (4 reintentos a 1 s y dead-letter si esta configurado); se puede reemplazar definiendo un `CommonErrorHandler`.
+
 ## [2.14.0] - 2026-12-13
 
 ### Added

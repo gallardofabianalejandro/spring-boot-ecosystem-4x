@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.kafka.outbox;
 
+import com.nacionservicios.emv.outbox.CloudEvents;
 import com.nacionservicios.emv.outbox.OutboxMessage;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import java.nio.charset.StandardCharsets;
@@ -28,15 +29,8 @@ public class KafkaOutboxSink implements OutboxSink {
     @Override
     public void send(OutboxMessage message) throws Exception {
         var record = new ProducerRecord<String, String>(message.destination(), message.key(), message.payload());
-        message.headers().forEach((k, v) -> add(record, k, v));
-        add(record, "ce_specversion", "1.0");
-        add(record, "ce_id", message.id().toString());
-        add(record, "ce_type", message.type());
-        add(record, "ce_source", source);
-        add(record, "content-type", "application/json");
-        if (message.traceparent() != null) {
-            add(record, "traceparent", message.traceparent());
-        }
+        CloudEvents.attributes(message, source).forEach((k, v) -> add(record, k, v));
+        add(record, CloudEvents.CONTENT_TYPE, CloudEvents.JSON);
         producer.send(record).get(sendTimeout.toMillis(), TimeUnit.MILLISECONDS);
     }
 

@@ -139,6 +139,25 @@ class OutboxIntegrationTest {
     }
 
     @Test
+    void relay_whenTheBrokerFailsInTheMiddleOfABatch_thenStopsTheBatchAndLeavesTheRestUntouched() {
+        for (int i = 0; i < 3; i++) {
+            var m = message("k" + i);
+            tx.executeWithoutResult(s -> recorder.record(m));
+            clock.advance(Duration.ofMillis(1));
+        }
+        var calls = new AtomicInteger();
+        var relay = relay(msg -> {
+            calls.incrementAndGet();
+            throw new IllegalStateException("broker caido");
+        });
+
+        relay.poll();
+
+        assertThat(calls).hasValue(1);
+        assertThat(jdbc.queryForObject("select count(*) from outbox_events where attempts = 0", Integer.class)).isEqualTo(2);
+    }
+
+    @Test
     void relay_whenAttemptsExhausted_thenMarksFailedAndKeepsLastError() {
         var m = message("k1");
         tx.executeWithoutResult(s -> recorder.record(m));

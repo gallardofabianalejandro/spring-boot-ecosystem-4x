@@ -1,7 +1,13 @@
 package com.nacionservicios.emv.pubsub.autoconfigure;
 
 import com.google.cloud.spring.pubsub.core.PubSubTemplate;
+import com.google.cloud.spring.pubsub.core.publisher.PubSubPublisherOperations;
+import com.nacionservicios.emv.outbox.OutboxSink;
 import com.nacionservicios.emv.pubsub.deadletter.PubsubDeadLetterPublisher;
+import com.nacionservicios.emv.pubsub.outbox.PubsubOutboxSink;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
 import com.nacionservicios.emv.pubsub.support.IdempotentPubsubAckSupport;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -41,5 +47,20 @@ public class PubsubAutoConfiguration {
     public PubsubDeadLetterPublisher pubsubDeadLetterPublisher(PubSubTemplate pubSubTemplate,
                                                                PubsubPlatformProperties properties) {
         return new PubsubDeadLetterPublisher(pubSubTemplate, properties.deadLetter());
+    }
+
+    /** El outbox (starter opcional) publica a un topic con app.infra.pubsub.outbox.enabled=true. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(OutboxSink.class)
+    @ConditionalOnProperty(prefix = "app.infra.pubsub.outbox", name = "enabled", havingValue = "true")
+    static class OutboxSinkConfiguration {
+
+        @Bean
+        @ConditionalOnBean(PubSubTemplate.class)
+        @ConditionalOnMissingBean(OutboxSink.class)
+        OutboxSink pubsubOutboxSink(PubSubPublisherOperations publisher,
+                @Value("${spring.application.name:unknown-service}") String application) {
+            return new PubsubOutboxSink(publisher, "/" + application, Duration.ofSeconds(10));
+        }
     }
 }

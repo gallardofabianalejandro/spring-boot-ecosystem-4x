@@ -51,6 +51,11 @@
         <!-- Trae kafka-clients + spring-kafka. optional=true: el consumidor
              decide si quiere mensajeria Kafka, nunca se re-empaqueta forzado. -->
         <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-kafka</artifactId>
             <optional>true</optional>
