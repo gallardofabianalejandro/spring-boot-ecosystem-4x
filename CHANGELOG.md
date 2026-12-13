@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.12.0] - 2026-12-13
+
+### Novedades
+- testing: reglas hexagonales, Taikai, contrato OpenAPI y JWKS de prueba (#69)
+
 ## [2.11.0] - 2026-12-12
 
 ### Novedades
