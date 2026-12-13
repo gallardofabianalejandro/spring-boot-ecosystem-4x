@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.15.0] - 2026-12-13
+
+### Added
+- `OutboxEvents.publish(EventSpec<T>, evento)`: publicador tipado; `EventSpec` declara destino, tipo CloudEvents, clave y eventId (determinista por defecto). `PayloadSerializer` por defecto con el `JsonMapper` de Boot.
+- `CloudEvents`: constantes y atributos comunes que usan los tres sinks.
+
+### Changed
+- `OutboxRelay` corta el lote ante el primer fallo del broker (no espera el timeout de cada mensaje con la transaccion abierta).
+
 ## [2.14.0] - 2026-12-13
 
 ### Added

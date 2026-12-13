@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `KafkaTestSupport` (`consumerFor`, `awaitRecords`, `header`) para probar mensajeria con Kafka real; `kafka-clients` opcional.
+
 ### Changed (breaking)
 
 - Testcontainers 2.x (gestionado por el BOM de Spring Boot). `PlatformPostgresContainer` ahora extiende `org.testcontainers.postgresql.PostgreSQLContainer`, que ya no es generica: `PostgreSQLContainer<?>` pasa a `PostgreSQLContainer`.

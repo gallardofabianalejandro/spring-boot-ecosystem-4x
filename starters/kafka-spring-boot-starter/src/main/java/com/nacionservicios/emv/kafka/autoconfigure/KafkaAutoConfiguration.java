@@ -52,6 +52,15 @@ public class KafkaAutoConfiguration {
                 (record, exception) -> new TopicPartition(record.topic() + suffix, record.partition()));
     }
 
+    /** Reintentos acotados y, si hay recoverer, dead-letter al agotarlos; el servicio puede definir el suyo. */
+    @Bean
+    @ConditionalOnMissingBean(org.springframework.kafka.listener.CommonErrorHandler.class)
+    public org.springframework.kafka.listener.DefaultErrorHandler kafkaErrorHandler(
+            org.springframework.beans.factory.ObjectProvider<DeadLetterPublishingRecoverer> recoverer) {
+        return new org.springframework.kafka.listener.DefaultErrorHandler(recoverer.getIfAvailable(),
+                new org.springframework.util.backoff.FixedBackOff(1000L, 4L));
+    }
+
     /** El outbox (starter opcional) publica por Kafka con su propio productor de String, sin tocar el KafkaTemplate del servicio. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(OutboxSink.class)
