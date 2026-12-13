@@ -489,7 +489,7 @@ if (!caps.contains(",outbox,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V4__create_outbox_events.sql").toFile())
 }
 if (!caps.contains(",outbox,") || !caps.contains(",kafka,")) {
-    removePath(dir.resolve("src/test/java/OutboxKafkaIntegrationTest.java").toFile())
+    removePath(dir.resolve("src/test/java/${pkg}/OutboxKafkaIntegrationTest.java").toFile())
 }
 
 // Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
