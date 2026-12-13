@@ -78,8 +78,9 @@ class SagaIntegrationTest {
         dataSource.setUsername(POSTGRES.getUsername());
         dataSource.setPassword(POSTGRES.getPassword());
         dataSource.setMaximumPoolSize(16);
+        dataSource.setAutoCommit(false);
         var sql = new String(SagaIntegrationTest.class.getResourceAsStream("/db/saga/saga_tables.sql").readAllBytes());
-        new JdbcTemplate(dataSource).execute(sql);
+        new TransactionTemplate(new DataSourceTransactionManager(dataSource)).executeWithoutResult(s -> new JdbcTemplate(dataSource).execute(sql));
     }
 
     @AfterAll
@@ -91,8 +92,10 @@ class SagaIntegrationTest {
     void clean() {
         clock = new MutableClock();
         jdbc = new JdbcTemplate(dataSource);
-        jdbc.execute("DELETE FROM saga_step_log");
-        jdbc.execute("DELETE FROM saga_instances");
+        new TransactionTemplate(new DataSourceTransactionManager(dataSource)).executeWithoutResult(s -> {
+            jdbc.execute("DELETE FROM saga_step_log");
+            jdbc.execute("DELETE FROM saga_instances");
+        });
         calls.clear();
     }
 

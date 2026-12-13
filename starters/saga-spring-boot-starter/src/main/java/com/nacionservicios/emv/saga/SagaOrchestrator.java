@@ -60,12 +60,14 @@ public class SagaOrchestrator {
             throw new IllegalArgumentException("La saga " + def.type() + " no esta registrada como bean");
         }
         Instant now = clock.instant();
-        jdbc.update("INSERT INTO saga_instances (id, type, business_key, status, phase, step_index, data, attempts, "
-                        + "next_run_at, version, created_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 'FORWARD', 0, ?, 0, ?, 0, ?, ?) "
-                        + "ON CONFLICT (type, business_key) DO NOTHING",
-                UUID.randomUUID(), def.type(), businessKey, write(data), ts(now), ts(now), ts(now));
-        return jdbc.queryForObject("SELECT id FROM saga_instances WHERE type = ? AND business_key = ?", UUID.class,
-                def.type(), businessKey);
+        return tx.execute(status -> {
+            jdbc.update("INSERT INTO saga_instances (id, type, business_key, status, phase, step_index, data, attempts, "
+                            + "next_run_at, version, created_at, updated_at) VALUES (?, ?, ?, 'RUNNING', 'FORWARD', 0, ?, 0, ?, 0, ?, ?) "
+                            + "ON CONFLICT (type, business_key) DO NOTHING",
+                    UUID.randomUUID(), def.type(), businessKey, write(data), ts(now), ts(now), ts(now));
+            return jdbc.queryForObject("SELECT id FROM saga_instances WHERE type = ? AND business_key = ?", UUID.class,
+                    def.type(), businessKey);
+        });
     }
 
     /** Procesa un lote de sagas vencidas; devuelve cuantas reclamo (0 = nada que hacer ahora). */
@@ -111,9 +113,9 @@ public class SagaOrchestrator {
     /** Retoma una saga FAILED (intervencion manual) desde el paso donde quedo. */
     public boolean resume(UUID id) {
         Instant now = clock.instant();
-        return jdbc.update("UPDATE saga_instances SET status = CASE WHEN phase = 'COMPENSATE' THEN 'COMPENSATING' ELSE 'RUNNING' END, "
+        return Integer.valueOf(1).equals(tx.execute(status -> jdbc.update("UPDATE saga_instances SET status = CASE WHEN phase = 'COMPENSATE' THEN 'COMPENSATING' ELSE 'RUNNING' END, "
                 + "attempts = 0, next_run_at = ?, locked_until = NULL, version = version + 1, updated_at = ? "
-                + "WHERE id = ? AND status = 'FAILED'", ts(now), ts(now), id) == 1;
+                + "WHERE id = ? AND status = 'FAILED'", ts(now), ts(now), id)));
     }
 
     public Optional<SagaView> find(UUID id) {
@@ -144,7 +146,7 @@ public class SagaOrchestrator {
 
     private List<Claim> claim() {
         Instant now = clock.instant();
-        return jdbc.query("UPDATE saga_instances s SET locked_until = ?, version = s.version + 1, updated_at = ? "
+        return tx.execute(status -> jdbc.query("UPDATE saga_instances s SET locked_until = ?, version = s.version + 1, updated_at = ? "
                         + "WHERE s.id IN (SELECT id FROM saga_instances WHERE status IN " + ACTIVE
                         + " AND next_run_at <= ? AND (locked_until IS NULL OR locked_until <= ?) "
                         + "ORDER BY next_run_at LIMIT ? FOR UPDATE SKIP LOCKED) "
@@ -152,7 +154,7 @@ public class SagaOrchestrator {
                 (rs, i) -> new Claim(rs.getObject("id", UUID.class), rs.getString("type"),
                         SagaStatus.valueOf(rs.getString("status")), rs.getString("phase"), rs.getInt("step_index"),
                         rs.getInt("attempts"), rs.getString("data"), rs.getLong("version"), rs.getString("last_error")),
-                ts(now.plus(props.lease())), ts(now), ts(now), ts(now), props.batchSize());
+                ts(now.plus(props.lease())), ts(now), ts(now), ts(now), props.batchSize()));
     }
 
     @SuppressWarnings("unchecked")
@@ -268,14 +270,18 @@ public class SagaOrchestrator {
     /** Guarda el resultado solo si nadie retomo la saga mientras tanto (version); si no, se descarta sin tocar nada. */
     private void commit(Claim c, Next n, String step, String kind, String outcome, String error) {
         Instant now = clock.instant();
-        int saved = jdbc.update("UPDATE saga_instances SET status = ?, phase = ?, step_index = ?, data = ?, attempts = ?, "
-                        + "next_run_at = ?, deadline_at = ?, last_error = ?, locked_until = NULL, version = version + 1, "
-                        + "updated_at = ? WHERE id = ? AND version = ?",
-                n.status().name(), n.phase(), n.stepIndex(), n.data(), n.attempts(), ts(n.nextRunAt()),
-                n.deadlineAt() == null ? null : ts(n.deadlineAt()), n.lastError(), ts(now), c.id(), c.version());
-        if (saved == 1) {
-            record(c.id(), step, kind, outcome, error);
-        } else {
+        boolean saved = Boolean.TRUE.equals(tx.execute(status -> {
+            int rows = jdbc.update("UPDATE saga_instances SET status = ?, phase = ?, step_index = ?, data = ?, attempts = ?, "
+                            + "next_run_at = ?, deadline_at = ?, last_error = ?, locked_until = NULL, version = version + 1, "
+                            + "updated_at = ? WHERE id = ? AND version = ?",
+                    n.status().name(), n.phase(), n.stepIndex(), n.data(), n.attempts(), ts(n.nextRunAt()),
+                    n.deadlineAt() == null ? null : ts(n.deadlineAt()), n.lastError(), ts(now), c.id(), c.version());
+            if (rows == 1) {
+                record(c.id(), step, kind, outcome, error);
+            }
+            return rows == 1;
+        }));
+        if (!saved) {
             log.warn("Saga {}: resultado del paso {} descartado, otro trabajador la retomo", c.id(), step);
         }
     }
