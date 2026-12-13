@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.14.0] - 2026-12-13
+
+### Novedades
+- outbox,kafka: starter outbox transaccional con relay SKIP LOCKED y KafkaOutboxSink (CloudEvents binario) (#72)
+
+### Otros cambios
+- docs(adr): ADR-017 aceptada, outbox propio tras el spike con Modulith (#71)
+
 ## [2.13.0] - 2026-12-13
 
 ### Novedades
