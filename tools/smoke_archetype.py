@@ -46,6 +46,7 @@ MATRIX = [
     ("scale-local", "core,errors,security,jwt,persistence,jwt-auth,redis,mail,scale-local", ("true",)),
     ("scale-local-web", "core,errors,security,persistence,web-ui,mongo,jms,scale-local", ("false",)),
     ("jwt-resource", "core,errors,observability,openapi,persistence,testing,jwt-resource", ("false",)),
+    ("outbox-kafka", "core,errors,observability,openapi,persistence,testing,kafka,outbox", ("false",)),
     # La combinacion del lab eShop: todo junto.
     ("lab-eshop", "core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,spa,redis,modules,"
      "module-schemas,new-entity-tool,scale-local", ("true", "false")),

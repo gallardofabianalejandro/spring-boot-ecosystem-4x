@@ -473,6 +473,25 @@ if (!caps.contains(",modules,") || !caps.contains(",persistence,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V3__create_event_publication.sql").toFile())
 }
 
+// El outbox exige base de datos y un broker; la migracion y el test de humo solo van con la capacidad.
+if (caps.contains(",outbox,")) {
+    if (!caps.contains(",persistence,")) {
+        throw new IllegalStateException("outbox requiere persistence: la tabla vive en la base del servicio")
+    }
+    if (!caps.contains(",kafka,") && !caps.contains(",jms,") && !caps.contains(",pubsub,")) {
+        throw new IllegalStateException("outbox requiere un broker: kafka, rabbitmq o pubsub")
+    }
+    if (caps.contains(",module-schemas,")) {
+        throw new IllegalStateException("outbox todavia no admite module-schemas")
+    }
+}
+if (!caps.contains(",outbox,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V4__create_outbox_events.sql").toFile())
+}
+if (!caps.contains(",outbox,") || !caps.contains(",kafka,")) {
+    removePath(dir.resolve("src/test/java/OutboxKafkaIntegrationTest.java").toFile())
+}
+
 // Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
 if (caps.contains(",scale-local,")) {
     if (!caps.contains(",persistence,")) {

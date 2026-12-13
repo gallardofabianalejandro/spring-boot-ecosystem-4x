@@ -277,9 +277,12 @@
       ],
       "requires": [
         "core",
-        "persistence"
+        "persistence",
+        "kafka | rabbitmq | pubsub"
       ],
-      "conflictsWith": [],
+      "conflictsWith": [
+        "module-schemas"
+      ],
       "testcontainer": "postgres:16-alpine",
       "docs": "starters/outbox-spring-boot-starter/README.md",
       "companions": [

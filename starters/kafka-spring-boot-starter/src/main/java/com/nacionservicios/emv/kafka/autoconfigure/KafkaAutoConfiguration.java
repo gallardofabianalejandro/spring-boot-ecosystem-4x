@@ -10,7 +10,7 @@ import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
+import org.springframework.kafka.core.ProducerFactory;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -59,9 +59,10 @@ public class KafkaAutoConfiguration {
     static class OutboxSinkConfiguration {
 
         @Bean(destroyMethod = "close")
+        @ConditionalOnBean(ProducerFactory.class)
         @ConditionalOnMissingBean(name = "outboxKafkaProducer")
-        Producer<String, String> outboxKafkaProducer(KafkaProperties kafka) {
-            var config = kafka.buildProducerProperties();
+        Producer<String, String> outboxKafkaProducer(ProducerFactory<?, ?> boot) {
+            var config = new java.util.HashMap<String, Object>(boot.getConfigurationProperties());
             config.put(ProducerConfig.ACKS_CONFIG, "all");
             config.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
             return new KafkaProducer<>(config, new StringSerializer(), new StringSerializer());

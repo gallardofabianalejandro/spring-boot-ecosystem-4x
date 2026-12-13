@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        caso: [defecto, core-errors, web-ui-persistence, web-ui-users-persistence, oidc-spa, modules-persistence-jwt, module-schemas-redis, scale-local, scale-local-web, jwt-resource, lab-eshop]
+        caso: [defecto, core-errors, web-ui-persistence, web-ui-users-persistence, oidc-spa, modules-persistence-jwt, module-schemas-redis, scale-local, scale-local-web, jwt-resource, outbox-kafka, lab-eshop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -238,6 +238,22 @@ app:
     jms:
       rabbit:
         enabled: true
+#if( $caps.contains(",outbox,") )
+        outbox:
+          enabled: true
+#end
+#end
+#if( $caps.contains(",outbox,") )
+#if( $caps.contains(",kafka,") )
+    kafka:
+      outbox:
+        enabled: true
+#end
+#if( $caps.contains(",pubsub,") )
+    pubsub:
+      outbox:
+        enabled: true
+#end
 #end
 #if( $caps.contains(",gcp-bigquery,") )
     gcp:
