@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.16.0] - 2026-12-13
+
+### Novedades
+- saga: starter de saga orquestada y embebida (#76)
+- core,persistence: idempotencia por request con resultado guardado (#75)
+
 ## [2.15.1] - 2026-12-13
 
 ### Correcciones
