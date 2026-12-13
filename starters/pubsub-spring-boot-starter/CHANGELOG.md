@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.15.0] - 2026-12-13
+
+### Added
+- `PubsubOutboxSink` (topic, atributos `ce_*`) con `app.infra.pubsub.outbox.enabled=true`.
+
 ## [2.2.0] - 2026-09-13
 
 ### Added

@@ -1,6 +1,12 @@
 package com.nacionservicios.emv.jms.autoconfigure;
 
 import com.nacionservicios.emv.jms.idempotency.IdempotentRabbitMessageSupport;
+import com.nacionservicios.emv.jms.outbox.RabbitOutboxSink;
+import com.nacionservicios.emv.outbox.OutboxSink;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -26,5 +32,21 @@ public class RabbitAutoConfiguration {
     @ConditionalOnMissingBean(IdempotentRabbitMessageSupport.class)
     public IdempotentRabbitMessageSupport idempotentRabbitMessageSupport() {
         return new IdempotentRabbitMessageSupport();
+    }
+
+    /** El outbox (starter opcional) publica a un exchange de Rabbit con app.infra.jms.rabbit.outbox.enabled=true. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(OutboxSink.class)
+    @ConditionalOnProperty(prefix = "app.infra.jms.rabbit.outbox", name = "enabled", havingValue = "true")
+    static class OutboxSinkConfiguration {
+
+        @Bean
+        @ConditionalOnBean(RabbitTemplate.class)
+        @ConditionalOnMissingBean(OutboxSink.class)
+        OutboxSink rabbitOutboxSink(RabbitTemplate template,
+                @Value("${spring.application.name:unknown-service}") String application,
+                @Value("${app.infra.jms.rabbit.outbox.wait-for-confirms:true}") boolean waitForConfirms) {
+            return new RabbitOutboxSink(template, "/" + application, waitForConfirms, Duration.ofSeconds(10));
+        }
     }
 }

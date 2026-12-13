@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.15.0] - 2026-12-13
+
+### Added
+- `RabbitOutboxSink` (exchange + routing key, confirms opcionales) con `app.infra.jms.rabbit.outbox.enabled=true`.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added
