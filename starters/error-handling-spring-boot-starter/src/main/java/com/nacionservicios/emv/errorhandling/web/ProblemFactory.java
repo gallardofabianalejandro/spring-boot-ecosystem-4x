@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
  */
 public class ProblemFactory {
 
-    private static final String RETRY_AFTER_SECONDS = "5";
+    public static final String RETRY_AFTER_SECONDS = "5";
 
     private final ErrorHandlingProperties properties;
 

@@ -2,6 +2,8 @@ package com.nacionservicios.emv.errorhandling.handler;
 
 import com.nacionservicios.emv.errorhandling.autoconfigure.ErrorHandlingProperties;
 import com.nacionservicios.emv.errorhandling.domain.BaseDomainException;
+import com.nacionservicios.emv.errorhandling.domain.DependencyUnavailableException;
+import com.nacionservicios.emv.errorhandling.web.ProblemFactory;
 import com.nacionservicios.emv.errorhandling.domain.ValidationException;
 import io.micrometer.tracing.Tracer;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,6 +21,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -54,6 +57,15 @@ public class GlobalExceptionHandler {
         ProblemDetail body = problemDetail(errorCode.httpStatus(), ex.getMessage(), errorCode.code());
         logWithMdcPreserved(() -> log.error("Domain exception: {}", errorCode.code(), ex));
         return ResponseEntity.status(errorCode.httpStatus()).body(body);
+    }
+
+    @ExceptionHandler(DependencyUnavailableException.class)
+    public ResponseEntity<ProblemDetail> handleDependencyUnavailable(DependencyUnavailableException ex) {
+        ProblemDetail body = problemDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), ex.errorCode().code());
+        logWithMdcPreserved(() -> log.warn("Dependencia no disponible: {}", ex.dependency(), ex));
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, ProblemFactory.RETRY_AFTER_SECONDS)
+                .body(body);
     }
 
     @ExceptionHandler(ValidationException.class)

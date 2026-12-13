@@ -19,6 +19,7 @@ public interface CommonErrorCodes {
     ErrorCode FORBIDDEN = ErrorCode.of("FORBIDDEN", "No autorizado para esta operación", HttpStatus.FORBIDDEN);
     ErrorCode CONFLICT = ErrorCode.of("CONFLICT", "El recurso ya existe o está en conflicto", HttpStatus.CONFLICT);
     ErrorCode INTERNAL_SERVER_ERROR = ErrorCode.of("INTERNAL_SERVER_ERROR", "Error interno inesperado", HttpStatus.INTERNAL_SERVER_ERROR);
+    ErrorCode DEPENDENCY_UNAVAILABLE = ErrorCode.of("DEPENDENCY_UNAVAILABLE", "Un servicio del que depende la operacion no esta disponible", HttpStatus.SERVICE_UNAVAILABLE);
 
     // Genéricos de dominio de negocio — reemplazan los duplicados en accounts/cards/loans.
     ErrorCode CUSTOMER_NOT_FOUND = ErrorCode.of("CUSTOMER_NOT_FOUND", "El cliente no existe", HttpStatus.NOT_FOUND);
