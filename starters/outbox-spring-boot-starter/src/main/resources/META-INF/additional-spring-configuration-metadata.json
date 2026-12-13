@@ -1,0 +1,52 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.outbox.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el outbox. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.outbox.table-name",
+      "type": "java.lang.String",
+      "description": "Tabla del outbox. Default outbox_events.",
+      "defaultValue": "outbox_events"
+    },
+    {
+      "name": "app.infra.outbox.poll-interval",
+      "type": "java.time.Duration",
+      "description": "Cada cuanto el relay busca mensajes pendientes. Default 500ms.",
+      "defaultValue": "500ms"
+    },
+    {
+      "name": "app.infra.outbox.batch-size",
+      "type": "java.lang.Integer",
+      "description": "Mensajes por lote. Default 50.",
+      "defaultValue": 50
+    },
+    {
+      "name": "app.infra.outbox.max-attempts",
+      "type": "java.lang.Integer",
+      "description": "Intentos antes de marcar FAILED. Default 8.",
+      "defaultValue": 8
+    },
+    {
+      "name": "app.infra.outbox.initial-backoff",
+      "type": "java.time.Duration",
+      "description": "Espera tras el primer fallo; se duplica por intento. Default 1s.",
+      "defaultValue": "1s"
+    },
+    {
+      "name": "app.infra.outbox.max-backoff",
+      "type": "java.time.Duration",
+      "description": "Tope de la espera entre intentos. Default 5m.",
+      "defaultValue": "5m"
+    },
+    {
+      "name": "app.infra.outbox.retention",
+      "type": "java.time.Duration",
+      "description": "Cuanto se conservan los mensajes SENT. Default 7d.",
+      "defaultValue": "7d"
+    }
+  ]
+}
