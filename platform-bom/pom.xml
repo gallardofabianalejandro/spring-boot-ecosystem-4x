@@ -204,6 +204,11 @@
             </dependency>
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>outbox-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>redis-spring-boot-starter</artifactId>
                 <version>${platform.version}</version>
             </dependency>

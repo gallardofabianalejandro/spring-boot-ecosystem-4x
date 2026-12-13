@@ -1,6 +1,16 @@
 package com.nacionservicios.emv.kafka.autoconfigure;
 
 import com.nacionservicios.emv.kafka.idempotency.IdempotentKafkaListenerSupport;
+import com.nacionservicios.emv.kafka.outbox.KafkaOutboxSink;
+import com.nacionservicios.emv.outbox.OutboxSink;
+import java.time.Duration;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.Producer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -10,6 +20,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 
@@ -39,5 +50,28 @@ public class KafkaAutoConfiguration {
         String suffix = properties.deadLetter().suffix();
         return new DeadLetterPublishingRecoverer(kafkaTemplate,
                 (record, exception) -> new TopicPartition(record.topic() + suffix, record.partition()));
+    }
+
+    /** El outbox (starter opcional) publica por Kafka con su propio productor de String, sin tocar el KafkaTemplate del servicio. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(OutboxSink.class)
+    @ConditionalOnProperty(prefix = "app.infra.kafka.outbox", name = "enabled", havingValue = "true")
+    static class OutboxSinkConfiguration {
+
+        @Bean(destroyMethod = "close")
+        @ConditionalOnMissingBean(name = "outboxKafkaProducer")
+        Producer<String, String> outboxKafkaProducer(KafkaProperties kafka) {
+            var config = kafka.buildProducerProperties();
+            config.put(ProducerConfig.ACKS_CONFIG, "all");
+            config.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+            return new KafkaProducer<>(config, new StringSerializer(), new StringSerializer());
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(OutboxSink.class)
+        OutboxSink kafkaOutboxSink(@Qualifier("outboxKafkaProducer") Producer<String, String> producer,
+                @Value("${spring.application.name:unknown-service}") String application) {
+            return new KafkaOutboxSink(producer, "/" + application, Duration.ofSeconds(10));
+        }
     }
 }
