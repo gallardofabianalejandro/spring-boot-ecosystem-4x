@@ -231,7 +231,7 @@ public class SagaOrchestrator {
         SagaStep<Object> step = def.steps().get(c.stepIndex());
         Instant now = clock.instant();
         try {
-            step.compensation().accept(new SagaContext<>(c.id(), step.name(), read(def, c.data())));
+            step.compensation().accept(new SagaContext<>(c.id(), step.name(), read(def, c.data()), c.lastError()));
         } catch (RuntimeException e) {
             int attempts = c.attempts() + 1;
             String error = describe(e);

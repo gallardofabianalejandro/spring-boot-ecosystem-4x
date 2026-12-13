@@ -160,6 +160,22 @@ class SagaIntegrationTest {
     }
 
     @Test
+    void run_whenCompensating_thenTheCompensationReceivesTheFailureReason() {
+        var reasons = new ArrayList<String>();
+        var def = SagaDefinition.named("r", Order.class)
+                .step("reserve", c -> c.data(), c -> reasons.add(c.failure()))
+                .step("charge", c -> {
+                    throw new SagaStepFailedException("tarjeta rechazada");
+                }, c -> { }).build();
+        var o = orchestrator(def);
+        o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        runUntilIdle(o);
+
+        assertThat(reasons).containsExactly("tarjeta rechazada");
+    }
+
+    @Test
     void run_whenTransientFailure_thenRetriesWithBackoffAndFinishes() {
         var failures = new AtomicInteger(2);
         var def = SagaDefinition.named("t", Order.class).step("flaky", c -> {
