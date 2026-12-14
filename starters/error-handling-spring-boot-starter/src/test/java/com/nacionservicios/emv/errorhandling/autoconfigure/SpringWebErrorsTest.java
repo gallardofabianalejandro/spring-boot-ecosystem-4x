@@ -67,4 +67,21 @@ class SpringWebErrorsTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    @Test
+    void idempotency_whenKeyReusedWithOtherBody_thenReturns422() {
+        var response = handler.handleIdempotencyConflict(new com.nacionservicios.emv.core.idempotency.IdempotencyConflictException("k"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(response.getBody().getProperties()).containsEntry("errorCode", "IDEMPOTENCY_KEY_REUSED");
+    }
+
+    @Test
+    void idempotency_whenRequestInProgress_thenReturns409WithRetryAfter() {
+        var response = handler.handleRequestInProgress(new com.nacionservicios.emv.core.idempotency.RequestInProgressException("k"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getHeaders().getFirst("Retry-After")).isNotBlank();
+        assertThat(response.getBody().getProperties()).containsEntry("errorCode", "REQUEST_IN_PROGRESS");
+    }
 }

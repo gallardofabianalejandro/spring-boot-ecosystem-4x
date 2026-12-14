@@ -117,6 +117,27 @@ El cliente gRPC ya lleva `x-request-id`, el token y un deadline por defecto (`ap
 README de `grpc-spring-boot-starter`.
 
 #end
+#if( $apiCaps.contains(",saga,") )
+${symbol_pound}${symbol_pound} Saga
+
+Orquestacion embebida de `saga-spring-boot-starter`: una maquina de estados guardada en PostgreSQL (`saga_instances` y
+`saga_step_log`, migracion `V5__create_saga_tables.sql`) que ejecuta pasos, compensa en orden inverso y reintenta con backoff.
+Sin infraestructura nueva; las sagas se declaran como beans `SagaDefinition` y se inician con `SagaOrchestrator.start`
+(idempotente por `businessKey`).
+
+#if( $includeSample == "true" )
+- Ejemplo: `SampleItemSagaConfig` define `sample-item-onboarding` (crear el item y validar el limite de cantidad; si el segundo
+  paso falla, se compensa el primero). `SampleItemSagaIntegrationTest` prueba el camino feliz y la compensacion contra
+  PostgreSQL (Testcontainers).
+#else
+- Sin ejemplo: solo dependencia, migracion y propiedades `app.infra.saga.*`; declara tus `SagaDefinition` donde corresponda.
+#end
+- Los pasos y compensaciones deben ser idempotentes (otro trabajador puede re-ejecutarlos): usa `SagaContext.idempotencyKey()`.
+- Propiedades `app.infra.saga.*`: `poll-interval`, `batch-size`, `lease`, `max-attempts`, `initial-backoff`, `max-backoff`.
+- Para publicar eventos desde un paso, combinala con `outbox`. No se combina con `module-schemas`.
+- Ver el README de `saga-spring-boot-starter` (pivote, esperas con senal, sagas `FAILED`).
+
+#end
 ${symbol_pound}${symbol_pound} Convenciones HTTP
 
 - **Cache-Control:** por defecto no se cachea. Solo los datos de referencia que toleran atraso (un catalogo) declaran

@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [Unreleased]
+
+### Pending
+- Anotacion `@Idempotent` para controladores MVC: requiere un aspecto o interceptor con acceso al valor devuelto, serializar el cuerpo (huella y `ResultCodec`) y dependencias web/AOP nuevas en el core; supera el limite de tamano, se difiere a un starter web propio.
+
 ## [2.16.0] - 2026-12-13
 
 ### Added

@@ -542,6 +542,25 @@ if (!caps.contains(",outbox,") || !caps.contains(",kafka,")) {
     removePath(dir.resolve("src/test/java/${pkg}/OutboxKafkaIntegrationTest.java").toFile())
 }
 
+// La saga guarda su estado en la base del servicio; la migracion y el ejemplo solo van con la capacidad.
+if (caps.contains(",saga,")) {
+    if (!caps.contains(",persistence,")) {
+        throw new IllegalStateException("saga requiere persistence: el estado de la saga vive en la base del servicio")
+    }
+    if (caps.contains(",module-schemas,")) {
+        throw new IllegalStateException("saga no se combina con module-schemas: las tablas saga_* viven en un solo esquema")
+    }
+}
+if (!caps.contains(",saga,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V5__create_saga_tables.sql").toFile())
+}
+if (!caps.contains(",saga,") || !withSample) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/SampleItemSagaConfig.java",
+        "src/test/java/${pkg}/SampleItemSagaIntegrationTest.java",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
 // Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
 if (caps.contains(",scale-local,")) {
     if (!caps.contains(",persistence,")) {

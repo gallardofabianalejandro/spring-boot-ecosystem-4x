@@ -29,7 +29,8 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
  * Boot para que el {@link KafkaTemplate} del consumidor ya este registrado
  * cuando se evalua el {@code @ConditionalOnBean} del recoverer.
  */
-@AutoConfiguration(after = org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration.class)
+@AutoConfiguration(after = org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration.class,
+        beforeName = "com.nacionservicios.emv.outbox.OutboxAutoConfiguration")
 @EnableConfigurationProperties(KafkaPlatformProperties.class)
 @ConditionalOnClass(ConsumerRecord.class)
 @ConditionalOnProperty(prefix = "app.infra.kafka", name = "enabled", matchIfMissing = true)

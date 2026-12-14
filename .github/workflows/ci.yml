@@ -77,3 +77,9 @@ jobs:
 
       - name: Estilos de API (ADR-019), GraphQL y gRPC juntos con persistencia y ejemplo
         run: python3 tools/smoke_archetype.py --skip-install --capabilities core,errors,observability,openapi,testing,persistence,graphql,grpc
+
+      - name: Saga (ADR-018), persistencia con ejemplo
+        run: python3 tools/smoke_archetype.py --skip-install --capabilities core,errors,observability,openapi,testing,persistence,saga
+
+      - name: Saga con outbox y Kafka, sin ejemplo
+        run: python3 tools/smoke_archetype.py --skip-install --include-sample false --capabilities core,errors,observability,openapi,testing,persistence,outbox,kafka,saga

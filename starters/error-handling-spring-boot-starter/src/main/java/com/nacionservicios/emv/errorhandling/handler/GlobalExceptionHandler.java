@@ -1,6 +1,9 @@
 package com.nacionservicios.emv.errorhandling.handler;
 
+import com.nacionservicios.emv.core.idempotency.IdempotencyConflictException;
+import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.errorhandling.autoconfigure.ErrorHandlingProperties;
+import com.nacionservicios.emv.errorhandling.errors.CommonErrorCodes;
 import com.nacionservicios.emv.errorhandling.domain.BaseDomainException;
 import com.nacionservicios.emv.errorhandling.domain.DependencyUnavailableException;
 import com.nacionservicios.emv.errorhandling.web.ProblemFactory;
@@ -66,6 +69,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header(HttpHeaders.RETRY_AFTER, ProblemFactory.RETRY_AFTER_SECONDS)
                 .body(body);
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ProblemDetail> handleIdempotencyConflict(IdempotencyConflictException ex) {
+        var errorCode = CommonErrorCodes.IDEMPOTENCY_KEY_REUSED;
+        logWithMdcPreserved(() -> log.warn("Clave de idempotencia reutilizada con otro contenido"));
+        return ResponseEntity.status(errorCode.httpStatus())
+                .body(problemDetail(errorCode.httpStatus(), ex.getMessage(), errorCode.code()));
+    }
+
+    @ExceptionHandler(RequestInProgressException.class)
+    public ResponseEntity<ProblemDetail> handleRequestInProgress(RequestInProgressException ex) {
+        var errorCode = CommonErrorCodes.REQUEST_IN_PROGRESS;
+        logWithMdcPreserved(() -> log.warn("Solicitud en curso con la misma clave de idempotencia"));
+        return ResponseEntity.status(errorCode.httpStatus())
+                .header(HttpHeaders.RETRY_AFTER, ProblemFactory.RETRY_AFTER_SECONDS)
+                .body(problemDetail(errorCode.httpStatus(), ex.getMessage(), errorCode.code()));
     }
 
     @ExceptionHandler(ValidationException.class)
