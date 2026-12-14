@@ -12,6 +12,7 @@
         "correlation-id",
         "mdc-filter",
         "idempotency-store",
+        "idempotent-endpoints",
         "graceful-shutdown",
         "page-response"
       ],

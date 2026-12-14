@@ -10,6 +10,7 @@ Piso del ecosistema `spring-boot-ecosystem-4x`. Todo microservicio generado por
 | `MdcCorrelationIdFilter` (via `FilterRegistrationBean`) | `@ConditionalOnWebApplication` + `jakarta.servlet.Filter` en classpath | sí, `@ConditionalOnMissingBean` |
 | `IdempotencyStore` (default: `InMemoryIdempotencyStore`) | siempre | sí — `redis-spring-boot-starter` y `persistence-spring-boot-starter` aportan implementaciones distribuidas |
 | `GracefulShutdownLifecycle` | siempre | sí |
+| `IdempotentAspect` (`@Idempotent`) | app servlet + `IdempotentExecutor` + spring-web, AOP (`spring-boot-starter-aspectj`) y Jackson 3 en el classpath | sí, `@ConditionalOnMissingBean` |
 
 Utilidades sin bean: `IdempotencyKeyGenerator.of(String...)` (SHA-256 determinístico
 sobre los inputs — nunca UUID random) y `AppConstants`.
@@ -39,6 +40,8 @@ En todos los casos el contexto de MDC previo se restaura al salir, nunca `MDC.cl
 | `app.infra.core.idempotency.enabled` | boolean | `true` | Bean `IdempotencyStore` default |
 | `app.infra.core.idempotency.default-ttl` | Duration | `10m` | TTL de una clave "en curso" |
 | `app.infra.core.shutdown.enabled` | boolean | `true` | `GracefulShutdownLifecycle` |
+| `app.infra.idempotency.web.enabled` | boolean | `true` | Aspecto de `@Idempotent` |
+| `app.infra.idempotency.web.header` | String | `Idempotency-Key` | Header con la clave |
 
 ## Por qué reemplaza código existente
 
@@ -62,3 +65,22 @@ En todos los casos el contexto de MDC previo se restaura al salir, nunca `MDC.cl
 
 ## PageResponse
 `com.nacionservicios.emv.core.paging.PageResponse<T>`: pagina con metadatos (`content`, `page` desde 0, `size`, `totalElements`, `totalPages`, `first`, `last`). `PageResponse.of(...)` y `map(...)`. Con Spring Data usar `PageResponses.from(page)` del persistence starter.
+
+## @Idempotent en controladores
+
+El consumidor agrega `spring-boot-starter-webmvc`, `spring-boot-starter-aspectj` y Jackson 3 (los trae un servicio web normal). Con el store JDBC de `persistence-spring-boot-starter` la clave sobrevive a reinicios y a varias replicas.
+
+```java
+@PostMapping("/orders")
+@Idempotent
+ResponseEntity<Order> create(@RequestBody CreateOrder request) {
+    return ResponseEntity.created(location).body(service.create(request));
+}
+```
+
+- Primer pedido con la clave: ejecuta y guarda status, cuerpo y headers `Location`/`ETag`. Reintento con la misma clave y mismo contenido: devuelve lo guardado sin ejecutar el metodo.
+- La huella sale de clase+metodo, usuario autenticado (si hay) y los argumentos `@RequestBody`, `@PathVariable` y `@RequestParam`.
+- Misma clave con otro contenido: `IdempotencyConflictException` (422 `IDEMPOTENCY_KEY_REUSED`). Misma clave en curso: `RequestInProgressException` (409 con `Retry-After`). Ambas las mapea `error-handling-spring-boot-starter`.
+- Sin header: 400 `IDEMPOTENCY_KEY_MISSING`; con `@Idempotent(required = false)` ejecuta normal.
+- Si el metodo lanza una excepcion no se guarda nada y la clave se libera.
+- Un retorno que no sea `ResponseEntity` repite el cuerpo; el status lo vuelve a poner `@ResponseStatus`. Los tipos genericos del cuerpo se resuelven desde la firma del metodo.

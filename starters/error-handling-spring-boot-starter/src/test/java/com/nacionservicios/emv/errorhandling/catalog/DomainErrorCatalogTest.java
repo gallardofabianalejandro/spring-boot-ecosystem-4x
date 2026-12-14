@@ -31,6 +31,15 @@ class DomainErrorCatalogTest {
     }
 
     @Test
+    void resolve_whenIdempotencyKeyMissing_thenBadRequest400() {
+        var entry = DomainErrorCatalog.resolve(new com.nacionservicios.emv.core.idempotency.MissingIdempotencyKeyException("Idempotency-Key")).orElseThrow();
+
+        assertThat(entry.code()).isEqualTo("IDEMPOTENCY_KEY_MISSING");
+        assertThat(entry.httpStatus()).isEqualTo(400);
+        assertThat(entry.grpcCode()).isEqualTo(GrpcCode.INVALID_ARGUMENT);
+    }
+
+    @Test
     void resolve_whenDomainException_thenCodeMessageHttpAndGrpc() {
         var entry = DomainErrorCatalog.resolve(BusinessException.customerNotFound("cliente 7")).orElseThrow();
 

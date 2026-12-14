@@ -25,6 +25,18 @@
       "defaultValue": "10m"
     },
     {
+      "name": "app.infra.idempotency.web.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Activa el aspecto de @Idempotent en controladores MVC. Default true.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.infra.idempotency.web.header",
+      "type": "java.lang.String",
+      "description": "Nombre del header con la clave de idempotencia. Default Idempotency-Key.",
+      "defaultValue": "Idempotency-Key"
+    },
+    {
       "name": "app.infra.core.shutdown.enabled",
       "type": "java.lang.Boolean",
       "description": "Activa GracefulShutdownLifecycle para capturar SIGTERM. Default true.",
