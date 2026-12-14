@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.18.0] - 2026-12-14
+
+### Novedades
+- core,errors: @Idempotent para controladores MVC con header Idempotency-Key (#79)
+- api: capacidad saga en el archetype y pendientes menores de los starters (#78)
+
 ## [2.17.0] - 2026-12-13
 
 ### Novedades
