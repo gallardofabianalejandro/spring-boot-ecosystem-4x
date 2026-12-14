@@ -84,4 +84,12 @@ class SpringWebErrorsTest {
         assertThat(response.getHeaders().getFirst("Retry-After")).isNotBlank();
         assertThat(response.getBody().getProperties()).containsEntry("errorCode", "REQUEST_IN_PROGRESS");
     }
+
+    @Test
+    void idempotency_whenKeyHeaderMissing_thenReturns400() {
+        var response = handler.handleMissingIdempotencyKey(new com.nacionservicios.emv.core.idempotency.MissingIdempotencyKeyException("Idempotency-Key"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().getProperties()).containsEntry("errorCode", "IDEMPOTENCY_KEY_MISSING");
+    }
 }

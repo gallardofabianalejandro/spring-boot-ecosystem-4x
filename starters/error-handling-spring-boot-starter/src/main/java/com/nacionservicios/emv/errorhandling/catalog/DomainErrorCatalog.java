@@ -1,6 +1,7 @@
 package com.nacionservicios.emv.errorhandling.catalog;
 
 import com.nacionservicios.emv.core.idempotency.IdempotencyConflictException;
+import com.nacionservicios.emv.core.idempotency.MissingIdempotencyKeyException;
 import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.errorhandling.domain.BaseDomainException;
 import com.nacionservicios.emv.errorhandling.domain.ErrorCode;
@@ -45,6 +46,9 @@ public final class DomainErrorCatalog {
         }
         if (error instanceof IdempotencyConflictException) {
             return Optional.of(entryOf(CommonErrorCodes.IDEMPOTENCY_KEY_REUSED, error.getMessage()));
+        }
+        if (error instanceof MissingIdempotencyKeyException) {
+            return Optional.of(entryOf(CommonErrorCodes.IDEMPOTENCY_KEY_MISSING, error.getMessage()));
         }
         if (error instanceof RequestInProgressException) {
             return Optional.of(entryOf(CommonErrorCodes.REQUEST_IN_PROGRESS, error.getMessage()));

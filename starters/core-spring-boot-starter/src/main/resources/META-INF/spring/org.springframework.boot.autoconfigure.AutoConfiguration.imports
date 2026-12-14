@@ -1,2 +1,3 @@
 com.nacionservicios.emv.core.autoconfigure.CoreAutoConfiguration
 com.nacionservicios.emv.core.autoconfigure.MdcWebAutoConfiguration
+com.nacionservicios.emv.core.autoconfigure.IdempotencyWebAutoConfiguration

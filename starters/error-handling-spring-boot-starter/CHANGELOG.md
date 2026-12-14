@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `MissingIdempotencyKeyException` (falta el header de `@Idempotent`) -> 400 `IDEMPOTENCY_KEY_MISSING` en `GlobalExceptionHandler`, `CommonErrorCodes` y `DomainErrorCatalog`.
 - Excepciones de idempotencia del core: `IdempotencyConflictException` -> 422 `IDEMPOTENCY_KEY_REUSED`, `RequestInProgressException` -> 409 `REQUEST_IN_PROGRESS` con `Retry-After`; en `GlobalExceptionHandler`, `CommonErrorCodes` y `DomainErrorCatalog` (antes caian en 500).
 - `DomainErrorCatalog` (`com.nacionservicios.emv.errorhandling.catalog`): tabla unica excepcion de dominio -> code, status HTTP y codigo gRPC (enum `GrpcCode`, sin grpc-java), para REST, GraphQL y gRPC.
 

@@ -1,6 +1,7 @@
 package com.nacionservicios.emv.errorhandling.handler;
 
 import com.nacionservicios.emv.core.idempotency.IdempotencyConflictException;
+import com.nacionservicios.emv.core.idempotency.MissingIdempotencyKeyException;
 import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.errorhandling.autoconfigure.ErrorHandlingProperties;
 import com.nacionservicios.emv.errorhandling.errors.CommonErrorCodes;
@@ -75,6 +76,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleIdempotencyConflict(IdempotencyConflictException ex) {
         var errorCode = CommonErrorCodes.IDEMPOTENCY_KEY_REUSED;
         logWithMdcPreserved(() -> log.warn("Clave de idempotencia reutilizada con otro contenido"));
+        return ResponseEntity.status(errorCode.httpStatus())
+                .body(problemDetail(errorCode.httpStatus(), ex.getMessage(), errorCode.code()));
+    }
+
+    @ExceptionHandler(MissingIdempotencyKeyException.class)
+    public ResponseEntity<ProblemDetail> handleMissingIdempotencyKey(MissingIdempotencyKeyException ex) {
+        var errorCode = CommonErrorCodes.IDEMPOTENCY_KEY_MISSING;
+        logWithMdcPreserved(() -> log.warn("Falta la clave de idempotencia"));
         return ResponseEntity.status(errorCode.httpStatus())
                 .body(problemDetail(errorCode.httpStatus(), ex.getMessage(), errorCode.code()));
     }

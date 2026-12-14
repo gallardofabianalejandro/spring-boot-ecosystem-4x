@@ -4,8 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
 ## [Unreleased]
 
-### Pending
-- Anotacion `@Idempotent` para controladores MVC: requiere un aspecto o interceptor con acceso al valor devuelto, serializar el cuerpo (huella y `ResultCodec`) y dependencias web/AOP nuevas en el core; supera el limite de tamano, se difiere a un starter web propio.
+### Added
+- `@Idempotent` para metodos de controladores MVC (`core.idempotency.web`): aspecto sobre `IdempotentExecutor` que lee `Idempotency-Key` (header configurable), arma la huella con metodo, usuario y argumentos `@RequestBody`/`@PathVariable`/`@RequestParam`, ejecuta una vez y repite status, cuerpo y headers `Location`/`ETag` en el reintento. Atributo `required` (default true: sin header 400 via `MissingIdempotencyKeyException`). Autoconfiguracion `IdempotencyWebAutoConfiguration`, apagable con `app.infra.idempotency.web.enabled`; spring-web, AOP y Jackson 3 son opcionales.
 
 ## [2.16.0] - 2026-12-13
 
