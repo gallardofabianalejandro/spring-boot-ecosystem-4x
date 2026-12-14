@@ -170,6 +170,17 @@ def security_warning(selected):
             "Para protegerlo: security (API key), jwt-auth, jwt-resource, oidc-auth o web-ui.")
 
 
+GRPC_AUTH_CAPS = ("jwt-auth", "jwt-resource", "oidc-auth")
+
+
+def grpc_warning(selected):
+    """Aviso cuando grpc no tiene con que validar tokens: el puerto gRPC queda abierto."""
+    if "grpc" not in selected or any(c in selected for c in GRPC_AUTH_CAPS):
+        return ""
+    return ("grpc sin jwt-auth, jwt-resource ni oidc-auth: el puerto gRPC queda sin autenticacion "
+            "(la API key de security solo protege HTTP).")
+
+
 def derive_package(group_id, artifact_id):
     artifact = (artifact_id or "").strip().lower().replace("-", "")
     return ".".join(p for p in ((group_id or "").strip(), artifact) if p)

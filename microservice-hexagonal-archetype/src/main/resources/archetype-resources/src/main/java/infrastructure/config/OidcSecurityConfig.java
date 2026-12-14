@@ -30,7 +30,11 @@ public class OidcSecurityConfig {
                         .permitAll()
 #if( $caps.contains(",spa,") )
                         // El shell del SPA y sus assets son publicos; la API sigue protegida.
+#if( $caps.contains(",graphql,") )
+                        .requestMatchers("/api/**", "/graphql/**")
+#else
                         .requestMatchers("/api/**")
+#end
                         .authenticated()
                         .anyRequest()
                         .permitAll())

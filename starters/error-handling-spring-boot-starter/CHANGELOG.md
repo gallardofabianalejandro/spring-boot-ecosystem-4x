@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `DomainErrorCatalog` (`com.nacionservicios.emv.errorhandling.catalog`): tabla unica excepcion de dominio -> code, status HTTP y codigo gRPC (enum `GrpcCode`, sin grpc-java), para REST, GraphQL y gRPC.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added

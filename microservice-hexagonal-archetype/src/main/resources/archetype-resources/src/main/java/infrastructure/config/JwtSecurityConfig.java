@@ -42,7 +42,11 @@ public class JwtSecurityConfig {
     SecurityFilterChain jwtFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, JwtProperties jwt)
             throws Exception {
 #if( $hybrid )
+#if( $caps.contains(",graphql,") )
+        http.securityMatcher("/api/**", "/graphql/**");
+#else
         http.securityMatcher("/api/**");
+#end
 #end
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -54,7 +58,11 @@ public class JwtSecurityConfig {
                         .permitAll()
 #if( $caps.contains(",spa,") )
                         // El shell del SPA y sus assets son publicos; la API sigue protegida.
+#if( $caps.contains(",graphql,") )
+                        .requestMatchers("/api/**", "/graphql/**")
+#else
                         .requestMatchers("/api/**")
+#end
                         .authenticated()
                         .anyRequest()
                         .permitAll())
@@ -68,13 +76,18 @@ public class JwtSecurityConfig {
     }
 
 #if( $caps.contains(",spa,") )
-    /** Con SPA el filtro solo actua sobre /api/: el HTML y los assets se sirven sin token. */
+    /** Con SPA el filtro solo actua sobre /api/ (y /graphql): el HTML y los assets se sirven sin token. */
     @Bean
     JwtAuthFilter jwtAuthFilter(JwtTokenService tokens, JwtProperties jwt) {
         return new JwtAuthFilter(tokens, jwt.excludedPaths()) {
             @Override
             protected boolean shouldNotFilter(HttpServletRequest request) {
+#if( $caps.contains(",graphql,") )
+                var uri = request.getRequestURI();
+                return !(uri.startsWith("/api/") || uri.startsWith("/graphql")) || super.shouldNotFilter(request);
+#else
                 return !request.getRequestURI().startsWith("/api/") || super.shouldNotFilter(request);
+#end
             }
         };
     }

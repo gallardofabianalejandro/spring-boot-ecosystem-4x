@@ -293,12 +293,34 @@
             <artifactId>grpc-spring-boot-starter</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-grpc-server</artifactId>
+        </dependency>
+        <!-- El .proto genera mensajes y stubs en build: protobuf-java, grpc-protobuf y grpc-stub los compilan; StatusProto/ErrorInfo salen de grpc-protobuf. -->
+        <dependency>
             <groupId>io.grpc</groupId>
-            <artifactId>grpc-core</artifactId>
+            <artifactId>grpc-protobuf</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.grpc</groupId>
-            <artifactId>spring-grpc-core</artifactId>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
+        </dependency>
+#if( $caps.contains(",jwt-auth,") || $caps.contains(",oidc-auth,") || $caps.contains(",jwt-resource,") )
+        <!-- JwtServerInterceptor del starter: JwtAuthenticationToken vive en el resource server. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+#end
+#end
+#if( $caps.contains(",graphql,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>graphql-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql</artifactId>
         </dependency>
 #end
 #if( $caps.contains(",resilience,") )
@@ -480,6 +502,20 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+#if( $caps.contains(",graphql,") )
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+#end
+#if( $caps.contains(",grpc,") )
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-inprocess</artifactId>
             <scope>test</scope>
         </dependency>
 #end
@@ -683,6 +719,13 @@
                 <groupId>com.google.cloud.tools</groupId>
                 <artifactId>jib-maven-plugin</artifactId>
             </plugin>
+#if( $caps.contains(",grpc,") )
+            <!-- protoc y protoc-gen-grpc-java con las versiones de Spring Boot: genera de src/main/proto en generate-sources. -->
+            <plugin>
+                <groupId>io.github.ascopes</groupId>
+                <artifactId>protobuf-maven-plugin</artifactId>
+            </plugin>
+#end
 #if( $caps.contains(",spa,") )
             <plugin>
                 <groupId>com.github.eirslett</groupId>

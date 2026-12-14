@@ -29,6 +29,10 @@ spec:
           image: ${imageName}
           ports:
             - containerPort: 8080
+#if( $caps.contains(",grpc,") )
+            - name: grpc
+              containerPort: 9090
+#end
           envFrom:
             - configMapRef:
                 name: ${artifactId}-config

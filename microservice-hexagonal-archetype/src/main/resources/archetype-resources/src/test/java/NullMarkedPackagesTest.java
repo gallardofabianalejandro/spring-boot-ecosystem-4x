@@ -1,3 +1,4 @@
+#set( $caps = ",${capabilities}," )
 package ${package};
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,6 +17,10 @@ import org.junit.jupiter.api.Test;
  *
  * <p>El paquete raiz solo tiene Application y se excluye a proposito: @NullMarked aplica por nombre de paquete, asi que
  * marcarlo tambien someteria a NullAway las clases de test que viven en el mismo paquete.
+#if( $caps.contains(",grpc,") )
+ *
+ * <p>Tampoco se revisa {@code proto}: son las clases que genera protoc.
+#end
  */
 class NullMarkedPackagesTest {
 
@@ -32,6 +37,9 @@ class NullMarkedPackagesTest {
                 .map(JavaClass::getPackage)
                 .distinct()
                 .filter(javaPackage -> !javaPackage.getName().equals(BASE_PACKAGE))
+#if( $caps.contains(",grpc,") )
+                .filter(javaPackage -> !javaPackage.getName().equals(BASE_PACKAGE + ".proto"))
+#end
                 .filter(javaPackage -> !isNullMarked(javaPackage))
                 .map(JavaPackage::getName)
                 .sorted()

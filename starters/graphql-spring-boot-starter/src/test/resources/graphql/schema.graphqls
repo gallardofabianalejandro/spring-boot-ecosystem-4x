@@ -1,0 +1,13 @@
+type Query {
+    ping: String
+    missing: String
+    invalid: String
+    unavailable: String
+    boom: String
+    node: Node
+}
+
+type Node {
+    name: String
+    child: Node
+}

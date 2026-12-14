@@ -66,6 +66,16 @@ if (caps.contains(",oidc-auth,") && (caps.contains(",jwt-auth,") || caps.contain
     throw new IllegalStateException("oidc-auth es excluyente con jwt-auth y web-ui: todas definen como se autentica la web")
 }
 
+// GraphQL y gRPC son adaptadores de entrada nuevos (REST siempre esta). Con web-ui sin el modo hibrido no hay cadena con Bearer.
+def graphql = caps.contains(",graphql,")
+def grpc = caps.contains(",grpc,")
+if (graphql && caps.contains(",web-ui,") && !webHybrid) {
+    throw new IllegalStateException("graphql no se combina con web-ui sin web-ui-hybrid: la cadena web usa sesion y CSRF y /graphql necesita Bearer")
+}
+if (grpc && caps.contains(",web-ui,") && !webHybrid) {
+    throw new IllegalStateException("grpc no se combina con web-ui sin web-ui-hybrid: sin jwt-auth no hay validador de tokens y el puerto gRPC quedaria sin autenticacion")
+}
+
 // Archivos de la capacidad web-ui: se generan siempre y se borran si no se eligio.
 if (!caps.contains(",web-ui,")) {
     [
@@ -206,6 +216,13 @@ if (!withSample) {
         "src/test/java/${pkg}/infrastructure/persistence/SampleItemJpaRepositoryTest.java",
         "src/test/java/${pkg}/SampleItemApiEndToEndTest.java",
         "src/test/java/${pkg}/LocalSeedIntegrationTest.java",
+        "src/main/java/${pkg}/api/graphql/SampleItemGraphQlController.java",
+        "src/main/java/${pkg}/api/grpc/SampleItemGrpcService.java",
+        "src/main/java/${pkg}/api/grpc/SampleItemGrpcErrorMapping.java",
+        "src/test/java/${pkg}/api/graphql/SampleItemGraphQlControllerTest.java",
+        "src/test/java/${pkg}/api/graphql/SampleItemGraphQlSecurityTest.java",
+        "src/test/java/${pkg}/api/grpc/SampleItemGrpcServiceTest.java",
+        "src/main/proto/sample_item.proto",
         "frontend/src/app/pages/items",
         "frontend/src/app/services/item.service.ts",
         "frontend/src/app/services/item.service.spec.ts",
@@ -273,6 +290,39 @@ if (!caps.contains(",oidc-auth,")) {
         "src/main/java/${pkg}/api/response/OidcConfigResponse.java",
         "src/test/java/${pkg}/api/OidcApiTest.java",
         "local",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
+// GraphQL y gRPC: se generan siempre y se borran si no se eligieron. El ejemplo de cada uno y sus errores solo van con includeSample.
+if (!graphql) {
+    [
+        "src/main/java/${pkg}/api/graphql",
+        "src/test/java/${pkg}/api/graphql",
+        "src/main/resources/graphql",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+} else if (withSample) {
+    removePath(dir.resolve("src/test/java/${pkg}/api/graphql/GraphQlSchemaTest.java").toFile())
+}
+if (!(graphql && (caps.contains(",jwt-auth,") || caps.contains(",oidc-auth,")))) {
+    removePath(dir.resolve("src/test/java/${pkg}/api/graphql/SampleItemGraphQlSecurityTest.java").toFile())
+}
+if (!grpc) {
+    [
+        "src/main/java/${pkg}/api/grpc",
+        "src/test/java/${pkg}/api/grpc",
+        "src/main/proto",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+} else if (withSample) {
+    removePath(dir.resolve("src/main/proto/ping.proto").toFile())
+}
+if (!(graphql || grpc) || !withSample) {
+    removePath(dir.resolve("src/main/java/${pkg}/api/error").toFile())
+}
+// El JwtDecoder del access token propio solo lo necesita el interceptor gRPC cuando el login es jwt-auth.
+if (!(grpc && caps.contains(",jwt-auth,"))) {
+    [
+        "src/main/java/${pkg}/infrastructure/config/GrpcJwtDecoderConfig.java",
+        "src/test/java/${pkg}/infrastructure/config/GrpcJwtDecoderConfigTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 

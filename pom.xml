@@ -46,6 +46,7 @@
         <module>starters/persistence-spring-boot-starter</module>
         <module>starters/outbox-spring-boot-starter</module>
         <module>starters/saga-spring-boot-starter</module>
+        <module>starters/graphql-spring-boot-starter</module>
         <module>starters/redis-spring-boot-starter</module>
         <module>starters/mongo-spring-boot-starter</module>
         <module>starters/gcp-bigquery-spring-boot-starter</module>

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `JwtServerInterceptor`: valida el Bearer de `authorization` con el `JwtDecoder` existente, exime
+  métodos configurables y exige scopes por servicio o método; `GrpcCallerContext` y `GrpcAuthentication`.
+- `ErrorMappingServerInterceptor` y `DomainErrorMapping`: excepción de dominio a `Status` + `ErrorInfo`;
+  mapeo por defecto sobre `BaseDomainException`.
+- `IdempotencyKeyServerInterceptor` y `GrpcIdempotency` para la metadata `idempotency-key`.
+- `GrpcClientInterceptor`, `GrpcClientProperties` y `GrpcChannelRegistry`: x-request-id, token, deadline por
+  defecto y retry de `UNAVAILABLE` por canal nombrado.
+- Propiedades `app.infra.grpc.{idempotency-enabled,auth.*,errors.*,client.*}`.
+- Dependencias optional: `grpc-protobuf`, resource server de Spring Security, `error-handling-spring-boot-starter`.
+
 ## [2.1.0] - 2026-09-13
 
 ### Added
