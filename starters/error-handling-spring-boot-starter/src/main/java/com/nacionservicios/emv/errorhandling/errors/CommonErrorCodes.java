@@ -18,6 +18,8 @@ public interface CommonErrorCodes {
     ErrorCode UNAUTHORIZED = ErrorCode.of("UNAUTHORIZED", "Credenciales inválidas o ausentes", HttpStatus.UNAUTHORIZED);
     ErrorCode FORBIDDEN = ErrorCode.of("FORBIDDEN", "No autorizado para esta operación", HttpStatus.FORBIDDEN);
     ErrorCode CONFLICT = ErrorCode.of("CONFLICT", "El recurso ya existe o está en conflicto", HttpStatus.CONFLICT);
+    ErrorCode IDEMPOTENCY_KEY_REUSED = ErrorCode.of("IDEMPOTENCY_KEY_REUSED", "La clave de idempotencia ya se uso con otro contenido", HttpStatus.UNPROCESSABLE_ENTITY);
+    ErrorCode REQUEST_IN_PROGRESS = ErrorCode.of("REQUEST_IN_PROGRESS", "Ya hay una solicitud en curso con esa clave de idempotencia", HttpStatus.CONFLICT);
     ErrorCode INTERNAL_SERVER_ERROR = ErrorCode.of("INTERNAL_SERVER_ERROR", "Error interno inesperado", HttpStatus.INTERNAL_SERVER_ERROR);
     ErrorCode DEPENDENCY_UNAVAILABLE = ErrorCode.of("DEPENDENCY_UNAVAILABLE", "Un servicio del que depende la operacion no esta disponible", HttpStatus.SERVICE_UNAVAILABLE);
 

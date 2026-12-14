@@ -19,6 +19,13 @@
   salvo `web-ui-hybrid` (mensaje en el groovy, `conflictsUnless` en el catalogo y tests en `capability_rules`).
   `capability_rules.grpc_warning` avisa cuando gRPC queda sin autenticacion.
 
+- Capacidad `saga`: `saga-spring-boot-starter`, migracion `V5__create_saga_tables.sql` (tablas del starter) y propiedades
+  `app.infra.saga.*` en `application.yml`. Con `includeSample=true`: `SampleItemSagaConfig` (saga de 2 pasos sobre `SampleItem`
+  con una compensacion) y `SampleItemSagaIntegrationTest` (camino feliz, compensacion e idempotencia por `businessKey` contra
+  PostgreSQL con Testcontainers). Sin ejemplo: solo dependencia, migracion y propiedades.
+- Reglas: `saga` requiere `persistence`, se combina con `outbox` + `kafka`/`jms` y no con `module-schemas` (mensaje en el groovy,
+  `conflictsWith` en el catalogo y tests en `capability_rules`). README generado: seccion Saga.
+
 ### Changed
 - `JwtSecurityConfig` y `OidcSecurityConfig` (con `spa`) protegen tambien `/graphql`; en `web-ui-hybrid` la cadena JWT cubre `/graphql`.
 - `SampleItemRequest.description` es `@Nullable` (el adaptador gRPC lo arma desde un campo opcional).

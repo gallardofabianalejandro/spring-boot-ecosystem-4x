@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- `OutboxAutoConfiguration` deja de nombrar las autoconfiguraciones de Kafka, Rabbit y Pub/Sub en `afterName`; cada broker se ordena con `beforeName` hacia el outbox.
+
 ## [2.15.1] - 2026-12-13
 
 ### Fixed

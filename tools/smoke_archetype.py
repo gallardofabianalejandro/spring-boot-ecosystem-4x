@@ -52,6 +52,9 @@ MATRIX = [
     ("grpc-persistence", "core,errors,observability,openapi,testing,persistence,grpc", ("true",)),
     ("jwt-resource-api-styles", "core,errors,observability,openapi,testing,jwt-resource,graphql,grpc", ("false",)),
     ("graphql-grpc-persistence", "core,errors,observability,openapi,testing,persistence,graphql,grpc", ("true",)),
+    # Saga (ADR-018): con ejemplo trae la saga de 2 pasos con su test; sin ejemplo, dependencia, migracion y propiedades.
+    ("saga-persistence", "core,errors,observability,openapi,testing,persistence,saga", ("true",)),
+    ("saga-outbox-kafka", "core,errors,observability,openapi,testing,persistence,outbox,kafka,saga", ("false",)),
     # La combinacion del lab eShop: todo junto.
     ("lab-eshop", "core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,spa,redis,modules,"
      "module-schemas,new-entity-tool,scale-local", ("true", "false")),
@@ -60,6 +63,10 @@ MATRIX = [
 API_STYLE_NEGATIVES = [
     ("core,errors,security,persistence,web-ui,graphql", "graphql no se combina con web-ui"),
     ("core,errors,security,persistence,web-ui,grpc", "grpc no se combina con web-ui"),
+]
+SAGA_NEGATIVES = [
+    ("core,errors,saga", "saga requiere persistence"),
+    ("core,errors,persistence,modules,module-schemas,saga", "saga no se combina con module-schemas"),
 ]
 NEW_ENTITY_FIELDS = ["Alumno", "nombre:String", "edad:Integer"]
 # Lo que no puede quedar en un servicio generado sin ejemplo. `/items` solo cuenta como ruta (no `/api/items`).
@@ -255,6 +262,11 @@ def check_negative(mvn, repo_local, workdir):
         ok = False
     for index, (caps, expected) in enumerate(API_STYLE_NEGATIVES):
         code, out = _capture(generate_cmd(mvn, repo_local, f"neg-api-{index}", caps), workdir)
+        if code == 0 or expected not in out:
+            print(f"ERROR: {caps} deberia fallar con '{expected}'", file=sys.stderr)
+            ok = False
+    for index, (caps, expected) in enumerate(SAGA_NEGATIVES):
+        code, out = _capture(generate_cmd(mvn, repo_local, f"neg-saga-{index}", caps), workdir)
         if code == 0 or expected not in out:
             print(f"ERROR: {caps} deberia fallar con '{expected}'", file=sys.stderr)
             ok = False

@@ -1,6 +1,9 @@
 package com.nacionservicios.emv.errorhandling.catalog;
 
+import com.nacionservicios.emv.core.idempotency.IdempotencyConflictException;
+import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.errorhandling.domain.BaseDomainException;
+import com.nacionservicios.emv.errorhandling.domain.ErrorCode;
 import com.nacionservicios.emv.errorhandling.errors.CommonErrorCodes;
 
 import java.util.Optional;
@@ -40,7 +43,18 @@ public final class DomainErrorCatalog {
             int http = errorCode.httpStatus().value();
             return Optional.of(new Entry(errorCode.code(), domain.getMessage(), http, grpcFromHttp(http)));
         }
+        if (error instanceof IdempotencyConflictException) {
+            return Optional.of(entryOf(CommonErrorCodes.IDEMPOTENCY_KEY_REUSED, error.getMessage()));
+        }
+        if (error instanceof RequestInProgressException) {
+            return Optional.of(entryOf(CommonErrorCodes.REQUEST_IN_PROGRESS, error.getMessage()));
+        }
         return Optional.empty();
+    }
+
+    private static Entry entryOf(ErrorCode errorCode, String message) {
+        int http = errorCode.httpStatus().value();
+        return new Entry(errorCode.code(), message, http, grpcFromHttp(http));
     }
 
     /** Respuesta para cualquier excepcion no mapeada: generica, sin detalle interno. */

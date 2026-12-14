@@ -13,6 +13,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DomainErrorCatalogTest {
 
     @Test
+    void resolve_whenIdempotencyKeyReusedWithOtherBody_thenUnprocessable422() {
+        var entry = DomainErrorCatalog.resolve(new com.nacionservicios.emv.core.idempotency.IdempotencyConflictException("k1")).orElseThrow();
+
+        assertThat(entry.code()).isEqualTo("IDEMPOTENCY_KEY_REUSED");
+        assertThat(entry.httpStatus()).isEqualTo(422);
+        assertThat(entry.grpcCode()).isEqualTo(GrpcCode.INVALID_ARGUMENT);
+    }
+
+    @Test
+    void resolve_whenRequestInProgress_thenConflict409() {
+        var entry = DomainErrorCatalog.resolve(new com.nacionservicios.emv.core.idempotency.RequestInProgressException("k1")).orElseThrow();
+
+        assertThat(entry.code()).isEqualTo("REQUEST_IN_PROGRESS");
+        assertThat(entry.httpStatus()).isEqualTo(409);
+        assertThat(entry.grpcCode()).isEqualTo(GrpcCode.ALREADY_EXISTS);
+    }
+
+    @Test
     void resolve_whenDomainException_thenCodeMessageHttpAndGrpc() {
         var entry = DomainErrorCatalog.resolve(BusinessException.customerNotFound("cliente 7")).orElseThrow();
 

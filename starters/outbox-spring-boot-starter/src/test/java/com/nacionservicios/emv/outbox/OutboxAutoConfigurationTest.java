@@ -83,4 +83,13 @@ class OutboxAutoConfigurationTest {
         assertThat(relay.backoff(3)).isEqualTo(Duration.ofSeconds(4));
         assertThat(relay.backoff(10)).isEqualTo(Duration.ofSeconds(10));
     }
+
+    @Test
+    void autoConfiguration_whenDeclaringOrder_thenDoesNotNameAnyBroker() {
+        var annotation = org.springframework.core.annotation.MergedAnnotations.from(OutboxAutoConfiguration.class)
+                .get(org.springframework.boot.autoconfigure.AutoConfiguration.class);
+
+        assertThat(annotation.getStringArray("afterName"))
+                .noneMatch(name -> name.startsWith("com.nacionservicios.emv."));
+    }
 }

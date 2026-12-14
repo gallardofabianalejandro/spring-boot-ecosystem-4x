@@ -22,10 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
         "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
         "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
         "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration",
-        "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration",
-        "com.nacionservicios.emv.kafka.autoconfigure.KafkaAutoConfiguration",
-        "com.nacionservicios.emv.jms.autoconfigure.RabbitAutoConfiguration",
-        "com.nacionservicios.emv.pubsub.autoconfigure.PubsubAutoConfiguration"})
+        "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration"})
 @EnableConfigurationProperties(OutboxProperties.class)
 @ConditionalOnClass({JdbcTemplate.class, DataSource.class})
 @ConditionalOnProperty(prefix = "app.infra.outbox", name = "enabled", matchIfMissing = true)

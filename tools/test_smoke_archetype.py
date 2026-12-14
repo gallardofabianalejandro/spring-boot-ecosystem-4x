@@ -132,5 +132,24 @@ class ApiStylesMatrixTest(unittest.TestCase):
         self.assertIn("grpc no se combina con web-ui", cases["core,errors,security,persistence,web-ui,grpc"])
 
 
+class SagaMatrixTest(unittest.TestCase):
+    def _case(self, name):
+        return {row[0]: row for row in sa.MATRIX}[name]
+
+    def test_matrix_whenSaga_thenSampleCaseAndOutboxKafkaCaseWithoutSample(self):
+        _, caps, flags = self._case("saga-persistence")
+        self.assertTrue({"persistence", "saga"} <= set(caps.split(",")))
+        self.assertEqual(("true",), flags)
+        _, caps, flags = self._case("saga-outbox-kafka")
+        self.assertTrue({"persistence", "outbox", "kafka", "saga"} <= set(caps.split(",")))
+        self.assertEqual(("false",), flags)
+
+    def test_negativeCases_whenSagaWithoutPersistenceOrWithModuleSchemas_thenGeneratesWithMessage(self):
+        cases = {caps: message for caps, message in sa.SAGA_NEGATIVES}
+        self.assertIn("saga requiere persistence", cases["core,errors,saga"])
+        self.assertIn("saga no se combina con module-schemas",
+                      cases["core,errors,persistence,modules,module-schemas,saga"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -221,6 +221,25 @@ class Rules(unittest.TestCase):
         self.assertEqual(r.grpc_warning({"core", "graphql"}), "")
         self.assertEqual(r.grpc_warning(set()), "")
 
+    def test_select_whenSaga_thenPullsCoreAndPersistence(self):
+        sel, _ = r.select(self.cat, set(), "saga")
+        self.assertTrue({"saga", "core", "persistence"} <= sel)
+
+    def test_select_whenSagaWithOutboxAndBroker_thenAccepted(self):
+        for broker in ("kafka", "rabbitmq"):
+            sel, _ = r.select(self.cat, set(), "outbox", choose=lambda alts, b=broker: b)
+            sel, _ = r.select(self.cat, sel, "saga")
+            self.assertTrue({"saga", "outbox", broker} <= sel, broker)
+
+    def test_select_whenSagaAndModuleSchemas_thenConflictsBothWays(self):
+        sel, _ = r.select(self.cat, set(), "module-schemas")
+        with self.assertRaises(ValueError):
+            r.select(self.cat, sel, "saga")
+        sel, _ = r.select(self.cat, set(), "saga")
+        self.assertIn("module-schemas", r.conflicts_of(self.cat, sel))
+        with self.assertRaises(ValueError):
+            r.select(self.cat, sel, "module-schemas")
+
     def test_describeMode_whenAvailable_thenListsEverySection(self):
         text = r.describe_mode(r.auth_modes(self.cat, "web-ui")[0])
         for title in ("Que se genera", "Que hay que configurar", "Que ofrece", "Limitaciones", "Cuando elegirlo"):

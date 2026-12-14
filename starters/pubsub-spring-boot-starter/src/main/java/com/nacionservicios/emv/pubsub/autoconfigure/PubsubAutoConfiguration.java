@@ -28,7 +28,8 @@ import org.springframework.context.annotation.Bean;
  * subscriptions (eso es spring-cloud-gcp + infraestructura): aporta las
  * properties del platform y los dos helpers de plataforma.
  */
-@AutoConfiguration(afterName = "com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration")
+@AutoConfiguration(afterName = "com.google.cloud.spring.autoconfigure.pubsub.GcpPubSubAutoConfiguration",
+        beforeName = "com.nacionservicios.emv.outbox.OutboxAutoConfiguration")
 @EnableConfigurationProperties(PubsubPlatformProperties.class)
 @ConditionalOnClass(PubSubTemplate.class)
 @ConditionalOnProperty(prefix = "app.infra.pubsub", name = "enabled", matchIfMissing = true)

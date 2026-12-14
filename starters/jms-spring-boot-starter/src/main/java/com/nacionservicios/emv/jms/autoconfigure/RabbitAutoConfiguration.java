@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Bean;
  * ({@code x-dead-letter-exchange}); este starter solo aporta el gate y el
  * helper de idempotencia.
  */
-@AutoConfiguration
+@AutoConfiguration(beforeName = "com.nacionservicios.emv.outbox.OutboxAutoConfiguration")
 @EnableConfigurationProperties(JmsPlatformProperties.class)
 @ConditionalOnClass(RabbitTemplate.class)
 @ConditionalOnProperty(prefix = "app.infra.jms.rabbit", name = "enabled", matchIfMissing = false)

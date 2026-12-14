@@ -232,6 +232,12 @@
             <artifactId>outbox-spring-boot-starter</artifactId>
         </dependency>
 #end
+#if( $caps.contains(",saga,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>saga-spring-boot-starter</artifactId>
+        </dependency>
+#end
 #if( $caps.contains(",kafka,") )
         <dependency>
             <groupId>com.nacionservicios.emv</groupId>
