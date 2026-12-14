@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.17.0] - 2026-12-13
+
+### Novedades
+- api: graphql y grpc como opciones del servicio (starters y archetype) (#77)
+
 ## [2.16.0] - 2026-12-13
 
 ### Novedades
