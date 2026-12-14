@@ -591,21 +591,38 @@
       "provides": [
         "grpc-server",
         "grpc-client",
-        "mdc-propagation"
+        "mdc-propagation",
+        "jwt-server-interceptor",
+        "domain-error-status",
+        "client-deadline-retry",
+        "idempotency-key-metadata"
       ],
       "propertyPrefix": "app.infra.grpc",
       "requiredConfig": [],
       "requires": [
-        "core"
+        "core",
+        "errors"
       ],
       "conflictsWith": [],
+      "conflictsUnless": {
+        "web-ui": "web-ui-hybrid"
+      },
       "testcontainer": null,
       "docs": "starters/grpc-spring-boot-starter/README.md",
       "companions": [
-        "io.grpc:grpc-core",
-        "org.springframework.grpc:spring-grpc-core"
+        "org.springframework.boot:spring-boot-starter-grpc-server",
+        "io.grpc:grpc-protobuf",
+        "io.grpc:grpc-stub",
+        "io.github.ascopes:protobuf-maven-plugin (genera el codigo del .proto en build)",
+        "org.springframework.boot:spring-boot-starter-security-oauth2-resource-server (si se valida JWT)"
       ],
-      "compose": null
+      "compose": null,
+      "advisories": [
+        "El .proto es la fuente de verdad; el servicio gRPC llama a los mismos puertos de entrada que REST (ADR-019)",
+        "Puerto propio (GRPC_PORT, 9090) y HTTP/2 de punta a punta; Cloud Run publica un solo puerto: ver el README generado",
+        "Solo jwt-auth, jwt-resource u oidc-auth autentican gRPC: sin ellas el puerto gRPC queda abierto (la API key de security solo protege HTTP)",
+        "Cliente REST o gRPC por configuracion: app.clients.<nombre>.transport=rest|grpc (ver README del starter)"
+      ]
     },
     {
       "id": "resilience",
@@ -780,6 +797,39 @@
       "docs": "starters/decision-spring-boot-starter/README.md",
       "companions": [],
       "compose": null
+    },
+    {
+      "id": "graphql",
+      "starter": "com.nacionservicios.emv:graphql-spring-boot-starter",
+      "status": "available",
+      "category": "integracion",
+      "provides": [
+        "graphql-endpoint",
+        "domain-error-extensions",
+        "query-depth-complexity-limits",
+        "introspection-off-in-production",
+        "correlation-id"
+      ],
+      "propertyPrefix": "app.infra.graphql",
+      "requiredConfig": [],
+      "requires": [
+        "core",
+        "errors"
+      ],
+      "conflictsWith": [],
+      "conflictsUnless": {
+        "web-ui": "web-ui-hybrid"
+      },
+      "testcontainer": null,
+      "docs": "starters/graphql-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-graphql"
+      ],
+      "advisories": [
+        "El esquema (.graphqls) es la fuente de verdad y se escribe a mano; el adaptador GraphQL llama a los mismos puertos de entrada que REST (ADR-019)",
+        "Con security/jwt-resource/jwt-auth/oidc-auth el endpoint /graphql queda protegido por la misma cadena HTTP",
+        "Con web-ui solo en modo hibrido: la cadena web usa sesion y CSRF y /graphql necesita Bearer"
+      ]
     }
   ],
   "archetype": {
@@ -853,12 +903,27 @@
       "kind": "archetype-option",
       "status": "available",
       "category": "web",
-      "provides": ["usuarios-jpa", "registro-web", "form-login-db", "http-basic-api-db"],
+      "provides": [
+        "usuarios-jpa",
+        "registro-web",
+        "form-login-db",
+        "http-basic-api-db"
+      ],
       "propertyPrefix": "app.auth",
-      "requiredConfig": ["app.auth.registration-enabled (cerrado por defecto fuera de local)"],
-      "requires": ["web-ui", "persistence"],
-      "conflictsWith": ["web-ui-hybrid"],
-      "advisories": ["modo B de web-ui: usuarios en base con BCrypt, sin JWT; la sesion vive en el servidor", "no usa WEB_PASSWORD"],
+      "requiredConfig": [
+        "app.auth.registration-enabled (cerrado por defecto fuera de local)"
+      ],
+      "requires": [
+        "web-ui",
+        "persistence"
+      ],
+      "conflictsWith": [
+        "web-ui-hybrid"
+      ],
+      "advisories": [
+        "modo B de web-ui: usuarios en base con BCrypt, sin JWT; la sesion vive en el servidor",
+        "no usa WEB_PASSWORD"
+      ],
       "docs": "docs/specs/SDD-006-web-auth-modos.md"
     },
     {
@@ -866,12 +931,30 @@
       "kind": "archetype-option",
       "status": "available",
       "category": "web",
-      "provides": ["usuarios-jpa", "registro-web", "form-login-db", "securityfilterchain-jwt-api", "refresh-cookie-httponly"],
+      "provides": [
+        "usuarios-jpa",
+        "registro-web",
+        "form-login-db",
+        "securityfilterchain-jwt-api",
+        "refresh-cookie-httponly"
+      ],
       "propertyPrefix": "app.auth",
-      "requiredConfig": ["app.infra.jwt.secret (env JWT_SECRET, minimo 32 bytes, obligatoria fuera de local)", "app.auth.registration-enabled (cerrado por defecto fuera de local)"],
-      "requires": ["web-ui", "jwt-auth"],
-      "conflictsWith": ["web-ui-users"],
-      "advisories": ["modo C de web-ui: /api/** con JWT sin sesion y el resto con formulario y sesion, mismos usuarios", "no se combina con spa ni con oidc-auth", "no usa WEB_PASSWORD"],
+      "requiredConfig": [
+        "app.infra.jwt.secret (env JWT_SECRET, minimo 32 bytes, obligatoria fuera de local)",
+        "app.auth.registration-enabled (cerrado por defecto fuera de local)"
+      ],
+      "requires": [
+        "web-ui",
+        "jwt-auth"
+      ],
+      "conflictsWith": [
+        "web-ui-users"
+      ],
+      "advisories": [
+        "modo C de web-ui: /api/** con JWT sin sesion y el resto con formulario y sesion, mismos usuarios",
+        "no se combina con spa ni con oidc-auth",
+        "no usa WEB_PASSWORD"
+      ],
       "docs": "docs/specs/SDD-006-web-auth-modos.md"
     },
     {
@@ -897,11 +980,25 @@
       "kind": "archetype-option",
       "status": "available",
       "category": "seguridad",
-      "provides": ["securityfilterchain-jwt-stateless", "jwt-decoder-hs256", "resource-server-only"],
+      "provides": [
+        "securityfilterchain-jwt-stateless",
+        "jwt-decoder-hs256",
+        "resource-server-only"
+      ],
       "propertyPrefix": "app.resource.jwt",
-      "requiredConfig": ["app.resource.jwt.secret (env JWT_SECRET, minimo 32 bytes, el mismo que usa quien emite los tokens)"],
+      "requiredConfig": [
+        "app.resource.jwt.secret (env JWT_SECRET, minimo 32 bytes, el mismo que usa quien emite los tokens)"
+      ],
       "requires": [],
-      "conflictsWith": ["jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt", "oidc"],
+      "conflictsWith": [
+        "jwt-auth",
+        "oidc-auth",
+        "web-ui",
+        "spa",
+        "security",
+        "jwt",
+        "oidc"
+      ],
       "advisories": [
         "servicio que solo valida tokens HS256 de otro servicio: no hay login, registro ni usuarios",
         "requiere includeSample=false (el ejemplo no trae tokens de prueba)",

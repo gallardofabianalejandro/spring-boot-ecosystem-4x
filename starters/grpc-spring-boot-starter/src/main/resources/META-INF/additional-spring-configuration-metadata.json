@@ -1,6 +1,15 @@
 {
   "properties": [
-    { "name": "app.infra.grpc.enabled", "type": "java.lang.Boolean", "description": "Activa el MdcPropagatingServerInterceptor para gRPC.", "defaultValue": true },
-    { "name": "app.infra.grpc.mdc-propagation-enabled", "type": "java.lang.Boolean", "description": "Habilita la propagación de correlation-id desde metadata gRPC al MDC.", "defaultValue": true }
+    { "name": "app.infra.grpc.enabled", "type": "java.lang.Boolean", "description": "Apaga todo el starter gRPC.", "defaultValue": true },
+    { "name": "app.infra.grpc.mdc-propagation-enabled", "type": "java.lang.Boolean", "description": "Propaga x-request-id de la metadata gRPC al MDC.", "defaultValue": true },
+    { "name": "app.infra.grpc.idempotency-enabled", "type": "java.lang.Boolean", "description": "Deja la metadata idempotency-key en el contexto de la llamada.", "defaultValue": true },
+    { "name": "app.infra.grpc.auth.enabled", "type": "java.lang.Boolean", "description": "Valida el Bearer de la metadata authorization. Solo se registra si hay un bean JwtDecoder.", "defaultValue": true },
+    { "name": "app.infra.grpc.auth.public-methods", "type": "java.util.List<java.lang.String>", "description": "Metodos sin autenticacion: 'servicio/Metodo', 'servicio/*' o '*'. Por defecto health y reflection." },
+    { "name": "app.infra.grpc.auth.required-scopes", "type": "java.util.Map<java.lang.String,java.util.List<java.lang.String>>", "description": "Scopes exigidos por servicio o por metodo completo. Usar corchetes en la clave: required-scopes[pkg.Servicio]=scope." },
+    { "name": "app.infra.grpc.errors.enabled", "type": "java.lang.Boolean", "description": "Traduce excepciones de dominio a Status + ErrorInfo; el resto sale como INTERNAL.", "defaultValue": true },
+    { "name": "app.infra.grpc.errors.domain", "type": "java.lang.String", "description": "Valor de ErrorInfo.domain. Por defecto el nombre del servicio gRPC." },
+    { "name": "app.infra.grpc.client.enabled", "type": "java.lang.Boolean", "description": "Registra el interceptor de cliente (request-id, token, deadline) y el registro de canales.", "defaultValue": true },
+    { "name": "app.infra.grpc.client.default-deadline", "type": "java.time.Duration", "description": "Deadline por defecto si la llamada no trae uno. Cero lo desactiva.", "defaultValue": "2s" },
+    { "name": "app.infra.grpc.client.channels", "type": "java.util.Map<java.lang.String,com.nacionservicios.emv.grpc.client.GrpcClientProperties$Channel>", "description": "Canales nombrados: address, plaintext, deadline y retry por canal." }
   ]
 }

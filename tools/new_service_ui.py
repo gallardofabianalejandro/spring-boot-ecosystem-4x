@@ -194,7 +194,7 @@ class App(tk.Tk):
             cb.state(["disabled"] if cid in blocked else ["!disabled"])
         if blocked:
             self.info.config(text=self.info.cget("text") or "Desactivadas: " + "; ".join(f"{k} ({v})" for k, v in blocked.items()))
-        warn = rules.security_warning(self.selected)
+        warn = "\n".join(w for w in (rules.security_warning(self.selected), rules.grpc_warning(self.selected)) if w)
         if warn:
             self.info.config(text=(self.info.cget("text") + "\n" if self.info.cget("text") else "") + warn)
         self.preview()

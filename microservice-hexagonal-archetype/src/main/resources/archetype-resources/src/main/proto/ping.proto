@@ -1,0 +1,17 @@
+// Contrato minimo de verificacion: reemplazarlo (o borrarlo) cuando exista el primer servicio real.
+syntax = "proto3";
+
+package ping.v1;
+
+option java_multiple_files = true;
+option java_package = "${package}.proto";
+
+service PingService {
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message PingRequest {}
+
+message PingResponse {
+  string status = 1;
+}

@@ -1,6 +1,14 @@
 package com.nacionservicios.emv.grpc.autoconfigure;
 
+import com.nacionservicios.emv.grpc.client.GrpcChannelRegistry;
+import com.nacionservicios.emv.grpc.client.GrpcClientInterceptor;
+import com.nacionservicios.emv.grpc.error.ErrorMappingServerInterceptor;
+import com.nacionservicios.emv.grpc.interceptor.IdempotencyKeyServerInterceptor;
 import com.nacionservicios.emv.grpc.interceptor.MdcPropagatingServerInterceptor;
+import com.nacionservicios.emv.grpc.security.JwtServerInterceptor;
+import com.nacionservicios.emv.grpc.support.Jwts;
+import org.springframework.grpc.client.GlobalClientInterceptor;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -100,6 +108,91 @@ class GrpcAutoConfigurationTest {
                     GrpcPlatformProperties props = context.getBean(GrpcPlatformProperties.class);
                     assertThat(props.mdcPropagationEnabled()).isFalse();
                 });
+    }
+
+    @Test
+    void whenNoJwtDecoder_thenNoJwtInterceptor() {
+        contextRunner.run(context -> assertThat(context).doesNotHaveBean(JwtServerInterceptor.class));
+    }
+
+    @Test
+    void whenJwtDecoderPresent_thenJwtInterceptorRegisteredAndGlobal() {
+        contextRunner.withUserConfiguration(DecoderConfig.class).run(context -> {
+            assertThat(context).hasSingleBean(JwtServerInterceptor.class);
+            String name = context.getBeanNamesForType(JwtServerInterceptor.class)[0];
+            assertThat(context.getBeanFactory().findAnnotationOnBean(name, GlobalServerInterceptor.class))
+                    .isNotNull();
+        });
+    }
+
+    @Test
+    void whenAuthDisabled_thenNoJwtInterceptorEvenWithDecoder() {
+        contextRunner.withUserConfiguration(DecoderConfig.class)
+                .withPropertyValues("app.infra.grpc.auth.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(JwtServerInterceptor.class));
+    }
+
+    @Test
+    void interceptorOrder_isMdcThenErrorsThenJwt() {
+        assertThat(GrpcAutoConfiguration.MDC_INTERCEPTOR_ORDER)
+                .isLessThan(GrpcAutoConfiguration.ERROR_INTERCEPTOR_ORDER);
+        assertThat(GrpcAutoConfiguration.ERROR_INTERCEPTOR_ORDER)
+                .isLessThan(GrpcAutoConfiguration.JWT_INTERCEPTOR_ORDER);
+    }
+
+    @Test
+    void whenDefaults_thenErrorIdempotencyAndClientBeansPresent() {
+        contextRunner.run(context -> {
+            assertThat(context).hasSingleBean(ErrorMappingServerInterceptor.class);
+            assertThat(context).hasSingleBean(IdempotencyKeyServerInterceptor.class);
+            assertThat(context).hasSingleBean(GrpcClientInterceptor.class);
+            assertThat(context).hasSingleBean(GrpcChannelRegistry.class);
+            String name = context.getBeanNamesForType(GrpcClientInterceptor.class)[0];
+            assertThat(context.getBeanFactory().findAnnotationOnBean(name, GlobalClientInterceptor.class))
+                    .isNotNull();
+        });
+    }
+
+    @Test
+    void whenEachPieceDisabled_thenItsBeanIsAbsent() {
+        contextRunner.withPropertyValues("app.infra.grpc.errors.enabled=false",
+                        "app.infra.grpc.idempotency-enabled=false", "app.infra.grpc.client.enabled=false")
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(ErrorMappingServerInterceptor.class);
+                    assertThat(context).doesNotHaveBean(IdempotencyKeyServerInterceptor.class);
+                    assertThat(context).doesNotHaveBean(GrpcClientInterceptor.class);
+                    assertThat(context).doesNotHaveBean(GrpcChannelRegistry.class);
+                });
+    }
+
+    @Test
+    void properties_whenBound_thenScopesPublicMethodsAndChannelsLoaded() {
+        contextRunner.withPropertyValues(
+                "app.infra.grpc.auth.public-methods=a.B/*",
+                "app.infra.grpc.auth.required-scopes[orders.Orders]=orders:read,orders:write",
+                "app.infra.grpc.client.default-deadline=5s",
+                "app.infra.grpc.client.channels.pagos.address=pagos:9090",
+                "app.infra.grpc.client.channels.pagos.plaintext=true",
+                "app.infra.grpc.client.channels.pagos.retry.enabled=true").run(context -> {
+            var props = context.getBean(GrpcPlatformProperties.class);
+            assertThat(props.auth().publicMethods()).containsExactly("a.B/*");
+            assertThat(props.auth().requiredScopes().get("orders.Orders"))
+                    .containsExactly("orders:read", "orders:write");
+            assertThat(props.client().defaultDeadline()).isEqualTo(Duration.ofSeconds(5));
+            var pagos = props.client().channels().get("pagos");
+            assertThat(pagos.address()).isEqualTo("pagos:9090");
+            assertThat(pagos.plaintext()).isTrue();
+            assertThat(pagos.retry().enabled()).isTrue();
+            assertThat(pagos.retry().maxAttempts()).isEqualTo(3);
+        });
+    }
+
+    @Configuration
+    static class DecoderConfig {
+        @Bean
+        org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder() {
+            return Jwts.decoder();
+        }
     }
 
     @Configuration

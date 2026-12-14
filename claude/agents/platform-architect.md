@@ -124,8 +124,12 @@ por tanda; varias tandas si hace falta):
   fuerces).
 
 **Tanda 4 — Salientes y operación:**
+- Estilos de API de entrada (ADR-019): REST siempre; ¿también GraphQL (`graphql`, para un BFF o un front que arma sus
+  consultas) y/o gRPC (`grpc`, llamadas internas entre servicios)? Cada uno es un adaptador sobre los mismos casos de uso.
+  No se combinan con `web-ui` salvo `web-ui-hybrid`; gRPC solo se autentica con `jwt-auth`, `jwt-resource` u `oidc-auth`.
 - HTTP declarativo hacia otro servicio / gRPC / ninguno. Si hay: ¿con
-  circuit breaker (Resilience4j)?
+  circuit breaker (Resilience4j)? Con `grpc`, el cliente puede elegir `rest` o `grpc` por configuración
+  (`app.clients.<nombre>.transport`, ver el README generado).
   Regla fija: todo cliente HTTP saliente es una interfaz `@HttpExchange` sobre `RestClient`
   (capacidad `httpclient`); **`RestTemplate` está prohibido** (ADR-006), no lo propongas ni lo ofrezcas como opción.
 - Nombre de imagen (`imageName`, default `gallardofabian/<artifactId>`; configurable) y si se
@@ -205,7 +209,7 @@ manifests kustomize (`deployment/base`), `render.yaml`, `CLAUDE.md` del servicio
 
 Opciones del archetype que van en la misma lista `capabilities` (ver `archetypeOptions` en `catalog.json`):
 `web-ui` (Thymeleaf + HTMX + login por formulario + Basic para `/api/**`; exige `WEB_PASSWORD` fuera de
-`local`; no combinar con `security` api-key, comportamiento no verificado) `mail` (spring-mail + Mailpit local) y `jwt-auth` (usuarios en Postgres, registro, login, refresh por cookie HttpOnly y `/api/auth/me` con JWT stateless; exige `persistence`, `security` y `jwt`, `JWT_SECRET` fuera de `local`; excluyente con `web-ui`; el registro queda cerrado salvo `app.auth.registration-enabled=true`) `oidc-auth` (resource server OIDC estándar, roles desde el token, `GET /api/me` y `/api/auth/config`, Keycloak 26.8.2 local en `compose.yml`; `OIDC_ISSUER_URI` obligatoria fuera de local; excluyente con `jwt-auth` y `web-ui`; sin `persistence`) `modules` (organiza por módulo de negocio con Spring Modulith y jMolecules en vez de solo por capas; preguntar siempre cuál de las dos quiere; recomendado si hay o puede haber más de un dominio) `bootui` (consola de desarrollo BootUI 2.4.0; se activa solo en dev/local y se apaga en production) y `spa` (front Angular 22 + Tailwind 4 en `frontend/`, compilado por Maven y servido por el jar; exige `jwt-auth` u `oidc-auth`; `-Dskip.frontend=true` saltea el front).
+`local`; no combinar con `security` api-key, comportamiento no verificado) `mail` (spring-mail + Mailpit local) y `jwt-auth` (usuarios en Postgres, registro, login, refresh por cookie HttpOnly y `/api/auth/me` con JWT stateless; exige `persistence`, `security` y `jwt`, `JWT_SECRET` fuera de `local`; excluyente con `web-ui`; el registro queda cerrado salvo `app.auth.registration-enabled=true`) `oidc-auth` (resource server OIDC estándar, roles desde el token, `GET /api/me` y `/api/auth/config`, Keycloak 26.8.2 local en `compose.yml`; `OIDC_ISSUER_URI` obligatoria fuera de local; excluyente con `jwt-auth` y `web-ui`; sin `persistence`) `modules` (organiza por módulo de negocio con Spring Modulith y jMolecules en vez de solo por capas; preguntar siempre cuál de las dos quiere; recomendado si hay o puede haber más de un dominio) `bootui` (consola de desarrollo BootUI 2.4.0; se activa solo en dev/local y se apaga en production) y `spa` (front Angular 22 + Tailwind 4 en `frontend/`, compilado por Maven y servido por el jar; exige `jwt-auth` u `oidc-auth`; `-Dskip.frontend=true` saltea el front). `graphql` y `grpc` (adaptadores de entrada además de REST sobre los mismos casos de uso, ADR-019: `api/graphql` con `schema.graphqls`, `api/grpc` con `.proto` generado en el build y puerto propio `GRPC_PORT`; con `includeSample=true` traen un ejemplo con tests; no se combinan con `web-ui` salvo `web-ui-hybrid`).
 Angular está soportado desde 2026-11-12 con `spa` (SDD-004); React no. Preguntá en la Tanda 4 si el servicio
 necesita interfaz web (Thymeleaf `web-ui` o Angular `spa`) o envío de mails.
 

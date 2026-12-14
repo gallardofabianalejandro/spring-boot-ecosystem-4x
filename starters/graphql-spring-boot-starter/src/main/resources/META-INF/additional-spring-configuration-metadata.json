@@ -1,0 +1,8 @@
+{
+  "properties": [
+    { "name": "app.infra.graphql.enabled", "type": "java.lang.Boolean", "description": "Activa el starter GraphQL (resolver de errores, limites, interceptor de correlation-id).", "defaultValue": true },
+    { "name": "app.infra.graphql.max-depth", "type": "java.lang.Integer", "description": "Profundidad maxima de una consulta GraphQL.", "defaultValue": 10 },
+    { "name": "app.infra.graphql.max-complexity", "type": "java.lang.Integer", "description": "Complejidad maxima de una consulta GraphQL (cada campo cuenta 1).", "defaultValue": 200 },
+    { "name": "app.infra.graphql.introspection-in-production", "type": "java.lang.Boolean", "description": "Si es true, no apaga introspeccion ni GraphiQL con perfil production/prod.", "defaultValue": false }
+  ]
+}

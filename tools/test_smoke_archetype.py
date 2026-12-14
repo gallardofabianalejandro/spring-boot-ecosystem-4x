@@ -105,5 +105,32 @@ class ScaleImagesTest(unittest.TestCase):
         self.assertEqual(("nginx:1.29-alpine", "grafana/k6:1.8.3"), sa.scale_images(text))
 
 
+class ApiStylesMatrixTest(unittest.TestCase):
+    def _case(self, name):
+        return {row[0]: row for row in sa.MATRIX}[name]
+
+    def test_matrix_whenApiStyles_thenGrpcAndGraphqlCombinationsAreListedWithSample(self):
+        for name, capability_sets in (("grpc-persistence", {"persistence", "grpc"}),
+                                      ("graphql-grpc-persistence", {"persistence", "graphql", "grpc"})):
+            _, caps, flags = self._case(name)
+            self.assertTrue(capability_sets <= set(caps.split(",")), name)
+            self.assertEqual(("true",), flags, name)
+
+    def test_matrix_whenJwtResourceWithApiStyles_thenWithoutSampleBecauseItNeedsNoTokens(self):
+        _, caps, flags = self._case("jwt-resource-api-styles")
+        self.assertTrue({"jwt-resource", "graphql", "grpc"} <= set(caps.split(",")))
+        self.assertEqual(("false",), flags)
+
+    def test_matrix_whenListedInWorkflow_thenEveryCaseHasItsJob(self):
+        workflow = (sa.ROOT / ".github" / "workflows" / "matrix.yml").read_text(encoding="utf-8")
+        listed = workflow.split("caso: [")[1].split("]")[0].replace(" ", "").split(",")
+        self.assertEqual([row[0] for row in sa.MATRIX], listed)
+
+    def test_negativeCases_whenApiStyleWithWebUi_thenGeneratesWithMessage(self):
+        cases = {caps: message for caps, message in sa.API_STYLE_NEGATIVES}
+        self.assertIn("graphql no se combina con web-ui", cases["core,errors,security,persistence,web-ui,graphql"])
+        self.assertIn("grpc no se combina con web-ui", cases["core,errors,security,persistence,web-ui,grpc"])
+
+
 if __name__ == "__main__":
     unittest.main()

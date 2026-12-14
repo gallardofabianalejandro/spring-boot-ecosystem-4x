@@ -123,6 +123,24 @@ spring:
     gcp:
       project-id: ${symbol_dollar}{GCP_PROJECT_ID:CHANGE_ME}
 #end
+#if( $caps.contains(",graphql,") )
+  graphql:
+    http:
+      path: /graphql
+    graphiql:
+      enabled: false
+    schema:
+      introspection:
+        enabled: true
+#end
+#if( $caps.contains(",grpc,") )
+  grpc:
+    server:
+      # Puerto propio, distinto del HTTP: el balanceador debe hablar HTTP/2 con este puerto.
+      port: ${symbol_dollar}{GRPC_PORT:9090}
+      reflection:
+        enabled: true
+#end
 
 server:
   port: ${symbol_dollar}{PORT:8080}
@@ -264,6 +282,20 @@ app:
     config:
       enabled: true
 #end
+#if( $caps.contains(",graphql,") )
+    graphql:
+      enabled: true
+      max-depth: 10
+      max-complexity: 200
+#end
+#if( $caps.contains(",grpc,") )
+    grpc:
+      enabled: true
+      errors:
+        domain: ${artifactId}
+      client:
+        default-deadline: 2s
+#end
 #if( $caps.contains(",decision,") )
     decision:
       provider: ${symbol_dollar}{DECISION_PROVIDER:rules}
@@ -282,6 +314,11 @@ spring:
 #if( $caps.contains(",web-ui,") )
   thymeleaf:
     cache: false
+#end
+#if( $caps.contains(",graphql,") )
+  graphql:
+    graphiql:
+      enabled: true
 #end
 #if( $caps.contains(",persistence,") )
   flyway:
@@ -340,6 +377,20 @@ spring:
   config:
     activate:
       on-profile: production
+#if( $caps.contains(",graphql,") )
+  graphql:
+    graphiql:
+      enabled: false
+    schema:
+      introspection:
+        enabled: false
+#end
+#if( $caps.contains(",grpc,") )
+  grpc:
+    server:
+      reflection:
+        enabled: false
+#end
 
 #if( $caps.contains(",bootui,") )
 bootui:

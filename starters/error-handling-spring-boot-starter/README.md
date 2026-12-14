@@ -35,3 +35,6 @@ public MiExcepcion miExcepcion() {
 - Las excepciones de Spring MVC con status propio (404, 405, 415...) conservan su status: antes se devolvian como 500.
 - Si el cliente pide `text/html` (navegador), el handler relanza para que Boot muestre la pagina de error.
 - `jakarta.servlet-api` pasa a `provided`.
+
+## Tabla unica de errores para otros transportes
+`DomainErrorCatalog.resolve(ex)` devuelve `Entry(code, message, httpStatus, grpcCode)` para una `BaseDomainException`; `unexpected()` da la respuesta generica (INTERNAL_SERVER_ERROR, 500, `GrpcCode.INTERNAL`) y `grpcFromHttp(int)` la correspondencia HTTP -> gRPC. `GrpcCode` usa los nombres de `io.grpc.Status.Code` (`Status.Code.valueOf(name())`) y `number()` el valor del protocolo. GraphQL y gRPC la consumen; el handler REST sigue usando `ErrorCode.httpStatus()`.

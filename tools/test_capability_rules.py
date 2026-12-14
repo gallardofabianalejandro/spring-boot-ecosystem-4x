@@ -158,6 +158,69 @@ class Rules(unittest.TestCase):
         for other in ("jwt-auth", "oidc-auth", "web-ui", "spa", "security", "jwt"):
             self.assertIn(other, blocked)
 
+    def test_select_whenGraphqlAndGrpcTogether_thenBothAccepted(self):
+        sel, _ = r.select(self.cat, set(), "graphql")
+        sel, _ = r.select(self.cat, sel, "grpc")
+        self.assertTrue({"graphql", "grpc", "core", "errors"} <= sel)
+
+    def test_select_whenGraphqlOrGrpcWithRestFamily_thenAccepted(self):
+        for style in ("graphql", "grpc"):
+            for other in ("jwt-resource", "jwt-auth", "security", "persistence", "spa"):
+                sel, _ = r.select(self.cat, set(), other, choose=lambda alts: alts[0])
+                sel, _ = r.select(self.cat, sel, style)
+                self.assertIn(style, sel, f"{style} + {other}")
+                self.assertIn(other, sel, f"{style} + {other}")
+
+    def test_select_whenGraphqlOrGrpcWithOutbox_thenAccepted(self):
+        sel, _ = r.select(self.cat, set(), "outbox", choose=lambda alts: "kafka")
+        for style in ("graphql", "grpc"):
+            sel, _ = r.select(self.cat, sel, style)
+            self.assertIn(style, sel)
+
+    def test_select_whenWebUiThenGraphqlOrGrpc_thenConflicts(self):
+        sel, _ = r.select(self.cat, set(), "web-ui")
+        for style in ("graphql", "grpc"):
+            with self.assertRaises(ValueError):
+                r.select(self.cat, sel, style)
+
+    def test_select_whenGraphqlOrGrpcThenWebUi_thenConflicts(self):
+        for style in ("graphql", "grpc"):
+            sel, _ = r.select(self.cat, set(), style)
+            self.assertIn("web-ui", r.conflicts_of(self.cat, sel))
+            with self.assertRaises(ValueError):
+                r.select(self.cat, sel, "web-ui")
+
+    def test_select_whenWebUiHybridWithGraphqlAndGrpc_thenAccepted(self):
+        sel, _ = r.select(self.cat, set(), "web-ui-hybrid")
+        for style in ("graphql", "grpc"):
+            sel, _ = r.select(self.cat, sel, style)
+        self.assertTrue({"web-ui", "jwt-auth", "graphql", "grpc"} <= sel)
+
+    def test_select_whenWebUiUsersThenGraphql_thenConflicts(self):
+        sel, _ = r.select(self.cat, set(), "web-ui-users")
+        with self.assertRaises(ValueError):
+            r.select(self.cat, sel, "graphql")
+
+    def test_build_command_whenGraphqlAndGrpc_thenListedInCatalogOrder(self):
+        sel, _ = r.select(self.cat, set(), "graphql")
+        sel, _ = r.select(self.cat, sel, "grpc")
+        caps = r.build_command(sel, self.cat, group_id="com.acme", artifact_id="svc", package="com.acme.svc")
+        listed = [a for a in caps if a.startswith("-Dcapabilities=")][0].split("=")[1].split(",")
+        self.assertEqual(listed, r.order(self.cat, sel))
+        self.assertLess(listed.index("grpc"), listed.index("graphql"))
+
+    def test_grpcWarning_whenGrpcWithoutTokenValidator_thenWarnsAboutOpenPort(self):
+        for others in ({"core"}, {"core", "security"}, {"core", "web-ui"}):
+            self.assertIn("sin autenticacion", r.grpc_warning(others | {"grpc"}).lower())
+
+    def test_grpcWarning_whenGrpcWithTokenValidator_thenEmpty(self):
+        for cap in ("jwt-auth", "jwt-resource", "oidc-auth"):
+            self.assertEqual(r.grpc_warning({"core", "grpc", cap}), "")
+
+    def test_grpcWarning_whenNoGrpc_thenEmpty(self):
+        self.assertEqual(r.grpc_warning({"core", "graphql"}), "")
+        self.assertEqual(r.grpc_warning(set()), "")
+
     def test_describeMode_whenAvailable_thenListsEverySection(self):
         text = r.describe_mode(r.auth_modes(self.cat, "web-ui")[0])
         for title in ("Que se genera", "Que hay que configurar", "Que ofrece", "Limitaciones", "Cuando elegirlo"):

@@ -1,0 +1,48 @@
+// Ejemplo de contrato gRPC: reemplazarlo por el del negocio real. Es la fuente de verdad: las clases se generan en el build.
+syntax = "proto3";
+
+package sampleitem.v1;
+
+option java_multiple_files = true;
+option java_package = "${package}.proto";
+
+service SampleItemService {
+  // Un id inexistente responde NOT_FOUND con ErrorInfo.reason SAMPLE_ITEM_NOT_FOUND.
+  rpc GetSampleItem(GetSampleItemRequest) returns (SampleItem);
+  // page desde 0, size de 1 a 100.
+  rpc ListSampleItems(ListSampleItemsRequest) returns (ListSampleItemsResponse);
+  // Un nombre repetido responde ALREADY_EXISTS con reason SAMPLE_ITEM_ALREADY_EXISTS.
+  rpc CreateSampleItem(CreateSampleItemRequest) returns (SampleItem);
+}
+
+message SampleItem {
+  string id = 1;
+  string name = 2;
+  optional string description = 3;
+  int32 quantity = 4;
+  // Decimal como texto ("12.50"): un double pierde exactitud en montos.
+  string price = 5;
+}
+
+message GetSampleItemRequest {
+  string id = 1;
+}
+
+message ListSampleItemsRequest {
+  int32 page = 1;
+  int32 size = 2;
+}
+
+message ListSampleItemsResponse {
+  repeated SampleItem items = 1;
+  int32 page = 2;
+  int32 size = 3;
+  int64 total_elements = 4;
+}
+
+message CreateSampleItemRequest {
+  string name = 1;
+  optional string description = 2;
+  int32 quantity = 3;
+  string price = 4;
+}

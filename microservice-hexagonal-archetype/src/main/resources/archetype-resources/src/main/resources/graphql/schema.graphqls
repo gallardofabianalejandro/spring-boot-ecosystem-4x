@@ -1,0 +1,44 @@
+#if( $includeSample == "true" )
+"Ejemplo de contrato GraphQL: reemplazarlo por el del negocio real. Las operaciones llaman a los mismos casos de uso que REST."
+type Query {
+    "Pagina de items (page desde 0, size de 1 a 100)."
+    sampleItems(page: Int = 0, size: Int = 20): SampleItemPage!
+    "Un item por id; un id inexistente responde un error con extensions.code SAMPLE_ITEM_NOT_FOUND."
+    sampleItem(id: ID!): SampleItem
+}
+
+type Mutation {
+    "Crea un item; un nombre repetido responde SAMPLE_ITEM_ALREADY_EXISTS."
+    createSampleItem(input: SampleItemInput!): SampleItem!
+}
+
+type SampleItem {
+    id: ID!
+    name: String!
+    description: String
+    quantity: Int!
+    price: Float!
+}
+
+type SampleItemPage {
+    content: [SampleItem!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+input SampleItemInput {
+    name: String!
+    description: String
+    quantity: Int!
+    price: Float!
+}
+#else
+"Contrato minimo para que el servicio arranque: reemplazar _service por las consultas reales."
+type Query {
+    _service: String
+}
+#end

@@ -16,9 +16,8 @@
 
     <name>gRPC Spring Boot Starter</name>
     <description>
-        Soporte para servidores gRPC con propagación de correlation-id desde
-        metadata de requests. Implementa un ServerInterceptor que lee el
-        x-request-id y lo pone en el MDC bajo CORRELATION_ID del core starter.
+        Soporte gRPC: correlation-id al MDC, autenticacion JWT, mapeo de errores de dominio a Status con ErrorInfo,
+        idempotency-key e interceptor de cliente (request-id, token, deadline) con canales nombrados y retry.
     </description>
 
     <dependencyManagement>
@@ -66,6 +65,27 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- StatusProto + com.google.rpc.ErrorInfo para los detalles de error. -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-protobuf</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- JwtDecoder, Jwt y JwtAuthenticationToken del modo resource server. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Tabla de errores de dominio compartida con REST: opcional, sin ella no hay mapeo por defecto. -->
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>error-handling-spring-boot-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -80,6 +100,16 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-logging</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-inprocess</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-stub</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

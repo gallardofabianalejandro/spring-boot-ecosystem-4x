@@ -44,6 +44,79 @@ ${symbol_pound}${symbol_pound} Pantallas y pruebas e2e
   levantados), o `DB_URL` apuntando a una base propia. `BASE_URL` prueba una instancia ya levantada.
 
 #end
+#set( $apiCaps = ",${capabilities}," )
+#if( $apiCaps.contains(",graphql,") )
+${symbol_pound}${symbol_pound} GraphQL
+
+Adaptador de entrada en `api/graphql`: llama a los mismos casos de uso que REST y no lleva logica de negocio. El contrato
+(`src/main/resources/graphql/*.graphqls`) se escribe a mano y es la fuente de verdad. Endpoint `POST /graphql`.
+
+#if( $includeSample == "true" )
+- Ejemplo: `sampleItems(page, size)` (paginada), `sampleItem(id)` y `createSampleItem(input)`; sus tests usan `GraphQlTester`.
+#else
+- Sin ejemplo: el esquema trae solo `Query._service` para que arranque; reemplazalo por las consultas reales.
+#end
+- Errores: `extensions.code` es el mismo codigo de negocio que el `errorCode` de REST; un error inesperado sale generico
+  (`INTERNAL_SERVER_ERROR`), sin mensaje ni traza. Lo aporta `graphql-spring-boot-starter`.
+- Limites de consulta: `app.infra.graphql.max-depth` (10) y `max-complexity` (200).
+- GraphiQL solo con el perfil `local`; con `production` la introspeccion y GraphiQL quedan apagados.
+- Seguridad: `/graphql` pasa por la misma cadena HTTP que `/api/**` (mismo Bearer o API key).
+- `@BatchMapping` evita el N+1 en campos que cargan una relacion (ver el README del starter).
+
+#end
+#if( $apiCaps.contains(",grpc,") )
+${symbol_pound}${symbol_pound} gRPC
+
+Adaptador de entrada en `api/grpc`: llama a los mismos casos de uso que REST y no lleva logica de negocio. El contrato
+(`src/main/proto/*.proto`) es la fuente de verdad: `protobuf-maven-plugin` genera mensajes y stubs en el build, en el paquete
+`${package}.proto` (no se versiona ni se edita).
+
+#if( $includeSample == "true" )
+- Ejemplo: `sample_item.proto` con `GetSampleItem`, `ListSampleItems` y `CreateSampleItem`; el test levanta servidor y canal
+  en proceso (sin red).
+#else
+- Sin ejemplo: `ping.proto` es un contrato minimo valido; reemplazalo por el del servicio real.
+#end
+- Puerto propio `GRPC_PORT` (9090 por defecto), distinto del HTTP; reflection solo fuera de `production`
+  (`grpcurl -plaintext localhost:9090 list`).
+- Errores: `Status` + `ErrorInfo` con `reason` igual al `errorCode` de REST; lo no mapeado sale `INTERNAL` sin detalle.
+- Autenticacion: con `jwt-auth`, `jwt-resource` u `oidc-auth` el interceptor del starter valida el Bearer de la metadata
+  `authorization` (sin token, `UNAUTHENTICATED`). Sin ellas, **el puerto gRPC queda sin autenticacion** (la API key de
+  `security` solo protege HTTP).
+- Contenedor: gRPC necesita HTTP/2 de punta a punta. Cloud Run publica un solo puerto por contenedor, asi que el puerto 9090
+  no queda expuesto; para servir gRPC en el puerto HTTP hay que usar el modo servlet (`spring.grpc.server.servlet.enabled=true`
+  y la dependencia `io.grpc:grpc-servlet-jakarta`, que este servicio no trae). En Kubernetes el `Service` ya publica 9090.
+
+${symbol_pound}${symbol_pound}${symbol_pound} Cliente REST o gRPC por configuracion
+
+El puerto de salida del dominio no cambia; hay un adaptador por transporte y una propiedad por cliente elige cual se registra.
+No se genera un cliente de ejemplo: se agrega cuando hay un servicio con quien hablar.
+
+```java
+@Component
+@ConditionalOnProperty(prefix = "app.clients.pagos", name = "transport", havingValue = "rest", matchIfMissing = true)
+class PagosRestAdapter implements PagosPort {
+    // @HttpExchange sobre RestClient
+}
+
+@Component
+@ConditionalOnProperty(prefix = "app.clients.pagos", name = "transport", havingValue = "grpc")
+class PagosGrpcAdapter implements PagosPort {
+    PagosGrpcAdapter(GrpcChannelRegistry registry) {
+        this.stub = PagosGrpc.newBlockingStub(registry.channel("pagos"));
+    }
+}
+```
+
+```yaml
+app.clients.pagos.transport: grpc
+app.infra.grpc.client.channels.pagos.address: pagos:9090
+```
+
+El cliente gRPC ya lleva `x-request-id`, el token y un deadline por defecto (`app.infra.grpc.client.default-deadline`). Ver el
+README de `grpc-spring-boot-starter`.
+
+#end
 ${symbol_pound}${symbol_pound} Convenciones HTTP
 
 - **Cache-Control:** por defecto no se cachea. Solo los datos de referencia que toleran atraso (un catalogo) declaran
