@@ -73,3 +73,22 @@ spring.rabbitmq:
   username: guest
   password: guest
 ```
+
+## Outbox hacia RabbitMQ: no perder un mensaje sin ruta
+
+`app.infra.jms.rabbit.outbox.enabled=true` publica el outbox en un exchange (`destination`) con la routing key (`key`).
+Un confirm del broker solo dice que lo recibio: un exchange sin binding da ack y descarta el mensaje. Con
+`app.infra.jms.rabbit.outbox.wait-for-confirms=true` (default) el sink solo termina bien si hay ack y el mensaje no vuelve
+devuelto, y el arranque falla si falta alguna de estas propiedades:
+
+```yaml
+spring:
+  rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+```
+
+Un mensaje devuelto o rechazado lanza y el relay lo deja pendiente. La entrega sigue siendo at-least-once: el consumidor
+debe ser idempotente (ver el Inbox del starter `persistence`).

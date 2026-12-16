@@ -88,6 +88,18 @@
             <artifactId>outbox-spring-boot-starter</artifactId>
             <optional>true</optional>
         </dependency>
+
+        <!-- RabbitMQ real: un exchange sin binding da ack igual, solo el broker de verdad lo demuestra. -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-rabbitmq</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 </project>

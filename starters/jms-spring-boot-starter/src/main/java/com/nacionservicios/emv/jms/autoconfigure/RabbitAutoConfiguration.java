@@ -1,6 +1,7 @@
 package com.nacionservicios.emv.jms.autoconfigure;
 
 import com.nacionservicios.emv.jms.idempotency.IdempotentRabbitMessageSupport;
+import com.nacionservicios.emv.jms.outbox.RabbitConfirmsCheck;
 import com.nacionservicios.emv.jms.outbox.RabbitOutboxSink;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import java.time.Duration;
@@ -46,6 +47,9 @@ public class RabbitAutoConfiguration {
         OutboxSink rabbitOutboxSink(RabbitTemplate template,
                 @Value("${spring.application.name:unknown-service}") String application,
                 @Value("${app.infra.jms.rabbit.outbox.wait-for-confirms:true}") boolean waitForConfirms) {
+            if (waitForConfirms) {
+                RabbitConfirmsCheck.verify(template);
+            }
             return new RabbitOutboxSink(template, "/" + application, waitForConfirms, Duration.ofSeconds(10));
         }
     }

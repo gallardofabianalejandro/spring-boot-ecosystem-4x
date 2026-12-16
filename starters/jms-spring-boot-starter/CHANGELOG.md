@@ -4,6 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `RabbitOutboxSink` con `wait-for-confirms`: ya no marca como enviado un mensaje sin ruta. Publica con `CorrelationData`, espera el ack y falla si el broker devuelve el mensaje (exchange sin binding da ack igual) o lo rechaza (nack). El relay lo deja pendiente y reintenta.
+
+### Added
+- `RabbitConfirmsCheck`: falla al arrancar si faltan `spring.rabbitmq.publisher-confirm-type=correlated`, `publisher-returns=true` o `template.mandatory=true`.
+- Prueba de integracion contra RabbitMQ real (exchange sin binding, con binding).
+
 ### Changed
 - La autoconfiguracion declara `beforeName = OutboxAutoConfiguration`: el outbox ya no nombra a los brokers para ordenarse.
 
