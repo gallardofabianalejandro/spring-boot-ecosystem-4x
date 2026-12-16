@@ -234,6 +234,7 @@
         "jpa-auditing",
         "flyway",
         "idempotency-store-jdbc",
+        "inbox-transactional",
         "page-response-adapter"
       ],
       "propertyPrefix": "app.infra.persistence",
@@ -260,7 +261,8 @@
         ]
       },
       "advisories": [
-        "Flyway por perfil: local suma db/seed (datos de ejemplo) y permite clean; production no; repeatable:missing ignorado"
+        "Flyway por perfil: local suma db/seed (datos de ejemplo) y permite clean; production no; repeatable:missing ignorado",
+        "Inbox transaccional (consumidor sin perdida): app.infra.persistence.inbox.enabled=true y copiar db/inbox/inbox.sql a una migracion de Flyway; InboxExecutor.process(EventKey, Runnable) guarda la marca y aplica el efecto en una transaccion, y el ACK va despues de que retorna"
       ]
     },
     {
@@ -510,7 +512,8 @@
       "aliasOf": "jms",
       "advisories": [
         "nombre claro para la rama RabbitMQ del starter jms: el archetype lo trata igual que jms (starter, amqp, compose y Testcontainers)",
-        "activa app.infra.jms.rabbit.enabled=true; no incluye el cliente de IBM MQ"
+        "activa app.infra.jms.rabbit.enabled=true; no incluye el cliente de IBM MQ",
+        "con el outbox (app.infra.jms.rabbit.outbox.enabled=true) hacen falta spring.rabbitmq.publisher-confirm-type=correlated, publisher-returns=true y template.mandatory=true: un exchange sin binding da ack y descarta el mensaje; el sink lo detecta y el arranque falla si falta alguna"
       ]
     },
     {

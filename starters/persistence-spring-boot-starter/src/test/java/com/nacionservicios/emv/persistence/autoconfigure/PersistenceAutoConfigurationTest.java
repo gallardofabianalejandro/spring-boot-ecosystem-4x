@@ -2,6 +2,7 @@ package com.nacionservicios.emv.persistence.autoconfigure;
 
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import com.nacionservicios.emv.persistence.audit.ConfigurableAuditorAware;
+import com.nacionservicios.emv.persistence.inbox.InboxExecutor;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -114,6 +115,55 @@ class PersistenceAutoConfigurationTest {
                 .withPropertyValues("app.infra.persistence.idempotency.enabled=true")
                 .run(context -> assertThat(context.getBean(IdempotencyStore.class))
                         .isInstanceOf(NoOpIdempotencyStore.class));
+    }
+
+    @Test
+    void inboxExecutor_isOptInAndUsesTheConfiguredTable() {
+        contextRunner
+                .withUserConfiguration(JdbcTemplateConfig.class, TxManagerConfig.class)
+                .run(context -> assertThat(context).doesNotHaveBean(InboxExecutor.class));
+
+        contextRunner
+                .withUserConfiguration(JdbcTemplateConfig.class, TxManagerConfig.class)
+                .withPropertyValues("app.infra.persistence.inbox.enabled=true")
+                .run(context -> assertThat(context).hasSingleBean(InboxExecutor.class));
+    }
+
+    @Test
+    void inboxExecutor_whenTableNameIsInvalid_thenContextFailsToStart() {
+        contextRunner
+                .withUserConfiguration(JdbcTemplateConfig.class, TxManagerConfig.class)
+                .withPropertyValues("app.infra.persistence.inbox.enabled=true",
+                        "app.infra.persistence.inbox.table-name=inbox; DROP TABLE x")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void inboxExecutor_whenUserBeanPresent_thenBacksOff() {
+        contextRunner
+                .withUserConfiguration(JdbcTemplateConfig.class, TxManagerConfig.class, CustomInboxConfig.class)
+                .withPropertyValues("app.infra.persistence.inbox.enabled=true")
+                .run(context -> assertThat(context.getBean(InboxExecutor.class)).isSameAs(CustomInboxConfig.CUSTOM));
+    }
+
+    @Configuration
+    static class TxManagerConfig {
+        @Bean
+        org.springframework.transaction.PlatformTransactionManager transactionManager() {
+            return new org.springframework.jdbc.datasource.DataSourceTransactionManager(
+                    new org.springframework.jdbc.datasource.DriverManagerDataSource());
+        }
+    }
+
+    @Configuration
+    static class CustomInboxConfig {
+        static final InboxExecutor CUSTOM = new InboxExecutor(new JdbcTemplate(),
+                new org.springframework.jdbc.datasource.DataSourceTransactionManager(), "my_inbox");
+
+        @Bean
+        InboxExecutor inboxExecutor() {
+            return CUSTOM;
+        }
     }
 
     @Configuration

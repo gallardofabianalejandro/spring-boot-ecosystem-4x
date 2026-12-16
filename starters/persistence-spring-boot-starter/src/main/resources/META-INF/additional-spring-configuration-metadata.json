@@ -17,6 +17,18 @@
       "type": "java.lang.Boolean",
       "description": "Activa JdbcIdempotencyStore como IdempotencyStore. Opt-in explícito: default false (gana el in-memory del core, o Redis si conviven).",
       "defaultValue": false
+    },
+    {
+      "name": "app.infra.persistence.inbox.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "Registra el InboxExecutor (consumidor idempotente: marca y efecto en una sola transaccion). Requiere la tabla de db/inbox/inbox.sql."
+    },
+    {
+      "name": "app.infra.persistence.inbox.table-name",
+      "type": "java.lang.String",
+      "defaultValue": "inbox",
+      "description": "Tabla del inbox, con schema opcional."
     }
   ]
 }

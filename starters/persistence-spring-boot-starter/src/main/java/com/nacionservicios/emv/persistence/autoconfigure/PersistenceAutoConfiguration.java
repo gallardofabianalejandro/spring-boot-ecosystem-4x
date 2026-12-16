@@ -4,6 +4,7 @@ import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import com.nacionservicios.emv.persistence.audit.ConfigurableAuditorAware;
 import com.nacionservicios.emv.persistence.idempotency.JdbcIdempotencyStore;
 import com.nacionservicios.emv.persistence.idempotency.JdbcIdempotentRequestStore;
+import com.nacionservicios.emv.persistence.inbox.InboxExecutor;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -16,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * Inerte sin JPA en el classpath ({@code @ConditionalOnClass(EntityManagerFactory.class)}).
@@ -56,6 +58,16 @@ public class PersistenceAutoConfiguration {
     public com.nacionservicios.emv.core.idempotency.IdempotentRequestStore jdbcIdempotentRequestStore(JdbcTemplate jdbcTemplate,
             @Value("${app.infra.persistence.idempotency.requests-table-name:idempotent_requests}") String tableName) {
         return new JdbcIdempotentRequestStore(jdbcTemplate, tableName, java.time.Clock.systemUTC());
+    }
+
+    /** Consumidor idempotente: marca y efecto en una transaccion (opt-in con app.infra.persistence.inbox.enabled=true). */
+    @Bean
+    @ConditionalOnClass({JdbcTemplate.class, PlatformTransactionManager.class})
+    @ConditionalOnMissingBean(InboxExecutor.class)
+    @ConditionalOnProperty(prefix = "app.infra.persistence.inbox", name = "enabled", havingValue = "true")
+    public InboxExecutor inboxExecutor(JdbcTemplate jdbcTemplate, PlatformTransactionManager transactionManager,
+            @Value("${app.infra.persistence.inbox.table-name:inbox}") String tableName) {
+        return new InboxExecutor(jdbcTemplate, transactionManager, tableName);
     }
 
     @Configuration(proxyBeanMethods = false)

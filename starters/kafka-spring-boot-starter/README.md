@@ -35,6 +35,8 @@ spring:
       ack-mode: manual
 ```
 
+> **Limite:** el `IdempotencyStore` no es transaccional con el efecto (toma la clave, ejecuta y marca en pasos separados). Si el proceso muere entre tomar la clave y aplicar el efecto, la reentrega se descarta y el efecto se pierde. Cuando el efecto no se puede perder, usar el `InboxExecutor` del starter `persistence` (marca y efecto en una transaccion).
+
 ### Forma recomendada: `AbstractIdempotentKafkaListener<T>` (template method)
 
 La clase base resuelve todo el boilerplate — clave determinística, `tryAcquire`,

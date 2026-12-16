@@ -66,3 +66,32 @@ public class Customer extends BaseAuditableEntity {
     // ...
 }
 ```
+
+## Inbox transaccional (consumidor idempotente sin perdida)
+
+El `IdempotencyStore` toma la clave, ejecuta y marca completada en pasos separados: si el proceso muere despues de tomarla y antes de aplicar el efecto, la reentrega ve la clave en curso, se descarta y se confirma, y el efecto se pierde. El `InboxExecutor` guarda la marca y aplica el efecto en **una sola transaccion**:
+
+```yaml
+app:
+  infra:
+    persistence:
+      inbox:
+        enabled: true          # tabla db/inbox/inbox.sql (PK consumer, source, event_id)
+        table-name: inbox
+```
+
+```java
+@KafkaListener(topics = "orders.v1", groupId = "cart-clear")
+void listen(ConsumerRecord<String, OrderPlaced> record, Acknowledgment ack) {
+    var key = new InboxExecutor.EventKey("cart.clear", "orders", eventId(record));
+    inbox.process(key, () -> clearCart.execute(record.value()));   // marca + efecto, misma transaccion
+    ack.acknowledge();                                             // solo si process() retorno sin excepcion
+}
+```
+
+- Mismo evento dos veces: el efecto corre una sola vez (`process` devuelve `false` en la segunda).
+- El efecto lanza: se revierte todo, no queda marca y la reentrega lo aplica.
+- Caida despues del commit y antes del ACK: el broker reentrega, la marca existe y no hay segundo efecto.
+- Dos consumidores logicos del mismo evento (`consumer` distinto) progresan cada uno.
+- Efectos sobre terceros (correo, cobro externo) no son transaccionales: guardar la intencion en la misma transaccion y ejecutarla en un worker con clave propia.
+- `purgeOlderThan(Duration)` borra marcas viejas; la retencion debe superar el maximo de reentrega del broker. Requiere PostgreSQL.

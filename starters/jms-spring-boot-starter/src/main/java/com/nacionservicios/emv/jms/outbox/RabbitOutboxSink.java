@@ -5,15 +5,19 @@ import com.nacionservicios.emv.outbox.OutboxMessage;
 import com.nacionservicios.emv.outbox.OutboxSink;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 /**
  * Publica el outbox en un exchange de RabbitMQ: {@code destination} es el exchange y {@code key} la routing key.
- * Atributos CloudEvents en cabeceras {@code ce_*}. Con {@code waitForConfirms} espera el confirm del broker (requiere
- * {@code spring.rabbitmq.publisher-confirm-type=simple}); sin confirm no hay garantia de entrega.
+ * Atributos CloudEvents en cabeceras {@code ce_*}. Con {@code waitForConfirms} el envio solo termina bien si el broker
+ * confirma (ack) y no devuelve el mensaje por falta de ruta: un exchange sin binding da ack igual, asi que hacen falta
+ * {@code spring.rabbitmq.publisher-confirm-type=correlated}, {@code publisher-returns=true} y
+ * {@code spring.rabbitmq.template.mandatory=true}. Sin confirm no hay garantia de entrega.
  */
 public class RabbitOutboxSink implements OutboxSink {
 
@@ -30,7 +34,7 @@ public class RabbitOutboxSink implements OutboxSink {
     }
 
     @Override
-    public void send(OutboxMessage message) {
+    public void send(OutboxMessage message) throws Exception {
         var props = new MessageProperties();
         props.setMessageId(message.id().toString());
         props.setContentType(MessageProperties.CONTENT_TYPE_JSON);
@@ -38,14 +42,20 @@ public class RabbitOutboxSink implements OutboxSink {
         CloudEvents.attributes(message, source).forEach(props::setHeader);
         var amqp = new Message(message.payload().getBytes(StandardCharsets.UTF_8), props);
         var routingKey = message.key() == null ? "" : message.key();
-        if (waitForConfirms) {
-            template.invoke(ops -> {
-                ops.send(message.destination(), routingKey, amqp);
-                ops.waitForConfirmsOrDie(confirmTimeout.toMillis());
-                return null;
-            });
-        } else {
+        if (!waitForConfirms) {
             template.send(message.destination(), routingKey, amqp);
+            return;
+        }
+        var correlation = new CorrelationData(message.id().toString());
+        template.send(message.destination(), routingKey, amqp, correlation);
+        var confirm = correlation.getFuture().get(confirmTimeout.toMillis(), TimeUnit.MILLISECONDS);
+        var returned = correlation.getReturned();
+        if (returned != null) {
+            throw new IllegalStateException("Mensaje " + message.id() + " sin ruta en el exchange '"
+                    + returned.getExchange() + "' (" + returned.getReplyText() + ")");
+        }
+        if (!confirm.isAck()) {
+            throw new IllegalStateException("Mensaje " + message.id() + " rechazado por el broker (nack): " + confirm.getReason());
         }
     }
 }
