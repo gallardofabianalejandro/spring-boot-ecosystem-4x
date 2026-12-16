@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.19.0] - 2026-12-16
+
+### Novedades
+- jms,persistence: sink Rabbit verificable e Inbox transaccional (#80)
+
 ## [2.18.0] - 2026-12-14
 
 ### Novedades
