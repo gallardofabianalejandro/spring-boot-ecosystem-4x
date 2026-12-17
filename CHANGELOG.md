@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.20.0] - 2026-12-17
+
+### Novedades
+- 2.20.0 saga, outbox y redis (KeyValueStore, cache segura) (#81)
+
 ## [2.19.0] - 2026-12-16
 
 ### Novedades
