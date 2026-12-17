@@ -1,0 +1,15 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.webhook.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Activa la recepcion de webhooks (requiere JdbcTemplate, la tabla de db/webhook/webhook_tables.sql y al menos un proveedor)."
+    },
+    {
+      "name": "app.infra.webhook.providers",
+      "type": "java.util.Map<java.lang.String,com.nacionservicios.emv.webhook.WebhookProperties$Provider>",
+      "description": "Proveedores por nombre; cada uno expone POST /webhooks/{nombre} con su secreto HMAC (secret), headers y tolerancia de reloj (tolerance, 5m por defecto)."
+    }
+  ]
+}

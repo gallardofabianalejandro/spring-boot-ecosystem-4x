@@ -214,6 +214,16 @@
             </dependency>
             <dependency>
                 <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>jobs-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
+                <artifactId>webhook-spring-boot-starter</artifactId>
+                <version>${platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nacionservicios.emv</groupId>
                 <artifactId>graphql-spring-boot-starter</artifactId>
                 <version>${platform.version}</version>
             </dependency>
