@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.22.0] - 2026-12-17
+
+### Novedades
+- jobs,webhook: cola de trabajos con lease y recepcion de webhooks firmados (#83)
+
 ## [2.21.0] - 2026-12-17
 
 ### Novedades

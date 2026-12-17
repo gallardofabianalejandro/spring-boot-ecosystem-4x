@@ -37,7 +37,7 @@ Usa `docs/settings-ecosistema.xml` (ya trae el repositorio y lee tus variables).
 ```powershell
 mvn -s docs\settings-ecosistema.xml archetype:generate `
   "-DarchetypeGroupId=com.nacionservicios.emv" "-DarchetypeArtifactId=microservice-hexagonal-archetype" `
-  "-DarchetypeVersion=2.21.0" "-DgroupId=com.miempresa" "-DartifactId=mi-servicio" "-Dversion=0.0.1-SNAPSHOT" `
+  "-DarchetypeVersion=2.22.0" "-DgroupId=com.miempresa" "-DartifactId=mi-servicio" "-Dversion=0.0.1-SNAPSHOT" `
   "-Dpackage=com.miempresa.miservicio" "-Dcapabilities=core,errors,observability,openapi,security,persistence,jwt-auth,spa" `
   "-DinteractiveMode=false"
 ```
@@ -45,7 +45,7 @@ mvn -s docs\settings-ecosistema.xml archetype:generate `
 Para generar sin el CRUD de ejemplo `SampleItem`, agregar `"-DincludeSample=false"` (por defecto es `true`; el modo interactivo lo pregunta).
 La primera entidad se crea despues con `task new_entity`.
 
-Se ejecuta desde la carpeta donde quieras que se cree `mi-servicio`. Mientras la version 2.21.0 no este publicada se puede usar el
+Se ejecuta desde la carpeta donde quieras que se cree `mi-servicio`. Mientras la version 2.22.0 no este publicada se puede usar el
 molde local: `-DarchetypeCatalog=local` y `-DarchetypeVersion=2.0.0-SNAPSHOT` (sin `-s`).
 
 ## Docker y CI
@@ -64,8 +64,8 @@ Nada más del ecosistema depende de GitHub.
 ## Publicar una version (CHANGELOG y fechas automaticos)
 
 ```
-python tools/release.py 2.21.0 --dry-run   # ver las notas y que archivos cambian, sin tocar nada
-python tools/release.py 2.21.0 --push      # escribe, hace commit y tag, y sube (dispara la publicacion)
+python tools/release.py 2.22.0 --dry-run   # ver las notas y que archivos cambian, sin tocar nada
+python tools/release.py 2.22.0 --push      # escribe, hace commit y tag, y sube (dispara la publicacion)
 ```
 
 `tools/release.py` arma la seccion del `CHANGELOG.md` con los mensajes de commit desde el ultimo tag
