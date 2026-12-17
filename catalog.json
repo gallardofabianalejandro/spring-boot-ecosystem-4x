@@ -335,7 +335,9 @@
       "provides": [
         "cache-spring-boot",
         "distributed-lock",
-        "idempotency-store-redis"
+        "idempotency-store-redis",
+        "key-value-store-versioned",
+        "scoped-cache-keys"
       ],
       "propertyPrefix": "app.infra.redis",
       "requiredConfig": [
@@ -357,7 +359,9 @@
       },
       "advisories": [
         "la cache la aporta Spring Boot: el archetype agrega spring-boot-starter-cache, @EnableCaching (CacheConfig) y spring.cache.type=redis con TTL spring.cache.redis.time-to-live (env CACHE_TTL, por defecto PT10M)",
-        "app.infra.redis.cache.default-ttl del starter no tiene efecto: usar spring.cache.redis.time-to-live"
+        "app.infra.redis.cache.default-ttl del starter no tiene efecto: usar spring.cache.redis.time-to-live; TTL por cache con app.infra.redis.cache.ttl.<nombre>",
+        "datos por usuario: @Cacheable(keyGenerator = \"scopedKeyGenerator\") y un bean CacheScopeProvider (tenant:usuario); una clave sin dueno falla en vez de compartirse entre usuarios",
+        "estado de corta vida como la cesta: KeyValueStore con version (putIfVersion/deleteIfVersion atomicos); el compose del archetype levanta Redis con AOF everysec y volumen, en produccion sumar una replica"
       ]
     },
     {

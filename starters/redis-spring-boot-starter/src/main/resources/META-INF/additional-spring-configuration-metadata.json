@@ -17,6 +17,11 @@
       "type": "java.lang.Boolean",
       "description": "Activa el bean DistributedLock por defecto (RedisDistributedLock). Default true.",
       "defaultValue": true
+    },
+    {
+      "name": "app.infra.redis.cache.ttl",
+      "type": "java.util.Map<java.lang.String,java.time.Duration>",
+      "description": "TTL por cache, por nombre (app.infra.redis.cache.ttl.profile=PT1M); el resto usa spring.cache.redis.time-to-live."
     }
   ]
 }
