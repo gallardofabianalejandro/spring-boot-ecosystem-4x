@@ -83,14 +83,19 @@ public class SagaOrchestrator {
         return claims.size();
     }
 
-    /** Entrega la senal a una saga que espera ese paso; false si no estaba esperandolo (duplicada, tardia o de otro paso). */
+    /**
+     * Entrega la senal a una saga que espera ese paso, o que ya llego a el y todavia no paso a WAITING (respuesta mas
+     * rapida que el reloj del trabajador); false si no esta en ese paso (duplicada, tardia o de otro paso). Una senal que
+     * llega antes de que la saga alcance el paso no se guarda.
+     */
     @SuppressWarnings("unchecked")
     public <D> boolean signal(UUID id, String stepName, UnaryOperator<D> update) {
         return Boolean.TRUE.equals(tx.execute(status -> {
             var rows = jdbc.query("SELECT type, status, step_index, data FROM saga_instances WHERE id = ? FOR UPDATE",
                     (rs, i) -> new Object[]{rs.getString("type"), rs.getString("status"), rs.getInt("step_index"),
                             rs.getString("data")}, id);
-            if (rows.isEmpty() || !SagaStatus.WAITING.name().equals(rows.get(0)[1])) {
+            String state = rows.isEmpty() ? null : (String) rows.get(0)[1];
+            if (!SagaStatus.WAITING.name().equals(state) && !SagaStatus.RUNNING.name().equals(state)) {
                 return false;
             }
             var def = (SagaDefinition<D>) definitions.get((String) rows.get(0)[0]);
