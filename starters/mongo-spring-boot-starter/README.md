@@ -67,3 +67,22 @@ Los campos de auditoría se poblaran automáticamente:
 ## Nota
 
 Este starter es inerte si `spring-boot-starter-data-mongodb` no está en el classpath.
+
+## Read models: `MongoReadModelRepository`
+
+Implementa el puerto `ReadModelRepository<T>` del core para vistas denormalizadas alimentadas por eventos (CQRS del lado de lectura). La escritura es solo `upsertIfNewer(id, version, documento)`: la version vive en `_pv` y se compara en el servidor, asi que un evento repetido o fuera de orden no pisa un estado mas nuevo (probado con 40 versiones en carrera: gana la mayor).
+
+```java
+@Bean
+ReadModelRepository<OrderView> orderViews(MongoTemplate template) {
+    return new MongoReadModelRepository<>(template, OrderView.class);
+}
+
+// consumidor del evento, con Inbox para no perder ni duplicar:
+inbox.process(new EventKey("order-view", "orders", eventId),
+        () -> views.upsertIfNewer(orderId, event.version(), toView(event)));
+```
+
+- `findByIds` trae varios en una consulta (el BFF compone un detalle sin N+1); `findPage` devuelve `PageResponse`.
+- La vista es **reconstruible**: se repite la proyeccion desde los eventos, o desde la tabla de origen, con versiones crecientes.
+- Es consistencia eventual: la API debe poder mostrar `version` o la hora de la ultima actualizacion.
