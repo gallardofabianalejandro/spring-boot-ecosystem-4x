@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.21.0] - 2026-12-17
+
+### Novedades
+- core,mongo: puerto ReadModelRepository y adaptador Mongo con proyeccion versionada (#82)
+
 ## [2.20.0] - 2026-12-17
 
 ### Novedades
