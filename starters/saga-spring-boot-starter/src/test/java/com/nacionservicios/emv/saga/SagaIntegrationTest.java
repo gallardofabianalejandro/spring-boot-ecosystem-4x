@@ -352,6 +352,23 @@ class SagaIntegrationTest {
     }
 
     @Test
+    void awaits_whenSignalArrivesBeforeTheSagaIsWaiting_thenItIsNotLost() {
+        var def = withPayment();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        o.runDue();
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.RUNNING);
+        UnaryOperator<Order> paid = order -> order.with(order.reserved(), true, "paid");
+        assertThat(o.signal(id, "payment-confirmed", paid)).as("senal temprana").isTrue();
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPLETED);
+        assertThat(o.data(def, id).paid()).isTrue();
+        assertThat(calls).doesNotContain("release");
+    }
+
+    @Test
     void awaits_whenTheTimeoutExpires_thenCompensatesAndALateSignalIsIgnored() {
         var def = withPayment();
         var o = orchestrator(def);

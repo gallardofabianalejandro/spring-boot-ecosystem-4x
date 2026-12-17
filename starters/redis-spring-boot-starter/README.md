@@ -77,3 +77,27 @@ Si se declara una bean custom, esta auto-config se retira.
 
 Este es el puerto inicial para Boot 4 / Java 25 desde `redis-spring-boot-starter` 1.x.
 No hay compatibilidad con 3.x.
+
+## Cache segura: la clave incluye de quien es el dato
+
+Una clave sin dueno ("user_profile") convierte la cache en una fuga entre usuarios. Reglas:
+
+1. **La clave incluye todo lo que hace unico el dato** (usuario, tenant, idioma, permisos). Para datos por usuario usar `@Cacheable(cacheNames = "profile", keyGenerator = "scopedKeyGenerator")` y registrar un `CacheScopeProvider` (por ejemplo `() -> tenant + ":" + userId`). El generador **falla** si hay proveedor y devuelve vacio, o si no hay proveedor ni parametros: mejor un error en el primer test que datos de otro usuario.
+2. **Invalidar al cambiar el dato:** `@CacheEvict` o `@CachePut` en el caso de uso que lo escribe, con la misma clave.
+3. **TTL maximo por si la invalidacion falla:** `spring.cache.redis.time-to-live` global y `app.infra.redis.cache.ttl.<nombre>=PT1M` por cache (los datos de usuario con TTL corto).
+4. **Respuestas HTTP con datos de usuario:** `Cache-Control: private`, nunca cache compartida sin el usuario en la clave.
+5. Un test de aislamiento por cache de usuario: dos usuarios piden lo mismo y no comparten el resultado.
+
+## KeyValueStore con version (cesta, estado de corta vida)
+
+`KeyValueStore<V>` guarda un valor JSON con TTL y version. `putIfVersion` y `deleteIfVersion` comparan y escriben en un script Lua (una sola operacion atomica):
+
+```java
+var store = new RedisKeyValueStore<>(redisTemplate, jsonMapper, Cart.class, "cart");
+var cart = store.get(userId);                                        // Optional<Versioned<Cart>>
+store.putIfVersion(userId, cart.version(), updated, Duration.ofDays(7)); // vacio si otro lo cambio
+// al confirmar el pedido, el consumidor del evento limpia solo si la cesta no cambio despues:
+store.deleteIfVersion(userId, versionDelPedido);
+```
+
+Para no perder la cesta, Redis debe persistir: el compose del archetype levanta `redis-server --appendonly yes --appendfsync everysec` con volumen (se puede perder como maximo ~1 s de escrituras ante una caida) y en produccion conviene una replica. Para que el borrado sobreviva a una reentrega del evento, combinarlo con el Inbox del starter `persistence` (marca durable en la base del servicio).

@@ -5,6 +5,11 @@ import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
 import com.nacionservicios.emv.redis.idempotency.RedisIdempotencyStore;
 import com.nacionservicios.emv.redis.lock.DistributedLock;
 import com.nacionservicios.emv.redis.lock.RedisDistributedLock;
+import com.nacionservicios.emv.redis.cache.CacheScopeProvider;
+import com.nacionservicios.emv.redis.cache.ScopedKeyGenerator;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -42,5 +47,24 @@ public class RedisAutoConfiguration {
     @ConditionalOnProperty(prefix = "app.infra.redis.distributed-lock", name = "enabled", matchIfMissing = true)
     public DistributedLock redisDistributedLock(StringRedisTemplate redisTemplate) {
         return new RedisDistributedLock(redisTemplate);
+    }
+
+    /** Clave de cache con alcance: usar con {@code @Cacheable(keyGenerator = "scopedKeyGenerator")}. */
+    @Bean("scopedKeyGenerator")
+    @ConditionalOnMissingBean(name = "scopedKeyGenerator")
+    public ScopedKeyGenerator scopedKeyGenerator(ObjectProvider<CacheScopeProvider> scope) {
+        return new ScopedKeyGenerator(scope.getIfAvailable());
+    }
+
+    /** TTL por cache: {@code app.infra.redis.cache.ttl.<nombre>=PT1M}; el resto usa spring.cache.redis.time-to-live. */
+    @Bean
+    @ConditionalOnClass(RedisCacheManagerBuilderCustomizer.class)
+    public RedisCacheManagerBuilderCustomizer perCacheTtlCustomizer(RedisPlatformProperties props) {
+        return builder -> {
+            if (props.cache() != null && props.cache().ttl() != null) {
+                props.cache().ttl().forEach((name, ttl) -> builder.withCacheConfiguration(name,
+                        RedisCacheConfiguration.defaultCacheConfig().entryTtl(ttl)));
+            }
+        };
     }
 }

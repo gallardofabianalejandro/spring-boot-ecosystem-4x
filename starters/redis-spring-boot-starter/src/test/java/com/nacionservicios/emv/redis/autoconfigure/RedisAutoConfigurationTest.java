@@ -39,6 +39,26 @@ class RedisAutoConfigurationTest {
     }
 
     @Test
+    void scopedKeyGenerator_isRegisteredAndUsesTheScopeProviderWhenPresent() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class)
+                .withBean(com.nacionservicios.emv.redis.cache.CacheScopeProvider.class, () -> () -> "t1:alice")
+                .run(context -> {
+                    var gen = context.getBean("scopedKeyGenerator", com.nacionservicios.emv.redis.cache.ScopedKeyGenerator.class);
+                    assertThat(gen.generate(this, Object.class.getDeclaredMethod("toString")).toString()).startsWith("t1:alice:");
+                });
+    }
+
+    @Test
+    void perCacheTtlCustomizer_isRegisteredWhenTtlsAreConfigured() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class)
+                .withPropertyValues("app.infra.redis.cache.ttl.profile=PT1M")
+                .run(context -> assertThat(context).hasSingleBean(
+                        org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer.class));
+    }
+
+    @Test
     void whenDisabledByProperty_thenNoBeans() {
         contextRunner
                 .withUserConfiguration(StringRedisTemplateConfig.class)

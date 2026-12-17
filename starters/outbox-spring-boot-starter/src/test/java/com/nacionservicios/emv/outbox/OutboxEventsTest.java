@@ -44,6 +44,21 @@ class OutboxEventsTest {
     }
 
     @Test
+    void publish_whenSpecHasADiscriminator_thenSameKeyWithDifferentDiscriminatorGivesDifferentIds() {
+        var spec = EventSpec.<Placed>of("t", "x.v1", Placed::orderId, Placed::user);
+
+        events.publish(spec, new Placed("o-1", "v1"));
+        events.publish(spec, new Placed("o-1", "v2"));
+        events.publish(spec, new Placed("o-1", "v2"));
+
+        var captor = ArgumentCaptor.forClass(OutboxMessage.class);
+        verify(recorder, org.mockito.Mockito.times(3)).record(captor.capture());
+        var ids = captor.getAllValues().stream().map(OutboxMessage::id).toList();
+        assertThat(ids.get(0)).isNotEqualTo(ids.get(1));
+        assertThat(ids.get(1)).isEqualTo(ids.get(2));
+    }
+
+    @Test
     void publish_whenSpecDefinesItsOwnEventId_thenUsesIt() {
         var fixed = UUID.randomUUID();
         var spec = new EventSpec<Placed>("t", "x.v1", Placed::orderId, p -> fixed);

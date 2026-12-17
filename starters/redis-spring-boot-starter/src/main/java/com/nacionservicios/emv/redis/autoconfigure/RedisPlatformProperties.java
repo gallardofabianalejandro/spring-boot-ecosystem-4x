@@ -18,7 +18,8 @@ public record RedisPlatformProperties(
 ) {
 
     public record Cache(
-            @DefaultValue("PT10M") Duration defaultTtl
+            @DefaultValue("PT10M") Duration defaultTtl,
+            java.util.Map<String, Duration> ttl
     ) {
     }
 

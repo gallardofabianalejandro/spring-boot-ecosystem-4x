@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `EventSpec.of(destination, type, key, discriminator)`: eventId determinista con discriminador (version, secuencia) para entidades que emiten varios eventos del mismo tipo; sin el, el segundo colisiona con el primero y un consumidor con Inbox lo descarta como duplicado. El README del relay aclara que mantiene la transaccion durante el envio y corta el lote al primer fallo.
+
 ### Changed
 - `OutboxAutoConfiguration` deja de nombrar las autoconfiguraciones de Kafka, Rabbit y Pub/Sub en `afterName`; cada broker se ordena con `beforeName` hacia el outbox.
 
