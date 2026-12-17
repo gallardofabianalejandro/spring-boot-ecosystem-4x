@@ -1,0 +1,34 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.jobs.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Activa la cola de trabajos (requiere JdbcTemplate y la tabla de db/jobs/jobs_tables.sql)."
+    },
+    {
+      "name": "app.infra.jobs.poll-interval",
+      "type": "java.time.Duration",
+      "defaultValue": "500ms",
+      "description": "Cada cuanto el runner busca trabajos vencidos."
+    },
+    {
+      "name": "app.infra.jobs.batch-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 10,
+      "description": "Trabajos reclamados por ciclo."
+    },
+    {
+      "name": "app.infra.jobs.lease",
+      "type": "java.time.Duration",
+      "defaultValue": "30s",
+      "description": "Tiempo que un worker retiene un trabajo; si vence, otro lo retoma. Debe superar la duracion maxima del handler."
+    },
+    {
+      "name": "app.infra.jobs.max-attempts",
+      "type": "java.lang.Integer",
+      "defaultValue": 5,
+      "description": "Intentos antes de pasar a FAILED."
+    }
+  ]
+}

@@ -297,6 +297,55 @@
       ]
     },
     {
+      "id": "jobs",
+      "starter": "com.nacionservicios.emv:jobs-spring-boot-starter",
+      "status": "available",
+      "category": "mensajeria",
+      "provides": ["job-queue","job-lease-skip-locked"],
+      "propertyPrefix": "app.infra.jobs",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core",
+        "persistence"
+      ],
+      "testcontainer": "postgres:16-alpine",
+      "docs": "starters/jobs-spring-boot-starter/README.md",
+      "companions": [
+              "org.springframework.boot:spring-boot-starter-jdbc",
+              "org.postgresql:postgresql (runtime)"
+      ],
+      "advisories": [
+        "Copiar db/jobs/jobs_tables.sql a una migracion de Flyway; el JobHandler debe ser idempotente (JobContext.idempotencyKey()) y el lease mayor a su duracion maxima; JobQueue.stuck() lista los FAILED y retry(id) los reencola"
+      ]
+    },
+    {
+      "id": "webhook",
+      "starter": "com.nacionservicios.emv:webhook-spring-boot-starter",
+      "status": "available",
+      "category": "api",
+      "provides": ["webhook-hmac-verification","webhook-durable-inbox"],
+      "propertyPrefix": "app.infra.webhook",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core",
+        "persistence"
+      ],
+      "testcontainer": "postgres:16-alpine",
+      "docs": "starters/webhook-spring-boot-starter/README.md",
+      "companions": [
+              "org.springframework.boot:spring-boot-starter-jdbc",
+              "org.springframework.boot:spring-boot-starter-webmvc",
+              "org.postgresql:postgresql (runtime)"
+      ],
+      "advisories": [
+        "Copiar db/webhook/webhook_tables.sql a una migracion de Flyway; configurar app.infra.webhook.providers.<nombre>.secret desde Secret Manager; la firma se verifica sobre los bytes crudos y se responde 200 solo despues de guardar; procesar desde WebhookInbox.pending()"
+      ]
+    },
+    {
       "id": "outbox",
       "starter": "com.nacionservicios.emv:outbox-spring-boot-starter",
       "status": "available",
