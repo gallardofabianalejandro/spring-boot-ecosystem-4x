@@ -19,7 +19,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ROOT / "docs" / "settings-ecosistema.xml"
-DEFAULT_VERSION = "2.23.0"
+DEFAULT_VERSION = "2.24.0"
 
 
 def docker_running():

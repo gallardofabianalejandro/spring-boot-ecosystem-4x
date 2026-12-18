@@ -2,6 +2,19 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.24.0] - 2026-12-18
+
+### Novedades
+- recetas, regla de key explicita en @Cacheable y test de aislamiento de cache (#86)
+- archetype: Idempotency-Key opcional en el alta del CRUD de ejemplo (#60)
+
+### Correcciones
+- deps: update dependency com.google.cloud:spring-cloud-gcp-dependencies to v8.3.2 (#61)
+
+### Otros cambios
+- chore(deps): update github/codeql-action digest to 536ab0c (#66)
+- chore(deps): update nginx docker tag to v1.31 (#67)
+
 ## [2.23.0] - 2026-12-17
 
 ### Novedades
