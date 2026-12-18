@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.26.0] - 2026-12-18
+
+### Novedades
+- saga: metricas, health de sagas atascadas, cancelar y limpieza de sagas terminadas (#92)
+- saga: senal temprana, un signal antes de llegar al paso awaits ya no se pierde (#91)
+
+### Otros cambios
+- docs: CHANGELOG de cada starter al dia con los releases 2.17.0 a 2.25.0 (#90)
+
 ## [2.25.0] - 2026-12-18
 
 ### Novedades
