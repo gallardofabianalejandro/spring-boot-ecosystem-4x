@@ -7,7 +7,13 @@ import com.nacionservicios.emv.redis.lock.DistributedLock;
 import com.nacionservicios.emv.redis.lock.RedisDistributedLock;
 import com.nacionservicios.emv.redis.cache.CacheScopeProvider;
 import com.nacionservicios.emv.redis.cache.ScopedKeyGenerator;
+import com.nacionservicios.emv.redis.cache.HybridCacheManager;
+import com.nacionservicios.emv.redis.cache.RedisInvalidationChannel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -15,7 +21,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -66,5 +74,46 @@ public class RedisAutoConfiguration {
                         RedisCacheConfiguration.defaultCacheConfig().entryTtl(ttl)));
             }
         };
+    }
+
+    /** Cache hibrida (opt-in): envuelve el RedisCacheManager de Boot con un L1 Caffeine. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass({Caffeine.class, RedisCacheManager.class})
+    @ConditionalOnProperty(prefix = "app.infra.redis.cache.hybrid", name = "enabled", havingValue = "true")
+    static class HybridCacheConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(RedisMessageListenerContainer.class)
+        RedisMessageListenerContainer hybridCacheListenerContainer(RedisConnectionFactory factory) {
+            var container = new RedisMessageListenerContainer();
+            container.setConnectionFactory(factory);
+            return container;
+        }
+
+        /** Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano y un evict podria no estar aplicado al invalidar. */
+        @Bean
+        RedisCacheManagerBuilderCustomizer hybridImmediateWritesCustomizer(RedisConnectionFactory factory) {
+            return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
+        }
+
+        @Bean
+        static BeanPostProcessor hybridCacheManagerPostProcessor(
+                ObjectProvider<StringRedisTemplate> template,
+                ObjectProvider<RedisMessageListenerContainer> container,
+                ObjectProvider<RedisPlatformProperties> props) {
+            return new BeanPostProcessor() {
+                @Override
+                public Object postProcessAfterInitialization(Object bean, String beanName) {
+                    if (!(bean instanceof RedisCacheManager redis)) {
+                        return bean;
+                    }
+                    var hybrid = props.getObject().cache().hybrid();
+                    var channel = new RedisInvalidationChannel(template.getObject(), hybrid.channel());
+                    var manager = new HybridCacheManager(redis, hybrid.localTtl(), hybrid.localMaxSize(), channel::publish);
+                    channel.subscribe(container.getObject(), manager::onMessage);
+                    return manager;
+                }
+            };
+        }
     }
 }
