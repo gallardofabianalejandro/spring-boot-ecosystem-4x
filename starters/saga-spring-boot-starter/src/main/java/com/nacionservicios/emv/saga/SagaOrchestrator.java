@@ -26,6 +26,7 @@ public class SagaOrchestrator {
 
     private static final Logger log = LoggerFactory.getLogger(SagaOrchestrator.class);
     private static final String ACTIVE = "('RUNNING','WAITING','COMPENSATING')";
+    private static final String EARLY = "EARLY";
     private static final String FORWARD = "FORWARD";
     private static final String COMPENSATE = "COMPENSATE";
 
@@ -85,23 +86,28 @@ public class SagaOrchestrator {
 
     /**
      * Entrega la senal a una saga que espera ese paso, o que ya llego a el y todavia no paso a WAITING (respuesta mas
-     * rapida que el reloj del trabajador); false si no esta en ese paso (duplicada, tardia o de otro paso). Una senal que
-     * llega antes de que la saga alcance el paso no se guarda.
+     * rapida que el reloj del trabajador). Si la saga todavia esta en un paso anterior, la senal queda registrada y
+     * {@code update} se aplica ya a los datos: al llegar a ese paso la saga lo cruza sin esperar (el {@code update} no
+     * debe depender de lo que escriban los pasos intermedios). Devuelve false si es duplicada, tardia, de un paso que
+     * no espera o si la saga ya no avanza hacia adelante.
      */
     @SuppressWarnings("unchecked")
     public <D> boolean signal(UUID id, String stepName, UnaryOperator<D> update) {
         return Boolean.TRUE.equals(tx.execute(status -> {
-            var rows = jdbc.query("SELECT type, status, step_index, data FROM saga_instances WHERE id = ? FOR UPDATE",
+            var rows = jdbc.query("SELECT type, status, step_index, data, phase FROM saga_instances WHERE id = ? FOR UPDATE",
                     (rs, i) -> new Object[]{rs.getString("type"), rs.getString("status"), rs.getInt("step_index"),
-                            rs.getString("data")}, id);
+                            rs.getString("data"), rs.getString("phase")}, id);
             String state = rows.isEmpty() ? null : (String) rows.get(0)[1];
             if (!SagaStatus.WAITING.name().equals(state) && !SagaStatus.RUNNING.name().equals(state)) {
                 return false;
             }
             var def = (SagaDefinition<D>) definitions.get((String) rows.get(0)[0]);
             int index = (Integer) rows.get(0)[2];
-            if (def == null || !def.steps().get(index).name().equals(stepName)) {
+            if (def == null) {
                 return false;
+            }
+            if (!def.steps().get(index).name().equals(stepName)) {
+                return earlySignal(def, id, index, (String) rows.get(0)[4], stepName, (String) rows.get(0)[3], update);
             }
             D next = update.apply(read(def, (String) rows.get(0)[3]));
             Instant now = clock.instant();
@@ -113,6 +119,31 @@ public class SagaOrchestrator {
             record(id, stepName, "SIGNAL", "OK", null);
             return true;
         }));
+    }
+
+    /** Senal para un paso de espera que la saga todavia no alcanzo: se registra en el log y se aplica a los datos. */
+    private <D> boolean earlySignal(SagaDefinition<D> def, UUID id, int index, String phase, String stepName, String data,
+                                    UnaryOperator<D> update) {
+        int target = -1;
+        for (int i = index + 1; i < def.steps().size(); i++) {
+            if (def.steps().get(i).name().equals(stepName)) {
+                target = i;
+            }
+        }
+        if (target < 0 || !def.steps().get(target).awaiting() || !FORWARD.equals(phase) || earlySignalSeen(id, stepName)) {
+            return false;
+        }
+        Instant now = clock.instant();
+        jdbc.update("UPDATE saga_instances SET data = ?, version = version + 1, updated_at = ? WHERE id = ?",
+                write(update.apply(read(def, data))), ts(now), id);
+        record(id, stepName, "SIGNAL", EARLY, null);
+        return true;
+    }
+
+    private boolean earlySignalSeen(UUID id, String stepName) {
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM saga_step_log WHERE saga_id = ? AND step = ? AND kind = 'SIGNAL' AND outcome = ?",
+                Integer.class, id, stepName, EARLY);
+        return n != null && n > 0;
     }
 
     /** Retoma una saga FAILED (intervencion manual) desde el paso donde quedo. */
@@ -181,6 +212,14 @@ public class SagaOrchestrator {
     private void forward(SagaDefinition<Object> def, Claim c) {
         SagaStep<Object> step = def.steps().get(c.stepIndex());
         Instant now = clock.instant();
+        if (step.awaiting() && earlySignalSeen(c.id(), step.name())) {
+            int nextIndex = c.stepIndex() + 1;
+            Next next = nextIndex == def.steps().size()
+                    ? new Next(SagaStatus.COMPLETED, FORWARD, c.stepIndex(), c.data(), 0, now, null, null)
+                    : new Next(SagaStatus.RUNNING, FORWARD, nextIndex, c.data(), 0, now, null, null);
+            commit(c, next, step.name(), "EXECUTE", "SIGNALLED", null);
+            return;
+        }
         if (step.awaiting()) {
             Instant deadline = now.plus(step.awaitTimeout());
             commit(c, new Next(SagaStatus.WAITING, FORWARD, c.stepIndex(), c.data(), 0, deadline, deadline, null),
