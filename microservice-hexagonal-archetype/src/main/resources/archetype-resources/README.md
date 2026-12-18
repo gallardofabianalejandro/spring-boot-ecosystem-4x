@@ -164,6 +164,8 @@ ${symbol_pound}${symbol_pound} Convenciones HTTP
 
 - **Cache-Control:** por defecto no se cachea. Solo los datos de referencia que toleran atraso (un catalogo) declaran
   `CacheControl.maxAge(Duration.ofSeconds(60)).cachePrivate()` en su respuesta. Lo que el usuario edita y vuelve a leer, nunca.
+- **Reintentos:** el alta del ejemplo acepta `Idempotency-Key` (UUID): el id sale de la clave, asi que repetir la peticion
+  devuelve el mismo item. Para operaciones con efectos (un checkout), usar `IdempotencyStore` con persistence o Redis.
 - **Concurrencia:** el recurso con version responde `ETag` (`ETags.of(version)`, del starter de errores) y exige
   `If-Match` al modificar (`ETags.requireVersion`: 428 sin header, 400 si no es una version; el 412 es una excepcion propia).
 

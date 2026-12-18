@@ -147,6 +147,15 @@ class SampleItemControllerTest {
     }
 
     @Test
+    void create_whenIdempotencyKey_thenUsesTheRepeatableUseCase() {
+        when(createUseCase.createOnce(any(SampleItemData.class), eq(ID))).thenReturn(item("nuevo"));
+
+        assertThat(json(mvc.post().uri(BASE).header("Idempotency-Key", ID.toString()), BODY)).hasStatus(HttpStatus.CREATED);
+
+        verify(createUseCase).createOnce(any(SampleItemData.class), eq(ID));
+    }
+
+    @Test
     void create_whenBodyInvalid_thenReturns4xxAndDoesNotCallUseCase() {
         assertThat(json(mvc.post().uri(BASE), "{\"name\":\"\",\"quantity\":-1}")).hasStatus4xxClientError();
 
