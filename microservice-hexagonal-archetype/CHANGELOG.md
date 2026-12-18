@@ -3,6 +3,7 @@
 ## [Sin publicar]
 
 ### Added
+- Con la capacidad `redis`, `CacheIsolationIntegrationTest`: dos claves distintas no se pisan en Redis y un `@CacheEvict` limpia solo su clave (el post-generate lo quita sin `redis`).
 - Capacidades `jobs` y `webhook`: dependencia del starter, migraciones `V6__create_jobs_table.sql` y `V7__create_webhook_tables.sql`, propiedades en `application.yml` y seccion en el README generado. Reglas: requieren `persistence` y no se combinan con `module-schemas` (groovy, `conflictsWith` del catalogo y tests).
 
 ## [Unreleased]
