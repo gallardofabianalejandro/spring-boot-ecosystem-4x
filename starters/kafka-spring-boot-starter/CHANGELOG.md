@@ -2,9 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
-## [Unreleased]
+## [2.19.0] - 2026-12-16
 
 ### Changed
+
+- Ajuste menor junto al sink Rabbit verificable y el Inbox transaccional del release (#80).
+
+## [2.18.0] - 2026-12-14
+
+### Changed
+
 - La autoconfiguracion declara `beforeName = OutboxAutoConfiguration`: el outbox ya no nombra a los brokers para ordenarse.
 
 ## [2.15.0] - 2026-12-13

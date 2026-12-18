@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.21.0] - 2026-12-17
+
+### Added
+
+- Adaptador Mongo de `ReadModelRepository` con proyeccion versionada (#82).
+
 ## [2.0.0] - 2026-09-06
 
 ### Added

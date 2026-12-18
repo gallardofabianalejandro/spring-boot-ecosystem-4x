@@ -2,12 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
-## [Unreleased]
+## [2.21.0] - 2026-12-17
 
 ### Added
+
 - Puerto `ReadModelRepository<T>` (lectura por id, por ids y paginada; `upsertIfNewer` por version).
 
+## [2.18.0] - 2026-12-14
+
 ### Added
+
 - `@Idempotent` para metodos de controladores MVC (`core.idempotency.web`): aspecto sobre `IdempotentExecutor` que lee `Idempotency-Key` (header configurable), arma la huella con metodo, usuario y argumentos `@RequestBody`/`@PathVariable`/`@RequestParam`, ejecuta una vez y repite status, cuerpo y headers `Location`/`ETag` en el reintento. Atributo `required` (default true: sin header 400 via `MissingIdempotencyKeyException`). Autoconfiguracion `IdempotencyWebAutoConfiguration`, apagable con `app.infra.idempotency.web.enabled`; spring-web, AOP y Jackson 3 son opcionales.
 
 ## [2.16.0] - 2026-12-13
