@@ -331,7 +331,6 @@ if (!caps.contains(",redis,")) {
     [
         "src/main/java/${pkg}/infrastructure/config/CacheConfig.java",
         "src/test/java/${pkg}/RedisCacheIntegrationTest.java",
-        "src/test/java/${pkg}/CacheIsolationIntegrationTest.java",
         "src/test/java/${pkg}/infrastructure/config/CacheConfigTest.java",
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
