@@ -15,4 +15,12 @@ class RabbitAutoConfigurationOrderTest {
         assertThat(annotation.getStringArray("beforeName"))
                 .contains("com.nacionservicios.emv.outbox.OutboxAutoConfiguration");
     }
+
+    @Test
+    void autoConfiguration_whenSpringBootProvidesTheTemplate_thenRunsAfterItsAutoConfiguration() {
+        var annotation = MergedAnnotations.from(RabbitAutoConfiguration.class).get(AutoConfiguration.class);
+
+        assertThat(annotation.getStringArray("afterName"))
+                .contains("org.springframework.boot.rabbitmq.autoconfigure.RabbitAutoConfiguration");
+    }
 }
