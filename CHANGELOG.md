@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.23.0] - 2026-12-17
+
+### Novedades
+- archetype: capacidades jobs y webhook (#85)
+
 ## [2.22.1] - 2026-12-17
 
 ### Correcciones
