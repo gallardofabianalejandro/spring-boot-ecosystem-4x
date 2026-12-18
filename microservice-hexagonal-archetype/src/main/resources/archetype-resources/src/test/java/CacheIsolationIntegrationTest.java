@@ -3,6 +3,7 @@ package ${package};
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,28 +41,37 @@ class CacheIsolationIntegrationTest {
         lookup.reset();
     }
 
+    // Claves unicas por test: el Redis del contenedor se comparte y no se depende de lo que dejo otro test.
+    private static String unique(String prefix) {
+        return prefix + "-" + UUID.randomUUID();
+    }
+
     @Test
     void find_whenKeysDiffer_thenEachKeyKeepsItsOwnValue() {
-        assertThat(lookup.find("a")).isEqualTo("value-a");
-        assertThat(lookup.find("b")).isEqualTo("value-b");
+        var a = unique("a");
+        var b = unique("b");
+        assertThat(lookup.find(a)).isEqualTo("value-" + a);
+        assertThat(lookup.find(b)).isEqualTo("value-" + b);
 
-        assertThat(lookup.find("a")).isEqualTo("value-a");
-        assertThat(lookup.find("b")).isEqualTo("value-b");
-        assertThat(lookup.calls("a")).isEqualTo(1);
-        assertThat(lookup.calls("b")).isEqualTo(1);
+        assertThat(lookup.find(a)).isEqualTo("value-" + a);
+        assertThat(lookup.find(b)).isEqualTo("value-" + b);
+        assertThat(lookup.calls(a)).isEqualTo(1);
+        assertThat(lookup.calls(b)).isEqualTo(1);
     }
 
     @Test
     void evict_whenOneKeyEvicted_thenOtherKeyStaysCached() {
-        lookup.find("a");
-        lookup.find("b");
+        var a = unique("a");
+        var b = unique("b");
+        lookup.find(a);
+        lookup.find(b);
 
-        lookup.evict("a");
+        lookup.evict(a);
 
-        lookup.find("a");
-        lookup.find("b");
-        assertThat(lookup.calls("a")).isEqualTo(2);
-        assertThat(lookup.calls("b")).isEqualTo(1);
+        lookup.find(a);
+        lookup.find(b);
+        assertThat(lookup.calls(a)).isEqualTo(2);
+        assertThat(lookup.calls(b)).isEqualTo(1);
     }
 
     static class CountingLookup {
