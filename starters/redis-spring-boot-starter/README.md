@@ -88,6 +88,44 @@ Una clave sin dueno ("user_profile") convierte la cache en una fuga entre usuari
 4. **Respuestas HTTP con datos de usuario:** `Cache-Control: private`, nunca cache compartida sin el usuario en la clave.
 5. Un test de aislamiento por cache de usuario: dos usuarios piden lo mismo y no comparten el resultado.
 
+## Cache hibrida (L1 local + L2 Redis)
+
+Opt-in. Pone un L1 Caffeine por instancia delante de la cache de Redis que ya arma Spring Boot (`spring.cache.type=redis`): una lectura repetida se sirve de memoria, sin ir a Redis. `evict` y `clear` borran L2 y L1 propio, y publican un mensaje en un canal de Redis para que las otras instancias borren su L1. `put` escribe L2 y L1 propio, y no invalida a las otras.
+
+```xml
+<dependency>
+    <groupId>com.github.ben-manes.caffeine</groupId>
+    <artifactId>caffeine</artifactId>
+</dependency>
+```
+
+```yaml
+app:
+  infra:
+    redis:
+      cache:
+        hybrid:
+          enabled: true
+          local-ttl: PT30S
+```
+
+| Property | Tipo | Default | Descripcion |
+|---|---|---|---|
+| `app.infra.redis.cache.hybrid.enabled` | boolean | `false` | Activa la cache hibrida; requiere Caffeine en el classpath |
+| `app.infra.redis.cache.hybrid.local-ttl` | Duration | `PT30S` | Vida de una entrada en L1 |
+| `app.infra.redis.cache.hybrid.local-max-size` | long | `1000` | Maximo de entradas de L1 por cache |
+| `app.infra.redis.cache.hybrid.channel` | String | `app:cache:invalidate` | Canal pub/sub de invalidacion |
+
+**Cuando usarla:** datos que se leen mucho y cambian poco, donde ahorrar el viaje a Redis importa (catalogos, configuracion, perfiles de solo lectura).
+
+**Limites:**
+- Consistencia eventual acotada por `local-ttl`: una instancia puede servir un valor viejo hasta que llegue la invalidacion o venza su L1. Si el mensaje se pierde (pub/sub no entrega ni reintenta), el tope es `local-ttl`.
+- Un `@CachePut` o `put` solo actualiza el L1 de la instancia que escribe; para que las demas lo vean antes, usar `@CacheEvict`.
+- No usarla para datos que no toleren leer un valor desactualizado (saldos, stock, permisos).
+- Si Redis falla en una lectura, la excepcion sube al consumidor (`CacheErrorHandler`); el L1 no la enmascara.
+- El bean `CacheManager` pasa a ser un `HybridCacheManager`, no un `RedisCacheManager`.
+- Las claves y `ScopedKeyGenerator` no cambian; L1 usa la clave en su forma de texto.
+
 ## KeyValueStore con version (cesta, estado de corta vida)
 
 `KeyValueStore<V>` guarda un valor JSON con TTL y version. `putIfVersion` y `deleteIfVersion` comparan y escriben en un script Lua (una sola operacion atomica):

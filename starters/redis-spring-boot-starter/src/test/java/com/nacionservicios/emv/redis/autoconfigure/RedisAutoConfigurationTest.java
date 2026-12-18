@@ -59,6 +59,63 @@ class RedisAutoConfigurationTest {
     }
 
     @Test
+    void hybridCache_whenNotEnabled_thenCacheManagerIsLeftAlone() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .run(context -> assertThat(context.getBean(org.springframework.cache.CacheManager.class))
+                        .isInstanceOf(org.springframework.data.redis.cache.RedisCacheManager.class));
+    }
+
+    @Test
+    void hybridCache_whenCaffeineIsNotOnTheClasspath_thenCacheManagerIsLeftAlone() {
+        contextRunner
+                .withClassLoader(new org.springframework.boot.test.context.FilteredClassLoader(
+                        com.github.benmanes.caffeine.cache.Caffeine.class))
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .withPropertyValues("app.infra.redis.cache.hybrid.enabled=true")
+                .run(context -> assertThat(context.getBean(org.springframework.cache.CacheManager.class))
+                        .isInstanceOf(org.springframework.data.redis.cache.RedisCacheManager.class));
+    }
+
+    @Test
+    void hybridCache_whenEnabled_thenWrapsTheRedisCacheManager() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .withPropertyValues("app.infra.redis.cache.hybrid.enabled=true",
+                        "app.infra.redis.cache.hybrid.local-ttl=PT5S")
+                .run(context -> {
+                    assertThat(context.getBean(org.springframework.cache.CacheManager.class))
+                            .isInstanceOf(com.nacionservicios.emv.redis.cache.HybridCacheManager.class);
+                    assertThat(context.getBean(org.springframework.cache.CacheManager.class).getCache("x"))
+                            .isInstanceOf(com.nacionservicios.emv.redis.cache.HybridCache.class);
+                });
+    }
+
+    @Configuration
+    static class RedisCacheManagerConfig {
+        @Bean
+        org.springframework.data.redis.connection.RedisConnectionFactory redisConnectionFactory() {
+            return new org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory("localhost", 6379);
+        }
+
+        /** Sin autoarranque: el test no abre ninguna conexion. */
+        @Bean
+        org.springframework.data.redis.listener.RedisMessageListenerContainer listenerContainer(
+                org.springframework.data.redis.connection.RedisConnectionFactory factory) {
+            var c = new org.springframework.data.redis.listener.RedisMessageListenerContainer();
+            c.setConnectionFactory(factory);
+            c.setAutoStartup(false);
+            return c;
+        }
+
+        @Bean
+        org.springframework.data.redis.cache.RedisCacheManager cacheManager(
+                org.springframework.data.redis.connection.RedisConnectionFactory factory) {
+            return org.springframework.data.redis.cache.RedisCacheManager.create(factory);
+        }
+    }
+
+    @Test
     void whenDisabledByProperty_thenNoBeans() {
         contextRunner
                 .withUserConfiguration(StringRedisTemplateConfig.class)

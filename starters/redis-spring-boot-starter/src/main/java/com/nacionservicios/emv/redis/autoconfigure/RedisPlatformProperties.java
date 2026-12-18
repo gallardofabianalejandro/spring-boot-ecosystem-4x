@@ -19,7 +19,17 @@ public record RedisPlatformProperties(
 
     public record Cache(
             @DefaultValue("PT10M") Duration defaultTtl,
-            java.util.Map<String, Duration> ttl
+            java.util.Map<String, Duration> ttl,
+            @DefaultValue Hybrid hybrid
+    ) {
+    }
+
+    /** Cache hibrida opt-in: L1 Caffeine local + L2 Redis, con invalidacion por pub/sub. */
+    public record Hybrid(
+            @DefaultValue("false") boolean enabled,
+            @DefaultValue("PT30S") Duration localTtl,
+            @DefaultValue("1000") long localMaxSize,
+            @DefaultValue("app:cache:invalidate") String channel
     ) {
     }
 

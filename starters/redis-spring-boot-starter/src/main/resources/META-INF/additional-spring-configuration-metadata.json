@@ -19,6 +19,30 @@
       "defaultValue": true
     },
     {
+      "name": "app.infra.redis.cache.hybrid.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Cache hibrida opt-in: L1 Caffeine local por instancia delante del RedisCacheManager, con invalidacion por pub/sub. Requiere caffeine en el classpath. Default false.",
+      "defaultValue": false
+    },
+    {
+      "name": "app.infra.redis.cache.hybrid.local-ttl",
+      "type": "java.time.Duration",
+      "description": "TTL del L1 local; acota la consistencia eventual si se pierde una invalidacion. Default 30 segundos.",
+      "defaultValue": "30s"
+    },
+    {
+      "name": "app.infra.redis.cache.hybrid.local-max-size",
+      "type": "java.lang.Long",
+      "description": "Maximo de entradas del L1 por cache. Default 1000.",
+      "defaultValue": 1000
+    },
+    {
+      "name": "app.infra.redis.cache.hybrid.channel",
+      "type": "java.lang.String",
+      "description": "Canal pub/sub de Redis para invalidar el L1 entre instancias. Default app:cache:invalidate.",
+      "defaultValue": "app:cache:invalidate"
+    },
+    {
       "name": "app.infra.redis.cache.ttl",
       "type": "java.util.Map<java.lang.String,java.time.Duration>",
       "description": "TTL por cache, por nombre (app.infra.redis.cache.ttl.profile=PT1M); el resto usa spring.cache.redis.time-to-live."

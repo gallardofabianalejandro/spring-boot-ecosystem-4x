@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Cache hibrida opt-in (`app.infra.redis.cache.hybrid.enabled=true`): `HybridCacheManager` envuelve el `RedisCacheManager` de Boot con un L1 Caffeine por instancia (`local-ttl`, `local-max-size`); `evict` y `clear` se propagan a las otras instancias por un canal pub/sub de Redis (`channel`). Caffeine es dependencia opcional del starter.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added

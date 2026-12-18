@@ -68,6 +68,14 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Opcional: solo para la cache hibrida (app.infra.redis.cache.hybrid.enabled=true);
+             el consumidor que la use debe sumarlo. Version desde el BOM de Boot. -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-test</artifactId>
