@@ -368,6 +368,69 @@ class SagaIntegrationTest {
         assertThat(calls).doesNotContain("release");
     }
 
+    private SagaDefinition<Order> twoStepsBeforePayment() {
+        return SagaDefinition.named("pay2", Order.class)
+                .step("reserve", c -> c.data().with(1, c.data().paid(), "reserved"), c -> calls.add("release"))
+                .step("charge", c -> c.data(), c -> calls.add("refund"))
+                .awaits("payment-confirmed", Duration.ofMinutes(10), null)
+                .pivot("ship", c -> c.data()).build();
+    }
+
+    @Test
+    void awaits_whenSignalArrivesTwoStepsEarly_thenTheSagaCrossesTheWaitWithoutWaiting() {
+        var def = twoStepsBeforePayment();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        UnaryOperator<Order> paid = order -> order.with(order.reserved(), true, "paid");
+        assertThat(o.signal(id, "payment-confirmed", paid)).as("senal antes de llegar al paso").isTrue();
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPLETED);
+        assertThat(o.data(def, id).paid()).isTrue();
+        assertThat(o.history(id)).extracting(SagaLogEntry::outcome).doesNotContain("WAITING");
+        assertThat(calls).doesNotContain("release", "refund");
+    }
+
+    @Test
+    void awaits_whenTheEarlySignalIsRepeated_thenOnlyTheFirstCounts() {
+        var def = twoStepsBeforePayment();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        UnaryOperator<Order> paid = order -> order.with(order.reserved(), true, "paid");
+
+        assertThat(o.signal(id, "payment-confirmed", paid)).isTrue();
+        assertThat(o.signal(id, "payment-confirmed", paid)).isFalse();
+    }
+
+    @Test
+    void awaits_whenEarlySignalIsForAStepThatDoesNotWaitOrDoesNotExist_thenItIsRejected() {
+        var def = twoStepsBeforePayment();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        UnaryOperator<Order> same = UnaryOperator.identity();
+
+        assertThat(o.signal(id, "ship", same)).as("paso que no espera").isFalse();
+        assertThat(o.signal(id, "inexistente", same)).isFalse();
+    }
+
+    @Test
+    void awaits_whenAnEarlySignalWasAcceptedButAPreviousStepFailsForBusiness_thenTheSagaCompensates() {
+        var def = SagaDefinition.named("pay3", Order.class)
+                .step("reserve", c -> c.data().with(1, false, "reserved"), c -> calls.add("release"))
+                .step("charge", c -> { throw new SagaStepFailedException("sin fondos"); }, c -> calls.add("refund"))
+                .awaits("payment-confirmed", Duration.ofMinutes(10), null)
+                .pivot("ship", c -> c.data()).build();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        assertThat(o.signal(id, "payment-confirmed", UnaryOperator.<Order>identity())).isTrue();
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
+        assertThat(calls).containsExactly("release");
+    }
+
     @Test
     void awaits_whenTheTimeoutExpires_thenCompensatesAndALateSignalIsIgnored() {
         var def = withPayment();
