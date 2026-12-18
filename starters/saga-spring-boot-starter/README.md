@@ -29,4 +29,11 @@ orchestrator.signal(id, "payment-confirmed", (Checkout d) -> d);                
 - No reordenar pasos de una definicion con sagas en vuelo; para eso (o para flujos de dias con versionado) usar un motor durable detras del mismo contrato.
 
 ## Configuracion (`app.infra.saga.*`)
-`enabled` (true), `poll-interval` (500ms), `batch-size` (10), `lease` (30s), `max-attempts` (5), `initial-backoff` (1s), `max-backoff` (1m). Tablas: `db/saga/saga_tables.sql`.
+`enabled` (true), `poll-interval` (500ms), `batch-size` (10), `lease` (30s), `max-attempts` (5), `initial-backoff` (1s), `max-backoff` (1m), `retention` (30d; `0` no borra nunca), `purge-interval` (1h), `purge-batch-size` (500), `max-stuck` (5). Tablas: `db/saga/saga_tables.sql`.
+
+## Operacion
+- **Metricas** (con Micrometer): timer `saga.step` por `type`, `step`, `kind` (`EXECUTE`/`COMPENSATE`) y `outcome` (`OK`/`RETRY`/`FAILED`); gauge `saga.instances` por `status`. Alertar sobre `saga.instances{status="FAILED"} > 0`: son las sagas que esperan a una persona.
+- **Health** (con actuator): `saga` informa `stuck` (sagas `FAILED`) y pasa a `DOWN` por encima de `max-stuck`. No entra en los grupos de liveness ni readiness: una saga atascada pide a una persona, no reiniciar el pod.
+- **Cancelar**: `orchestrator.cancel(id)` compensa en orden inverso (incluida la compensacion del paso de espera) una saga `WAITING`, o `RUNNING` sin un paso en curso, que todavia no cruzo el pivote. Devuelve `false` si ya termino, si paso el pivote, si compensa, si esta `FAILED` (para eso `resume`) o si un trabajador la esta ejecutando.
+- **Limpieza**: el runner borra cada `purge-interval` las sagas `COMPLETED` y `COMPENSATED` con mas de `retention` sin cambios, junto con su log, de a `purge-batch-size`. Las que estan en curso o `FAILED` nunca se borran. Tambien se puede invocar `orchestrator.purge(duracion, limite)`.
+- `orchestrator.countByStatus()` devuelve el conteo por estado.
