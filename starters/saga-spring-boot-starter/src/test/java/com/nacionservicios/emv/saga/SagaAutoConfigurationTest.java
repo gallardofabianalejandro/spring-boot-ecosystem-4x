@@ -15,7 +15,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 class SagaAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(SagaAutoConfiguration.class, JacksonAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(SagaAutoConfiguration.class, SagaOperationsAutoConfiguration.class, JacksonAutoConfiguration.class));
 
     private ApplicationContextRunner withJdbc() {
         return runner.withBean(JdbcTemplate.class, () -> Mockito.mock(JdbcTemplate.class))
@@ -42,6 +42,33 @@ class SagaAutoConfigurationTest {
     }
 
     @Test
+    void context_whenMeterRegistryPresent_thenRegistersTheObserverAndTheGauges() {
+        withJdbc().withBean(io.micrometer.core.instrument.MeterRegistry.class, io.micrometer.core.instrument.simple.SimpleMeterRegistry::new)
+                .withPropertyValues("app.infra.saga.poll-interval=1h")
+                .run(ctx -> assertThat(ctx).hasSingleBean(MicrometerSagaObserver.class).hasSingleBean(SagaGauges.class));
+    }
+
+    @Test
+    void context_whenNoMeterRegistry_thenNoMetrics() {
+        withJdbc().withPropertyValues("app.infra.saga.poll-interval=1h")
+                .run(ctx -> assertThat(ctx).doesNotHaveBean(SagaObserver.class).doesNotHaveBean(SagaGauges.class));
+    }
+
+    @Test
+    void context_whenActuatorHealthIsPresent_thenRegistersTheHealthIndicator() {
+        withJdbc().withPropertyValues("app.infra.saga.poll-interval=1h")
+                .run(ctx -> assertThat(ctx).hasSingleBean(SagaHealthIndicator.class));
+    }
+
+    @Test
+    void context_whenActuatorHealthIsAbsent_thenNoHealthIndicator() {
+        withJdbc().withClassLoader(new org.springframework.boot.test.context.FilteredClassLoader(
+                        org.springframework.boot.health.contributor.HealthIndicator.class))
+                .withPropertyValues("app.infra.saga.poll-interval=1h")
+                .run(ctx -> assertThat(ctx).hasSingleBean(SagaOrchestrator.class).doesNotHaveBean(SagaHealthIndicator.class));
+    }
+
+    @Test
     void context_whenDisabled_thenNoBeans() {
         withJdbc().withPropertyValues("app.infra.saga.enabled=false")
                 .run(ctx -> assertThat(ctx).doesNotHaveBean(SagaOrchestrator.class));
@@ -52,7 +79,8 @@ class SagaAutoConfigurationTest {
         class Custom extends SagaOrchestrator {
             Custom() {
                 super(Mockito.mock(JdbcTemplate.class), null, null, new SagaProperties(true, java.time.Duration.ofSeconds(1), 1,
-                        java.time.Duration.ofSeconds(1), 1, java.time.Duration.ofSeconds(1), java.time.Duration.ofSeconds(1)),
+                        java.time.Duration.ofSeconds(1), 1, java.time.Duration.ofSeconds(1), java.time.Duration.ofSeconds(1),
+                        java.time.Duration.ofDays(30), java.time.Duration.ofHours(1), 500, 5),
                         java.time.Clock.systemUTC(), List.of());
             }
         }

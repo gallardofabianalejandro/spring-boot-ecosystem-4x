@@ -69,7 +69,7 @@ class SagaIntegrationTest {
     private JdbcTemplate jdbc;
     private final List<String> calls = Collections.synchronizedList(new ArrayList<>());
     private final SagaProperties props = new SagaProperties(true, Duration.ofMillis(500), 10, Duration.ofSeconds(30), 3,
-            Duration.ofSeconds(1), Duration.ofSeconds(30));
+            Duration.ofSeconds(1), Duration.ofSeconds(30), Duration.ofDays(30), Duration.ofHours(1), 500, 5);
 
     @BeforeAll
     static void schema() throws Exception {
@@ -102,6 +102,14 @@ class SagaIntegrationTest {
     private SagaOrchestrator orchestrator(SagaDefinition<?>... defs) {
         return new SagaOrchestrator(jdbc, new TransactionTemplate(new DataSourceTransactionManager(dataSource)),
                 JsonMapper.builder().build(), props, clock, List.of(defs));
+    }
+
+    private final List<String> observed = Collections.synchronizedList(new ArrayList<>());
+
+    private SagaOrchestrator observedOrchestrator(SagaDefinition<?>... defs) {
+        return new SagaOrchestrator(jdbc, new TransactionTemplate(new DataSourceTransactionManager(dataSource)),
+                JsonMapper.builder().build(), props, clock, List.of(defs),
+                (type, step, kind, outcome, took) -> observed.add(type + "/" + step + "/" + kind + "/" + outcome));
     }
 
     private void runUntilIdle(SagaOrchestrator o) {
@@ -429,6 +437,132 @@ class SagaIntegrationTest {
 
         assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
         assertThat(calls).containsExactly("release");
+    }
+
+    private SagaDefinition<Order> payWithCompensation() {
+        return SagaDefinition.named("pay-c", Order.class)
+                .step("reserve", c -> c.data().with(1, false, "reserved"), c -> calls.add("release"))
+                .awaits("payment-confirmed", Duration.ofMinutes(10), c -> calls.add("cancel-payment"))
+                .pivot("ship", c -> c.data()).build();
+    }
+
+    @Test
+    void cancel_whenWaiting_thenCompensatesFromTheAwaitingStepIncluded() {
+        var def = payWithCompensation();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        runUntilIdle(o);
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.WAITING);
+
+        assertThat(o.cancel(id)).isTrue();
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
+        assertThat(calls).containsExactly("cancel-payment", "release");
+        assertThat(o.history(id)).extracting(SagaLogEntry::kind).contains("CANCEL");
+        assertThat(o.cancel(id)).as("ya terminada").isFalse();
+        assertThat(o.signal(id, "payment-confirmed", UnaryOperator.<Order>identity())).isFalse();
+    }
+
+    @Test
+    void cancel_whenRunningAndNothingExecutedYet_thenEndsCompensatedWithoutCalls() {
+        var def = payWithCompensation();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        assertThat(o.cancel(id)).isTrue();
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
+        assertThat(calls).isEmpty();
+    }
+
+    @Test
+    void cancel_whenTheSagaPassedThePivot_thenItIsRejected() {
+        var def = SagaDefinition.named("after-pivot", Order.class)
+                .pivot("confirm", c -> c.data())
+                .retryable("notify", c -> { throw new IllegalStateException("el correo no responde"); })
+                .build();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        runUntilIdle(o);
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.RUNNING);
+
+        assertThat(o.cancel(id)).isFalse();
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.RUNNING);
+    }
+
+    @Test
+    void cancel_whenTheSagaDoesNotExist_thenFalse() {
+        assertThat(orchestrator(payWithCompensation()).cancel(UUID.randomUUID())).isFalse();
+    }
+
+    @Test
+    void countByStatus_whenSagasInDifferentStates_thenCountsEachOne() {
+        var done = SagaDefinition.named("done", Order.class).pivot("p", c -> c.data()).build();
+        var def = payWithCompensation();
+        var o = orchestrator(done, def);
+        o.start(done, "a", new Order("a", 0, false, "n"));
+        o.start(def, "b", new Order("b", 0, false, "n"));
+        runUntilIdle(o);
+
+        var counts = o.countByStatus();
+
+        assertThat(counts).containsEntry(SagaStatus.COMPLETED, 1L).containsEntry(SagaStatus.WAITING, 1L)
+                .containsEntry(SagaStatus.FAILED, 0L);
+    }
+
+    @Test
+    void purge_whenFinishedSagasAreOlderThanTheRetention_thenDeletesThemWithTheirLogAndKeepsTheRest() {
+        var done = SagaDefinition.named("done", Order.class).pivot("p", c -> c.data()).build();
+        var def = payWithCompensation();
+        var o = orchestrator(done, def);
+        var finished = o.start(done, "a", new Order("a", 0, false, "n"));
+        var waiting = o.start(def, "b", new Order("b", 0, false, "n"));
+        runUntilIdle(o);
+
+        assertThat(o.purge(Duration.ofDays(30), 100)).as("todavia reciente").isZero();
+        clock.advance(Duration.ofDays(40));
+
+        assertThat(o.purge(Duration.ofDays(30), 100)).isEqualTo(1);
+        assertThat(o.find(finished)).isEmpty();
+        assertThat(o.history(finished)).isEmpty();
+        assertThat(o.find(waiting)).as("una saga en curso nunca se borra").isPresent();
+    }
+
+    @Test
+    void purge_whenThereAreMoreThanTheBatch_thenDeletesOnlyTheBatch() {
+        var done = SagaDefinition.named("done", Order.class).pivot("p", c -> c.data()).build();
+        var o = orchestrator(done);
+        for (int i = 0; i < 3; i++) {
+            o.start(done, "k" + i, new Order("k" + i, 0, false, "n"));
+        }
+        runUntilIdle(o);
+        clock.advance(Duration.ofDays(40));
+
+        assertThat(o.purge(Duration.ofDays(30), 2)).isEqualTo(2);
+        assertThat(o.purge(Duration.ofDays(30), 2)).isEqualTo(1);
+    }
+
+    @Test
+    void observer_whenStepsRunAndRetry_thenReportsEachExecution() {
+        var attempts = new java.util.concurrent.atomic.AtomicInteger();
+        var def = SagaDefinition.named("obs", Order.class)
+                .step("flaky", c -> {
+                    if (attempts.getAndIncrement() == 0) {
+                        throw new IllegalStateException("cae una vez");
+                    }
+                    return c.data();
+                }, c -> calls.add("undo"))
+                .pivot("done", c -> c.data()).build();
+        var o = observedOrchestrator(def);
+        o.start(def, "o-1", new Order("o-1", 0, false, "n"));
+
+        runUntilIdle(o);
+        clock.advance(Duration.ofSeconds(5));
+        runUntilIdle(o);
+
+        assertThat(observed).containsSubsequence("obs/flaky/EXECUTE/RETRY", "obs/flaky/EXECUTE/OK", "obs/done/EXECUTE/OK");
     }
 
     @Test

@@ -1,1 +1,2 @@
 com.nacionservicios.emv.saga.SagaAutoConfiguration
+com.nacionservicios.emv.saga.SagaOperationsAutoConfiguration
