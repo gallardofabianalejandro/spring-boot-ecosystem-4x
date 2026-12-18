@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.26.0] - 2026-12-18
 
 ### Added
 - Operacion: metricas Micrometer (timer `saga.step`, gauge `saga.instances` por estado), `SagaHealthIndicator` (sagas atascadas; DOWN por encima de `max-stuck`, fuera de liveness y readiness), `cancel(id)` para compensar una saga que espera o corre sin paso en curso antes del pivote, `purge` y limpieza periodica de sagas terminadas (`retention`, `purge-interval`, `purge-batch-size`), y `countByStatus()`. `SagaObserver` permite medir con otra libreria. Sin cambios de esquema.
