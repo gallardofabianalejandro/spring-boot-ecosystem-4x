@@ -1,17 +1,23 @@
 package com.nacionservicios.emv.testing.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaPackage;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.GeneralCodingRules;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Reglas hexagonales del ecosistema. Uso en el servicio:
@@ -26,7 +32,26 @@ public final class HexagonalRules {
 
     private static final String MODULITH = "org.springframework.modulith..";
 
+    private static final String CACHEABLE = "org.springframework.cache.annotation.Cacheable";
+
     private HexagonalRules() {
+    }
+
+    private static ArchCondition<JavaMethod> declareKey() {
+        return new ArchCondition<>("declare 'key' o 'keyGenerator' en @Cacheable") {
+            @Override
+            public void check(JavaMethod method, ConditionEvents events) {
+                var cacheable = method.getAnnotationOfType(CACHEABLE);
+                boolean declared = hasText(cacheable.tryGetExplicitlyDeclaredProperty("key"))
+                        || hasText(cacheable.tryGetExplicitlyDeclaredProperty("keyGenerator"));
+                events.add(new SimpleConditionEvent(method, declared,
+                        method.getFullName() + " usa @Cacheable sin key ni keyGenerator explicitos"));
+            }
+        };
+    }
+
+    private static boolean hasText(Optional<Object> value) {
+        return value.filter(String.class::isInstance).map(String.class::cast).filter(s -> !s.isBlank()).isPresent();
     }
 
     @ArchTest
@@ -72,6 +97,14 @@ public final class HexagonalRules {
             .dependOnClassesThat()
             .haveNameMatching("org\\.springframework\\..*RestTemplate(Builder|Customizer)?")
             .because("RestTemplate esta deprecado: usar @HttpExchange sobre RestClient");
+
+    @ArchTest
+    static final ArchRule cacheableDeclaresExplicitKey = methods()
+            .that()
+            .areAnnotatedWith(CACHEABLE)
+            .should(declareKey())
+            .allowEmptyShould(true)
+            .because("la key por defecto usa todos los parametros: sin key explicita, la entrada puede no tener dueno");
 
     @ArchTest
     static final ArchRule noFieldInjection = GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;

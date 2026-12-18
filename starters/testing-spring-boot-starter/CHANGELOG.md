@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Regla `HexagonalRules.cacheableDeclaresExplicitKey`: todo metodo con `@Cacheable` debe declarar `key` o `keyGenerator` explicitos (no la clave por defecto de todos los parametros).
 - `KafkaTestSupport` (`consumerFor`, `awaitRecords`, `header`) para probar mensajeria con Kafka real; `kafka-clients` opcional.
 
 ### Changed (breaking)
