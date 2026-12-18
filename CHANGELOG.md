@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.22.1] - 2026-12-17
+
+### Correcciones
+- jms: el sink Rabbit del outbox no se registraba con el RabbitTemplate de Spring Boot (#84)
+
 ## [2.22.0] - 2026-12-17
 
 ### Novedades
