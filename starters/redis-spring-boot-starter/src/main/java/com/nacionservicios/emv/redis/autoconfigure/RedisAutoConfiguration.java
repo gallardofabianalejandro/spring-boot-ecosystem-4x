@@ -12,6 +12,7 @@ import com.nacionservicios.emv.redis.cache.RedisInvalidationChannel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -87,6 +88,12 @@ public class RedisAutoConfiguration {
             var container = new RedisMessageListenerContainer();
             container.setConnectionFactory(factory);
             return container;
+        }
+
+        /** Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano y un evict podria no estar aplicado al invalidar. */
+        @Bean
+        RedisCacheManagerBuilderCustomizer hybridImmediateWritesCustomizer(RedisConnectionFactory factory) {
+            return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
         }
 
         @Bean

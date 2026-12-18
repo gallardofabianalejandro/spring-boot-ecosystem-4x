@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.cache.RedisCacheWriter;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -49,7 +50,7 @@ class HybridCacheIntegrationTest {
     }
 
     static RedisCacheManager redisL2() {
-        var m = RedisCacheManager.builder(factory)
+        var m = RedisCacheManager.builder(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)))
                 .cacheDefaults(RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(5)))
                 .build();
         m.afterPropertiesSet();
@@ -66,15 +67,21 @@ class HybridCacheIntegrationTest {
         return manager;
     }
 
-    /** La suscripcion es asincrona: se espera a que B reciba una invalidacion de prueba. */
+    /** La suscripcion es asincrona: se reintenta hasta que B recibe una invalidacion de prueba. */
     static void awaitSubscribed(HybridCacheManager a, HybridCacheManager b) {
         var ca = (HybridCache) a.getCache("warmup");
         var cb = (HybridCache) b.getCache("warmup");
-        Awaitility.await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(100)).until(() -> {
+        Awaitility.await().atMost(Duration.ofSeconds(15)).pollInterval(Duration.ofMillis(50)).until(() -> {
             ca.put("w", "1");
             cb.get("w");
             ca.evict("w");
-            return !cb.cachedLocally("w");
+            try {
+                Awaitility.await().atMost(Duration.ofMillis(300)).pollInterval(Duration.ofMillis(10))
+                        .until(() -> !cb.cachedLocally("w"));
+                return true;
+            } catch (org.awaitility.core.ConditionTimeoutException e) {
+                return false;
+            }
         });
     }
 

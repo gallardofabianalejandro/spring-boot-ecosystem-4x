@@ -123,6 +123,7 @@ app:
 - Un `@CachePut` o `put` solo actualiza el L1 de la instancia que escribe; para que las demas lo vean antes, usar `@CacheEvict`.
 - No usarla para datos que no toleren leer un valor desactualizado (saldos, stock, permisos).
 - Si Redis falla en una lectura, la excepcion sube al consumidor (`CacheErrorHandler`); el L1 no la enmascara.
+- Con la cache hibrida el starter fuerza escrituras inmediatas en el `RedisCacheWriter` (por defecto Spring Data Redis escribe en segundo plano y un `evict` podria no estar aplicado cuando llega la invalidacion).
 - El bean `CacheManager` pasa a ser un `HybridCacheManager`, no un `RedisCacheManager`.
 - Las claves y `ScopedKeyGenerator` no cambian; L1 usa la clave en su forma de texto.
 

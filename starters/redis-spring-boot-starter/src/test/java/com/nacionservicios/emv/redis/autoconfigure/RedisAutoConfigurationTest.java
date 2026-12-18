@@ -91,6 +91,22 @@ class RedisAutoConfigurationTest {
                 });
     }
 
+    @Test
+    void hybridCache_whenEnabled_thenRedisWritesAreImmediate() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .withPropertyValues("app.infra.redis.cache.hybrid.enabled=true")
+                .run(context -> {
+                    var builder = org.springframework.data.redis.cache.RedisCacheManager.builder(
+                            context.getBean(org.springframework.data.redis.connection.RedisConnectionFactory.class));
+                    context.getBeansOfType(org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer.class)
+                            .values().forEach(c -> c.customize(builder));
+                    var writer = org.springframework.test.util.ReflectionTestUtils.getField(builder, "cacheWriter");
+                    assertThat(org.springframework.test.util.ReflectionTestUtils.getField(writer, "asynchronousWrites"))
+                            .isEqualTo(false);
+                });
+    }
+
     @Configuration
     static class RedisCacheManagerConfig {
         @Bean
