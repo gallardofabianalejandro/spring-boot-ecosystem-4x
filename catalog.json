@@ -310,6 +310,9 @@
         "core",
         "persistence"
       ],
+      "conflictsWith": [
+        "module-schemas"
+      ],
       "testcontainer": "postgres:16-alpine",
       "docs": "starters/jobs-spring-boot-starter/README.md",
       "companions": [
@@ -333,6 +336,9 @@
       "requires": [
         "core",
         "persistence"
+      ],
+      "conflictsWith": [
+        "module-schemas"
       ],
       "testcontainer": "postgres:16-alpine",
       "docs": "starters/webhook-spring-boot-starter/README.md",

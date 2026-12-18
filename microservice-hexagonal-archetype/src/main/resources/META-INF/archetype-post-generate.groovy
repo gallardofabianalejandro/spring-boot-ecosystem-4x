@@ -561,6 +561,24 @@ if (!caps.contains(",saga,") || !withSample) {
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
+// jobs y webhook guardan su estado en la base del servicio (tablas sin esquema propio), como la saga.
+["jobs", "webhook"].each { cap ->
+    if (caps.contains(",${cap},")) {
+        if (!caps.contains(",persistence,")) {
+            throw new IllegalStateException("${cap} requiere persistence: su estado vive en la base del servicio")
+        }
+        if (caps.contains(",module-schemas,")) {
+            throw new IllegalStateException("${cap} no se combina con module-schemas: sus tablas viven en un solo esquema")
+        }
+    }
+}
+if (!caps.contains(",jobs,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V6__create_jobs_table.sql").toFile())
+}
+if (!caps.contains(",webhook,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V7__create_webhook_tables.sql").toFile())
+}
+
 // Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
 if (caps.contains(",scale-local,")) {
     if (!caps.contains(",persistence,")) {

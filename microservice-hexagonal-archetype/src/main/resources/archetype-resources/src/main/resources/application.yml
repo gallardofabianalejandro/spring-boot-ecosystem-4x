@@ -273,6 +273,24 @@ app:
         enabled: true
 #end
 #end
+#if( $caps.contains(",jobs,") )
+    jobs:
+      enabled: true
+      poll-interval: 500ms
+      batch-size: 10
+      lease: 30s
+      max-attempts: 5
+      initial-backoff: 1s
+      max-backoff: 1m
+#end
+#if( $caps.contains(",webhook,") )
+    webhook:
+      enabled: true
+      # Sin proveedores no se expone ningun endpoint. Ejemplo (el secreto sale de Secret Manager, nunca del repo):
+      # providers:
+      #   pagos:
+      #     secret: ${symbol_dollar}{WEBHOOK_PAGOS_SECRET}
+#end
 #if( $caps.contains(",saga,") )
     saga:
       enabled: true

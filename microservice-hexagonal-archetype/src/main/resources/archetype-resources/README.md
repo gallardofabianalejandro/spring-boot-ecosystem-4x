@@ -138,6 +138,28 @@ Sin infraestructura nueva; las sagas se declaran como beans `SagaDefinition` y s
 - Ver el README de `saga-spring-boot-starter` (pivote, esperas con senal, sagas `FAILED`).
 
 #end
+#if( $apiCaps.contains(",jobs,") )
+${symbol_pound}${symbol_pound} Jobs
+
+Cola de trabajos de `jobs-spring-boot-starter` en PostgreSQL (tabla `jobs`, migracion `V6__create_jobs_table.sql`): reclama con
+`FOR UPDATE SKIP LOCKED` y lease, ejecuta el handler fuera de la transaccion, reintenta con backoff y retoma el trabajo de un
+worker que murio. Los tipos de trabajo se declaran como beans `JobHandler` y se encolan con `JobQueue.enqueue` (idempotente por
+tipo + `dedupeKey`).
+
+- El handler debe ser idempotente: usa `JobContext.idempotencyKey()` hacia terceros. El `lease` debe superar su duracion maxima.
+- Propiedades `app.infra.jobs.*`; los `FAILED` se listan con `JobQueue.stuck()` y se reencolan con `retry(id)`. No se combina con `module-schemas`.
+#end
+#if( $apiCaps.contains(",webhook,") )
+${symbol_pound}${symbol_pound} Webhook
+
+Recepcion de webhooks de `webhook-spring-boot-starter`: `POST /webhooks/{proveedor}` con HMAC-SHA256 sobre los bytes crudos, tolerancia de
+reloj contra replays y guardado idempotente (proveedor + id de evento, tabla `webhook_events`, migracion `V7__create_webhook_tables.sql`)
+antes de responder 200.
+
+- Sin proveedores en `app.infra.webhook.providers` no se expone ningun endpoint; el secreto sale de Secret Manager.
+- Procesa desde `WebhookInbox.pending()` (por ejemplo desde un `JobHandler` si tambien elegiste `jobs`), no dentro de la peticion. No se combina con `module-schemas`.
+#end
+
 ${symbol_pound}${symbol_pound} Convenciones HTTP
 
 - **Cache-Control:** por defecto no se cachea. Solo los datos de referencia que toleran atraso (un catalogo) declaran

@@ -240,6 +240,19 @@ class Rules(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.select(self.cat, sel, "module-schemas")
 
+    def test_select_whenJobsOrWebhook_thenPullsCoreAndPersistence(self):
+        for cap in ("jobs", "webhook"):
+            sel, _ = r.select(self.cat, set(), cap)
+            self.assertTrue({cap, "core", "persistence"} <= sel, cap)
+
+    def test_select_whenJobsOrWebhookAndModuleSchemas_thenConflictsBothWays(self):
+        for cap in ("jobs", "webhook"):
+            sel, _ = r.select(self.cat, set(), "module-schemas")
+            with self.assertRaises(ValueError):
+                r.select(self.cat, sel, cap)
+            sel, _ = r.select(self.cat, set(), cap)
+            self.assertIn("module-schemas", r.conflicts_of(self.cat, sel))
+
     def test_describeMode_whenAvailable_thenListsEverySection(self):
         text = r.describe_mode(r.auth_modes(self.cat, "web-ui")[0])
         for title in ("Que se genera", "Que hay que configurar", "Que ofrece", "Limitaciones", "Cuando elegirlo"):
