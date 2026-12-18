@@ -62,6 +62,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Solo para SecurityExceptionHandler; si el consumidor no usa Spring Security, ese handler no se registra. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- NO optional: es solo la API (Tracer/Span), liviana y sin deps
              pesadas transitivas. El peso real (bridge-otel, exporter OTLP)
              vive en observability-spring-boot-starter. GlobalExceptionHandler

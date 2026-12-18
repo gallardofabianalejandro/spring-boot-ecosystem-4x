@@ -42,6 +42,18 @@ public class ErrorHandlingAutoConfiguration {
         return new ProblemFactory(properties);
     }
 
+    /** Solo con Spring Security en el classpath: AccessDenied/Authentication dentro del controller responden 403/401. */
+    @org.springframework.context.annotation.Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "org.springframework.security.access.AccessDeniedException")
+    static class SecurityErrorsConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(com.nacionservicios.emv.errorhandling.web.SecurityExceptionHandler.class)
+        com.nacionservicios.emv.errorhandling.web.SecurityExceptionHandler securityExceptionHandler(ProblemFactory problems) {
+            return new com.nacionservicios.emv.errorhandling.web.SecurityExceptionHandler(problems);
+        }
+    }
+
     @Bean
     @ConditionalOnMissingBean(ApiV1ExceptionHandler.class)
     public ApiV1ExceptionHandler apiV1ExceptionHandler(ProblemFactory problems) {

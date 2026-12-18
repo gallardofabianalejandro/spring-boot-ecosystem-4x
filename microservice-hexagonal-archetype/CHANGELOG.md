@@ -8,6 +8,9 @@
 ## [Unreleased]
 
 ### Added
+- Se restaura `CacheIsolationIntegrationTest` (capacidad `redis`): era intermitente por las escrituras en segundo plano de Spring Data Redis 4.x, resuelto en el starter con `immediate-writes`.
+
+### Added
 - Capacidad `graphql`: `graphql-spring-boot-starter` + `spring-boot-starter-graphql`, `application.yml` con `spring.graphql.*` y
   `app.infra.graphql.*` (introspeccion y GraphiQL apagados en `production`), `api/graphql` con `package-info` y un
   `schema.graphqls` minimo. Con `includeSample=true`: `SampleItemGraphQlController` (consultas `sampleItems` y `sampleItem`,

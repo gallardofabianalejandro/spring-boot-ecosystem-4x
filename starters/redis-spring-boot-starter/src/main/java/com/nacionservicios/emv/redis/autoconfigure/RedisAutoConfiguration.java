@@ -37,7 +37,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  */
 @AutoConfiguration(
         before = CoreAutoConfiguration.class,
-        afterName = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration"
+        afterName = "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration"
 )
 @EnableConfigurationProperties(RedisPlatformProperties.class)
 @ConditionalOnClass(RedisConnectionFactory.class)
@@ -76,6 +76,17 @@ public class RedisAutoConfiguration {
         };
     }
 
+    /**
+     * Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano, un put/evict puede volver antes de
+     * aplicarse y la lectura siguiente ve el valor viejo. Se desactiva con app.infra.redis.cache.immediate-writes=false.
+     */
+    @Bean
+    @ConditionalOnClass(RedisCacheManagerBuilderCustomizer.class)
+    @ConditionalOnProperty(prefix = "app.infra.redis.cache", name = "immediate-writes", matchIfMissing = true)
+    public RedisCacheManagerBuilderCustomizer immediateWritesCustomizer(ObjectProvider<RedisConnectionFactory> factory) {
+        return builder -> factory.ifAvailable(f -> builder.cacheWriter(RedisCacheWriter.create(f, c -> c.immediateWrites(true))));
+    }
+
     /** Cache hibrida (opt-in): envuelve el RedisCacheManager de Boot con un L1 Caffeine. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass({Caffeine.class, RedisCacheManager.class})
@@ -88,12 +99,6 @@ public class RedisAutoConfiguration {
             var container = new RedisMessageListenerContainer();
             container.setConnectionFactory(factory);
             return container;
-        }
-
-        /** Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano y un evict podria no estar aplicado al invalidar. */
-        @Bean
-        RedisCacheManagerBuilderCustomizer hybridImmediateWritesCustomizer(RedisConnectionFactory factory) {
-            return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
         }
 
         @Bean

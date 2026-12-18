@@ -111,6 +111,7 @@ app:
 
 | Property | Tipo | Default | Descripcion |
 |---|---|---|---|
+| `app.infra.redis.cache.immediate-writes` | boolean | `true` | Escrituras de cache inmediatas (Spring Data Redis 4.x escribe en segundo plano por defecto y un `evict` podria no verse en la lectura siguiente) |
 | `app.infra.redis.cache.hybrid.enabled` | boolean | `false` | Activa la cache hibrida; requiere Caffeine en el classpath |
 | `app.infra.redis.cache.hybrid.local-ttl` | Duration | `PT30S` | Vida de una entrada en L1 |
 | `app.infra.redis.cache.hybrid.local-max-size` | long | `1000` | Maximo de entradas de L1 por cache |

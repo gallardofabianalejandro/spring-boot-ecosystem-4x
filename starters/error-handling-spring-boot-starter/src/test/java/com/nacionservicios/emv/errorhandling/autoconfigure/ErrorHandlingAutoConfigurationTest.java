@@ -26,6 +26,21 @@ class ErrorHandlingAutoConfigurationTest {
     }
 
     @Test
+    void whenSpringSecurityPresent_thenRegistersSecurityExceptionHandler() {
+        contextRunner.run(context -> assertThat(context)
+                .hasSingleBean(com.nacionservicios.emv.errorhandling.web.SecurityExceptionHandler.class));
+    }
+
+    @Test
+    void whenSpringSecurityAbsent_thenNoSecurityExceptionHandler() {
+        contextRunner
+                .withClassLoader(new org.springframework.boot.test.context.FilteredClassLoader(
+                        org.springframework.security.access.AccessDeniedException.class))
+                .run(context -> assertThat(context)
+                        .doesNotHaveBean(com.nacionservicios.emv.errorhandling.web.SecurityExceptionHandler.class));
+    }
+
+    @Test
     void whenDisabledByProperty_thenNoBean() {
         contextRunner
                 .withPropertyValues("app.infra.errors.enabled=false")
