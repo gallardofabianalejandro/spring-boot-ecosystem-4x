@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.20.0] - 2026-12-17
+
+### Changed
+
+- Ajustes del release junto a outbox y redis (#81).
+
 ## [2.16.0] - 2026-12-13
 
 ### Added

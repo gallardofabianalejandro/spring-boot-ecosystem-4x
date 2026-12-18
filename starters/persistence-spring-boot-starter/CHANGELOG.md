@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.19.0] - 2026-12-16
+
+### Added
+
+- `InboxExecutor`: Inbox transaccional (la marca y el efecto en una misma transaccion; el ACK va despues del commit) (#80).
+
+## [2.18.0] - 2026-12-14
+
+### Added
+
+- Soporte de `@Idempotent` en controladores MVC con el header `Idempotency-Key` (#79).
+
 ## [2.16.0] - 2026-12-13
 
 ### Added
