@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.25.0] - 2026-12-18
+
+### Novedades
+- redis: cache hibrida opt-in con L1 Caffeine e invalidacion por pub/sub (#87)
+
+### Correcciones
+- redis,errors: escrituras de cache inmediatas y 403/401 de seguridad (#89)
+- archetype: quitar CacheIsolationIntegrationTest, flaky y sin valor propio (#88)
+
 ## [2.24.0] - 2026-12-18
 
 ### Novedades
