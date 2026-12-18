@@ -16,12 +16,28 @@ public class SagaRunner implements SmartLifecycle {
 
     private final SagaOrchestrator orchestrator;
     private final Duration pollInterval;
+    private final Duration retention;
+    private final Duration purgeInterval;
+    private final int purgeBatchSize;
     private ScheduledExecutorService executor;
     private volatile boolean running;
 
+    public SagaRunner(SagaOrchestrator orchestrator, SagaProperties props) {
+        this(orchestrator, props.pollInterval(), props.retention(), props.purgeInterval(), props.purgeBatchSize());
+    }
+
+    /** Sin limpieza de sagas terminadas. */
     public SagaRunner(SagaOrchestrator orchestrator, Duration pollInterval) {
+        this(orchestrator, pollInterval, Duration.ZERO, Duration.ofHours(1), 0);
+    }
+
+    private SagaRunner(SagaOrchestrator orchestrator, Duration pollInterval, Duration retention, Duration purgeInterval,
+                       int purgeBatchSize) {
         this.orchestrator = orchestrator;
         this.pollInterval = pollInterval;
+        this.retention = retention;
+        this.purgeInterval = purgeInterval;
+        this.purgeBatchSize = purgeBatchSize;
     }
 
     @Override
@@ -31,6 +47,9 @@ public class SagaRunner implements SmartLifecycle {
         }
         executor = Executors.newSingleThreadScheduledExecutor(r -> Thread.ofPlatform().name("saga-runner").daemon(true).unstarted(r));
         executor.scheduleWithFixedDelay(this::tick, 0, pollInterval.toMillis(), TimeUnit.MILLISECONDS);
+        if (!retention.isZero() && !retention.isNegative() && purgeBatchSize > 0) {
+            executor.scheduleWithFixedDelay(this::purge, purgeInterval.toMillis(), purgeInterval.toMillis(), TimeUnit.MILLISECONDS);
+        }
         running = true;
     }
 
@@ -41,6 +60,17 @@ public class SagaRunner implements SmartLifecycle {
             }
         } catch (RuntimeException e) {
             log.warn("Saga: fallo el ciclo del runner, se reintenta", e);
+        }
+    }
+
+    private void purge() {
+        try {
+            int deleted = orchestrator.purge(retention, purgeBatchSize);
+            if (deleted > 0) {
+                log.info("Saga: se borraron {} sagas terminadas con mas de {} de antiguedad", deleted, retention);
+            }
+        } catch (RuntimeException e) {
+            log.warn("Saga: fallo la limpieza de sagas terminadas, se reintenta", e);
         }
     }
 

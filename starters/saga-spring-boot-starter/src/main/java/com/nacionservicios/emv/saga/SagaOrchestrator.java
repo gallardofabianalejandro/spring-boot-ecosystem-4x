@@ -44,9 +44,16 @@ public class SagaOrchestrator {
     private final SagaProperties props;
     private final Clock clock;
     private final Map<String, SagaDefinition<?>> definitions = new HashMap<>();
+    private final SagaObserver observer;
 
     public SagaOrchestrator(JdbcTemplate jdbc, TransactionTemplate tx, JsonMapper json, SagaProperties props, Clock clock,
                             List<SagaDefinition<?>> definitions) {
+        this(jdbc, tx, json, props, clock, definitions, SagaObserver.NOOP);
+    }
+
+    public SagaOrchestrator(JdbcTemplate jdbc, TransactionTemplate tx, JsonMapper json, SagaProperties props, Clock clock,
+                            List<SagaDefinition<?>> definitions, SagaObserver observer) {
+        this.observer = observer;
         this.jdbc = jdbc;
         this.tx = tx;
         this.json = json;
@@ -146,6 +153,65 @@ public class SagaOrchestrator {
         return n != null && n > 0;
     }
 
+    /**
+     * Cancela una saga que todavia puede deshacerse: la que espera (WAITING) o la que avanza y no tiene un paso en curso.
+     * Compensa en orden inverso (incluida la compensacion del paso de espera) y termina en COMPENSATED. Devuelve false si ya
+     * termino, si cruzo el pivote, si compensa o esta FAILED (para eso {@link #resume}) o si un trabajador la esta ejecutando.
+     */
+    @SuppressWarnings("unchecked")
+    public boolean cancel(UUID id) {
+        return Boolean.TRUE.equals(tx.execute(status -> {
+            var rows = jdbc.query("SELECT type, status, phase, step_index, locked_until FROM saga_instances WHERE id = ? FOR UPDATE",
+                    (rs, i) -> new Object[]{rs.getString("type"), rs.getString("status"), rs.getString("phase"),
+                            rs.getInt("step_index"), rs.getTimestamp("locked_until")}, id);
+            if (rows.isEmpty() || !FORWARD.equals(rows.get(0)[2])) {
+                return false;
+            }
+            Instant now = clock.instant();
+            String state = (String) rows.get(0)[1];
+            Timestamp lock = (Timestamp) rows.get(0)[4];
+            boolean waiting = SagaStatus.WAITING.name().equals(state);
+            boolean idle = SagaStatus.RUNNING.name().equals(state) && (lock == null || !lock.toInstant().isAfter(now));
+            var def = (SagaDefinition<Object>) definitions.get((String) rows.get(0)[0]);
+            int index = (Integer) rows.get(0)[3];
+            if (def == null || !(waiting || idle) || (def.pivotIndex() >= 0 && index > def.pivotIndex())) {
+                return false;
+            }
+            int first = previousCompensable(def, waiting ? index : index - 1);
+            jdbc.update("UPDATE saga_instances SET status = ?, phase = 'COMPENSATE', step_index = ?, attempts = 0, next_run_at = ?, "
+                            + "locked_until = NULL, deadline_at = NULL, last_error = 'Cancelada manualmente', version = version + 1, "
+                            + "updated_at = ? WHERE id = ?",
+                    (first < 0 ? SagaStatus.COMPENSATED : SagaStatus.COMPENSATING).name(), first < 0 ? index : first,
+                    ts(now), ts(now), id);
+            record(id, def.steps().get(index).name(), "CANCEL", "OK", null);
+            return true;
+        }));
+    }
+
+    /** Cantidad de sagas por estado (todos los estados, con 0 si no hay). */
+    public Map<SagaStatus, Long> countByStatus() {
+        Map<SagaStatus, Long> counts = new java.util.EnumMap<>(SagaStatus.class);
+        for (SagaStatus s : SagaStatus.values()) {
+            counts.put(s, 0L);
+        }
+        jdbc.query("SELECT status, COUNT(*) AS n FROM saga_instances GROUP BY status",
+                rs -> { counts.put(SagaStatus.valueOf(rs.getString("status")), rs.getLong("n")); });
+        return counts;
+    }
+
+    /**
+     * Borra, de a lo sumo {@code limit}, las sagas COMPLETED o COMPENSATED con mas de {@code olderThan} sin cambios, junto
+     * con su log. Las que estan en curso o FAILED nunca se borran. Devuelve cuantas borro.
+     */
+    public int purge(Duration olderThan, int limit) {
+        Instant cutoff = clock.instant().minus(olderThan);
+        Integer deleted = tx.execute(status -> jdbc.update("WITH doomed AS (SELECT id FROM saga_instances "
+                + "WHERE status IN ('COMPLETED','COMPENSATED') AND updated_at < ? ORDER BY updated_at LIMIT ? FOR UPDATE SKIP LOCKED), "
+                + "log AS (DELETE FROM saga_step_log WHERE saga_id IN (SELECT id FROM doomed)) "
+                + "DELETE FROM saga_instances WHERE id IN (SELECT id FROM doomed)", ts(cutoff), limit));
+        return deleted == null ? 0 : deleted;
+    }
+
     /** Retoma una saga FAILED (intervencion manual) desde el paso donde quedo. */
     public boolean resume(UUID id) {
         Instant now = clock.instant();
@@ -228,15 +294,19 @@ public class SagaOrchestrator {
         }
         Object data = read(def, c.data());
         Object result;
+        long started = System.nanoTime();
         try {
             result = step.action().apply(new SagaContext<>(c.id(), step.name(), data));
         } catch (SagaStepFailedException e) {
+            observe(c, step, "EXECUTE", "FAILED", started);
             failForward(def, c, "EXECUTE", e.getMessage());
             return;
         } catch (RuntimeException e) {
+            observe(c, step, "EXECUTE", "RETRY", started);
             transientForward(def, c, e);
             return;
         }
+        observe(c, step, "EXECUTE", "OK", started);
         String newData = write(result == null ? data : result);
         int nextIndex = c.stepIndex() + 1;
         Next next = nextIndex == def.steps().size()
@@ -276,9 +346,11 @@ public class SagaOrchestrator {
     private void compensate(SagaDefinition<Object> def, Claim c) {
         SagaStep<Object> step = def.steps().get(c.stepIndex());
         Instant now = clock.instant();
+        long started = System.nanoTime();
         try {
             step.compensation().accept(new SagaContext<>(c.id(), step.name(), read(def, c.data()), c.lastError()));
         } catch (RuntimeException e) {
+            observe(c, step, "COMPENSATE", c.attempts() + 1 >= props.maxAttempts() ? "FAILED" : "RETRY", started);
             int attempts = c.attempts() + 1;
             String error = describe(e);
             if (attempts >= props.maxAttempts()) {
@@ -290,11 +362,20 @@ public class SagaOrchestrator {
             }
             return;
         }
+        observe(c, step, "COMPENSATE", "OK", started);
         int following = previousCompensable(def, c.stepIndex() - 1);
         Next next = following < 0
                 ? new Next(SagaStatus.COMPENSATED, COMPENSATE, c.stepIndex(), c.data(), 0, now, null, c.lastError())
                 : new Next(SagaStatus.COMPENSATING, COMPENSATE, following, c.data(), 0, now, null, c.lastError());
         commit(c, next, step.name(), "COMPENSATE", "OK", null);
+    }
+
+    private void observe(Claim c, SagaStep<Object> step, String kind, String outcome, long startedNanos) {
+        try {
+            observer.step(c.type(), step.name(), kind, outcome, Duration.ofNanos(System.nanoTime() - startedNanos));
+        } catch (RuntimeException e) {
+            log.warn("Saga: el observador de metricas fallo", e);
+        }
     }
 
     private static int previousCompensable(SagaDefinition<?> def, int from) {

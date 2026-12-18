@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.saga;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.ObjectProvider;
@@ -10,6 +11,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -37,15 +39,29 @@ public class SagaAutoConfiguration {
     @ConditionalOnBean({JdbcTemplate.class, PlatformTransactionManager.class, JsonMapper.class})
     @ConditionalOnMissingBean
     SagaOrchestrator sagaOrchestrator(JdbcTemplate jdbc, PlatformTransactionManager txm, JsonMapper json,
-            SagaProperties props, Clock clock, ObjectProvider<SagaDefinition<?>> definitions) {
+            SagaProperties props, Clock clock, ObjectProvider<SagaDefinition<?>> definitions,
+            ObjectProvider<SagaObserver> observer) {
         return new SagaOrchestrator(jdbc, new TransactionTemplate(txm), json, props, clock,
-                definitions.orderedStream().toList());
+                definitions.orderedStream().toList(), observer.getIfAvailable(() -> SagaObserver.NOOP));
     }
 
     @Bean
     @ConditionalOnBean(SagaOrchestrator.class)
     @ConditionalOnMissingBean
     SagaRunner sagaRunner(SagaOrchestrator orchestrator, SagaProperties props) {
-        return new SagaRunner(orchestrator, props.pollInterval());
+        return new SagaRunner(orchestrator, props);
+    }
+
+    /** Timer por paso con Micrometer. Sin MeterRegistry no se registra nada. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(MeterRegistry.class)
+    static class MetricsConfiguration {
+
+        @Bean
+        @ConditionalOnBean(MeterRegistry.class)
+        @ConditionalOnMissingBean(SagaObserver.class)
+        SagaObserver sagaObserver(MeterRegistry registry) {
+            return new MicrometerSagaObserver(registry);
+        }
     }
 }
