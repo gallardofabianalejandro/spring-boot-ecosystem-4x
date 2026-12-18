@@ -238,6 +238,18 @@
             <artifactId>saga-spring-boot-starter</artifactId>
         </dependency>
 #end
+#if( $caps.contains(",jobs,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>jobs-spring-boot-starter</artifactId>
+        </dependency>
+#end
+#if( $caps.contains(",webhook,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>webhook-spring-boot-starter</artifactId>
+        </dependency>
+#end
 #if( $caps.contains(",kafka,") )
         <dependency>
             <groupId>com.nacionservicios.emv</groupId>

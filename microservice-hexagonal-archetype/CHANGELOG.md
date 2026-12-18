@@ -1,5 +1,10 @@
 # Changelog
 
+## [Sin publicar]
+
+### Added
+- Capacidades `jobs` y `webhook`: dependencia del starter, migraciones `V6__create_jobs_table.sql` y `V7__create_webhook_tables.sql`, propiedades en `application.yml` y seccion en el README generado. Reglas: requieren `persistence` y no se combinan con `module-schemas` (groovy, `conflictsWith` del catalogo y tests).
+
 ## [Unreleased]
 
 ### Added

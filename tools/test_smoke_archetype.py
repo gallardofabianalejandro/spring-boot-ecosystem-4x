@@ -151,5 +151,19 @@ class SagaMatrixTest(unittest.TestCase):
                       cases["core,errors,persistence,modules,module-schemas,saga"])
 
 
+class JobsWebhookMatrixTest(unittest.TestCase):
+    def test_matrix_whenJobsAndWebhook_thenGeneratedTogetherWithPersistence(self):
+        rows = {row[0]: row for row in sa.MATRIX}
+        _, caps, flags = rows["jobs-webhook-persistence"]
+        self.assertTrue({"persistence", "jobs", "webhook"} <= set(caps.split(",")))
+        self.assertEqual(("false",), flags)
+
+    def test_negativeCases_whenWithoutPersistenceOrWithModuleSchemas_thenGeneratesWithMessage(self):
+        cases = {caps: message for caps, message in sa.JOBS_WEBHOOK_NEGATIVES}
+        self.assertIn("jobs requiere persistence", cases["core,errors,jobs"])
+        self.assertIn("webhook requiere persistence", cases["core,errors,webhook"])
+        self.assertEqual(4, len(cases))
+
+
 if __name__ == "__main__":
     unittest.main()
