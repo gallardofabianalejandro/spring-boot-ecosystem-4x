@@ -91,6 +91,34 @@ class RedisAutoConfigurationTest {
                 });
     }
 
+    private Object cacheWriterAfterCustomizers(org.springframework.context.ApplicationContext context) {
+        var builder = org.springframework.data.redis.cache.RedisCacheManager.builder(
+                context.getBean(org.springframework.data.redis.connection.RedisConnectionFactory.class));
+        context.getBeansOfType(org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer.class)
+                .values().forEach(c -> c.customize(builder));
+        return org.springframework.test.util.ReflectionTestUtils.getField(builder, "cacheWriter");
+    }
+
+    @Test
+    void redisCache_whenDefaults_thenWritesAreImmediate() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .run(context -> {
+                    var writer = cacheWriterAfterCustomizers(context);
+                    assertThat(org.springframework.test.util.ReflectionTestUtils.getField(writer, "asynchronousWrites"))
+                            .isEqualTo(false);
+                });
+    }
+
+    @Test
+    void redisCache_whenImmediateWritesDisabled_thenBootDefaultWriterIsKept() {
+        contextRunner
+                .withUserConfiguration(StringRedisTemplateConfig.class, RedisCacheManagerConfig.class)
+                .withPropertyValues("app.infra.redis.cache.immediate-writes=false")
+                .run(context -> assertThat(org.springframework.test.util.ReflectionTestUtils
+                        .getField(cacheWriterAfterCustomizers(context), "asynchronousWrites")).isEqualTo(true));
+    }
+
     @Test
     void hybridCache_whenEnabled_thenRedisWritesAreImmediate() {
         contextRunner

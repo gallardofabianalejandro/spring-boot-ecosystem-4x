@@ -7,6 +7,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 ### Added
 - Cache hibrida opt-in (`app.infra.redis.cache.hybrid.enabled=true`): `HybridCacheManager` envuelve el `RedisCacheManager` de Boot con un L1 Caffeine por instancia (`local-ttl`, `local-max-size`); `evict` y `clear` se propagan a las otras instancias por un canal pub/sub de Redis (`channel`). Caffeine es dependencia opcional del starter. Con la cache hibrida las escrituras de Redis son inmediatas (`immediateWrites`).
 
+### Changed
+- Las escrituras de la cache Redis son inmediatas por defecto (`app.infra.redis.cache.immediate-writes=true`). Spring Data Redis 4.x escribe en segundo plano: un `put` o `evict` podia volver antes de aplicarse y la lectura siguiente veia el valor viejo (un `@CacheEvict` no se notaba). `immediate-writes=false` vuelve al comportamiento de Boot.
+
 ## [2.0.0] - 2026-09-06
 
 ### Added

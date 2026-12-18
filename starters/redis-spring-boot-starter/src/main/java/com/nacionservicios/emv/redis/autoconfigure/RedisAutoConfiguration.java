@@ -17,6 +17,7 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -76,6 +77,18 @@ public class RedisAutoConfiguration {
         };
     }
 
+    /**
+     * Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano, un put/evict puede volver antes de
+     * aplicarse y la lectura siguiente ve el valor viejo. Se desactiva con app.infra.redis.cache.immediate-writes=false.
+     */
+    @Bean
+    @ConditionalOnClass(RedisCacheManagerBuilderCustomizer.class)
+    @ConditionalOnBean(RedisConnectionFactory.class)
+    @ConditionalOnProperty(prefix = "app.infra.redis.cache", name = "immediate-writes", matchIfMissing = true)
+    public RedisCacheManagerBuilderCustomizer immediateWritesCustomizer(RedisConnectionFactory factory) {
+        return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
+    }
+
     /** Cache hibrida (opt-in): envuelve el RedisCacheManager de Boot con un L1 Caffeine. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass({Caffeine.class, RedisCacheManager.class})
@@ -88,12 +101,6 @@ public class RedisAutoConfiguration {
             var container = new RedisMessageListenerContainer();
             container.setConnectionFactory(factory);
             return container;
-        }
-
-        /** Escrituras inmediatas: por defecto Spring Data Redis escribe en segundo plano y un evict podria no estar aplicado al invalidar. */
-        @Bean
-        RedisCacheManagerBuilderCustomizer hybridImmediateWritesCustomizer(RedisConnectionFactory factory) {
-            return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
         }
 
         @Bean
