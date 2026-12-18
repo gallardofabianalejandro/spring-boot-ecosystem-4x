@@ -17,7 +17,6 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -38,7 +37,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  */
 @AutoConfiguration(
         before = CoreAutoConfiguration.class,
-        afterName = "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration"
+        afterName = "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration"
 )
 @EnableConfigurationProperties(RedisPlatformProperties.class)
 @ConditionalOnClass(RedisConnectionFactory.class)
@@ -83,10 +82,9 @@ public class RedisAutoConfiguration {
      */
     @Bean
     @ConditionalOnClass(RedisCacheManagerBuilderCustomizer.class)
-    @ConditionalOnBean(RedisConnectionFactory.class)
     @ConditionalOnProperty(prefix = "app.infra.redis.cache", name = "immediate-writes", matchIfMissing = true)
-    public RedisCacheManagerBuilderCustomizer immediateWritesCustomizer(RedisConnectionFactory factory) {
-        return builder -> builder.cacheWriter(RedisCacheWriter.create(factory, c -> c.immediateWrites(true)));
+    public RedisCacheManagerBuilderCustomizer immediateWritesCustomizer(ObjectProvider<RedisConnectionFactory> factory) {
+        return builder -> factory.ifAvailable(f -> builder.cacheWriter(RedisCacheWriter.create(f, c -> c.immediateWrites(true))));
     }
 
     /** Cache hibrida (opt-in): envuelve el RedisCacheManager de Boot con un L1 Caffeine. */

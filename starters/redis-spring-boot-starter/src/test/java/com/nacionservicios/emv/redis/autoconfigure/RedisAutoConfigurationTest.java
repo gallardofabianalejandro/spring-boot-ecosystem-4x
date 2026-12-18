@@ -54,8 +54,7 @@ class RedisAutoConfigurationTest {
         contextRunner
                 .withUserConfiguration(StringRedisTemplateConfig.class)
                 .withPropertyValues("app.infra.redis.cache.ttl.profile=PT1M")
-                .run(context -> assertThat(context).hasSingleBean(
-                        org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer.class));
+                .run(context -> assertThat(context).hasBean("perCacheTtlCustomizer"));
     }
 
     @Test

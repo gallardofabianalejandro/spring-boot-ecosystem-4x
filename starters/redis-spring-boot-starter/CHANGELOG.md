@@ -7,6 +7,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 ### Added
 - Cache hibrida opt-in (`app.infra.redis.cache.hybrid.enabled=true`): `HybridCacheManager` envuelve el `RedisCacheManager` de Boot con un L1 Caffeine por instancia (`local-ttl`, `local-max-size`); `evict` y `clear` se propagan a las otras instancias por un canal pub/sub de Redis (`channel`). Caffeine es dependencia opcional del starter. Con la cache hibrida las escrituras de Redis son inmediatas (`immediateWrites`).
 
+### Fixed
+- `RedisAutoConfiguration` declaraba `afterName` con el nombre de clase de Boot 3 (`org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration`), que en Boot 4 ya no existe: el orden no estaba garantizado. Ahora apunta a `org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration` (con test).
+
 ### Changed
 - Las escrituras de la cache Redis son inmediatas por defecto (`app.infra.redis.cache.immediate-writes=true`). Spring Data Redis 4.x escribe en segundo plano: un `put` o `evict` podia volver antes de aplicarse y la lectura siguiente veia el valor viejo (un `@CacheEvict` no se notaba). `immediate-writes=false` vuelve al comportamiento de Boot.
 
