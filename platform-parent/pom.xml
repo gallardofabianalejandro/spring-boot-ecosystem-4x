@@ -83,7 +83,7 @@
         <!-- NullAway/Error Prone: solo el archetype los usa, en modo onlyNullMarked (ver .mvn/jvm.config del servicio). -->
         <!-- Appender de logback de OpenTelemetry: la linea 2.34.x usa el SDK 1.68.x que trae Spring Boot 4.2 -->
         <opentelemetry-instrumentation.version>2.34.0-alpha</opentelemetry-instrumentation.version>
-        <errorprone.version>2.53.0</errorprone.version>
+        <errorprone.version>2.54.0</errorprone.version>
         <nullaway.version>0.14.4</nullaway.version>
         <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
 
