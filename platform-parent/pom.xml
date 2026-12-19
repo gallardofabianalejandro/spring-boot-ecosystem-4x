@@ -69,7 +69,7 @@
         <maven-archetype-plugin.version>3.4.1</maven-archetype-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
-        <git-commit-id-maven-plugin.version>10.0.2</git-commit-id-maven-plugin.version>
+        <git-commit-id-maven-plugin.version>10.1.0</git-commit-id-maven-plugin.version>
 
         <!-- Librerías de calidad/diagnóstico de los servicios generados -->
         <!-- Debe ser >= el gencode de opentelemetry-proto (4.34.0); libraries-bom de Google fija 4.33.2 y rompe OTLP -->
