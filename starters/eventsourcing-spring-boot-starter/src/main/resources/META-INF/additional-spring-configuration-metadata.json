@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "app.infra.eventsourcing.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "Activa el almacen de eventos (requiere JdbcTemplate y la tabla de db/eventsourcing/event_store.sql)."
+    }
+  ]
+}

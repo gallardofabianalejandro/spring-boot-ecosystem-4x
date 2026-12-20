@@ -82,7 +82,7 @@ jobs:
         run: python3 tools/smoke_archetype.py --skip-install --capabilities core,errors,observability,openapi,testing,persistence,saga
 
       - name: Jobs y webhook, persistencia sin ejemplo
-        run: python3 tools/smoke_archetype.py --skip-install --include-sample false --capabilities core,errors,observability,openapi,testing,persistence,jobs,webhook
+        run: python3 tools/smoke_archetype.py --skip-install --include-sample false --capabilities core,errors,observability,openapi,testing,persistence,jobs,webhook,eventsourcing
 
       - name: Saga con outbox y Kafka, sin ejemplo
         run: python3 tools/smoke_archetype.py --skip-install --include-sample false --capabilities core,errors,observability,openapi,testing,persistence,outbox,kafka,saga

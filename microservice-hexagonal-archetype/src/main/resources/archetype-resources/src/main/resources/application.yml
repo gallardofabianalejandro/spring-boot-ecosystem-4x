@@ -283,6 +283,10 @@ app:
       initial-backoff: 1s
       max-backoff: 1m
 #end
+#if( $caps.contains(",eventsourcing,") )
+    eventsourcing:
+      enabled: true
+#end
 #if( $caps.contains(",webhook,") )
     webhook:
       enabled: true

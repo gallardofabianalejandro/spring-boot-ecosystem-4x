@@ -244,6 +244,12 @@
             <artifactId>jobs-spring-boot-starter</artifactId>
         </dependency>
 #end
+#if( $caps.contains(",eventsourcing,") )
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>eventsourcing-spring-boot-starter</artifactId>
+        </dependency>
+#end
 #if( $caps.contains(",webhook,") )
         <dependency>
             <groupId>com.nacionservicios.emv</groupId>

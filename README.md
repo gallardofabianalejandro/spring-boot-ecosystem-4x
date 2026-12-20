@@ -51,7 +51,7 @@ Ecosistema de starters y archetype para microservicios Spring Boot 4.2 / Java 25
 
 - `docs/PUBLICAR_Y_CONSUMIR.md` — cómo se publica el ecosistema en GitHub Packages y cómo lo consumen los servicios.
 - `docs/specs/SDD-001-devex-layer.md` y `SDD-002-web-ui-mail-render.md` — qué genera el archetype y cómo se verificó.
-- Recetas en `docs/guia/`: `SERVICIO_CON_EVENTOS.md`, `RECETA_BFF_COMPOSICION_DE_LECTURAS.md` (lecturas sin N+1, hilos virtuales, falla parcial), `RECETA_READ_MODEL_POR_EVENTOS.md` (Inbox + `ReadModelRepository`) y `RECETA_PUBSUB_RABBITMQ.md` (fanout, cola por suscriptor, cola de muertos).
+- Recetas en `docs/guia/`: `SERVICIO_CON_EVENTOS.md`, `RECETA_CQRS_EVENT_SOURCING.md`, `RECETA_BFF_COMPOSICION_DE_LECTURAS.md` (lecturas sin N+1, hilos virtuales, falla parcial), `RECETA_READ_MODEL_POR_EVENTOS.md` (Inbox + `ReadModelRepository`) y `RECETA_PUBSUB_RABBITMQ.md` (fanout, cola por suscriptor, cola de muertos).
 - `docs/STARTER_CONTRACT.md` — contrato para construir un starter nuevo.
 - `catalog.json` — fuente de verdad de capacidades, dependencias compañeras y compose.
 - `docs/adr/` — decisiones de arquitectura.

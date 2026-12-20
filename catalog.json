@@ -324,6 +324,33 @@
       ]
     },
     {
+      "id": "eventsourcing",
+      "starter": "com.nacionservicios.emv:eventsourcing-spring-boot-starter",
+      "status": "available",
+      "category": "persistencia",
+      "provides": ["event-store","optimistic-append"],
+      "propertyPrefix": "app.infra.eventsourcing",
+      "requiredConfig": [
+        "spring.datasource.url"
+      ],
+      "requires": [
+        "core",
+        "persistence"
+      ],
+      "conflictsWith": [
+        "module-schemas"
+      ],
+      "testcontainer": "postgres:16-alpine",
+      "docs": "starters/eventsourcing-spring-boot-starter/README.md",
+      "companions": [
+        "org.springframework.boot:spring-boot-starter-jdbc",
+        "org.postgresql:postgresql (runtime)"
+      ],
+      "advisories": [
+        "Solo si el historial es el dato; declarar un bean EventType versionado por evento; ConcurrentAppendException se resuelve releyendo; para CQRS combinar con outbox y un read model"
+      ]
+    },
+    {
       "id": "webhook",
       "starter": "com.nacionservicios.emv:webhook-spring-boot-starter",
       "status": "available",

@@ -165,5 +165,18 @@ class JobsWebhookMatrixTest(unittest.TestCase):
         self.assertEqual(4, len(cases))
 
 
+class EventSourcingMatrixTest(unittest.TestCase):
+    def test_matrix_whenEventSourcing_thenGeneratedWithOutboxAndKafka(self):
+        _, caps, flags = {row[0]: row for row in sa.MATRIX}["eventsourcing-outbox-kafka"]
+        self.assertTrue({"persistence", "outbox", "kafka", "eventsourcing"} <= set(caps.split(",")))
+        self.assertEqual(("false",), flags)
+
+    def test_negativeCases_whenWithoutPersistenceOrWithModuleSchemas_thenGeneratesWithMessage(self):
+        cases = dict(sa.EVENTSOURCING_NEGATIVES)
+        self.assertIn("eventsourcing requiere persistence", cases["core,errors,eventsourcing"])
+        self.assertIn("eventsourcing no se combina con module-schemas",
+                      cases["core,errors,persistence,modules,module-schemas,eventsourcing"])
+
+
 if __name__ == "__main__":
     unittest.main()
