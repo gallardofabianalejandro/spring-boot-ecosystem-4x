@@ -149,6 +149,16 @@ tipo + `dedupeKey`).
 - El handler debe ser idempotente: usa `JobContext.idempotencyKey()` hacia terceros. El `lease` debe superar su duracion maxima.
 - Propiedades `app.infra.jobs.*`; los `FAILED` se listan con `JobQueue.stuck()` y se reencolan con `retry(id)`. No se combina con `module-schemas`.
 #end
+#if( $apiCaps.contains(",eventsourcing,") )
+${symbol_pound}${symbol_pound} Event Sourcing
+
+Almacen de eventos de `eventsourcing-spring-boot-starter` en PostgreSQL (tabla `event_store`, migracion `V8__create_event_store.sql`):
+`rehydrate` reconstruye el estado y `append` exige la version leida.
+
+- Declara un bean `EventType` versionado por evento (`order.placed.v1`). Un evento guardado no se edita.
+- `ConcurrentAppendException`: releer y decidir de nuevo, o responder 409.
+- CQRS: los comandos escriben eventos; las consultas leen una proyeccion aparte. No se combina con `module-schemas`.
+#end
 #if( $apiCaps.contains(",webhook,") )
 ${symbol_pound}${symbol_pound} Webhook
 

@@ -562,8 +562,8 @@ if (!caps.contains(",saga,") || !withSample) {
     ].each { rel -> removePath(dir.resolve(rel).toFile()) }
 }
 
-// jobs y webhook guardan su estado en la base del servicio (tablas sin esquema propio), como la saga.
-["jobs", "webhook"].each { cap ->
+// jobs, webhook y eventsourcing guardan su estado en la base del servicio (tablas sin esquema propio), como la saga.
+["jobs", "webhook", "eventsourcing"].each { cap ->
     if (caps.contains(",${cap},")) {
         if (!caps.contains(",persistence,")) {
             throw new IllegalStateException("${cap} requiere persistence: su estado vive en la base del servicio")
@@ -575,6 +575,9 @@ if (!caps.contains(",saga,") || !withSample) {
 }
 if (!caps.contains(",jobs,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V6__create_jobs_table.sql").toFile())
+}
+if (!caps.contains(",eventsourcing,")) {
+    removePath(dir.resolve("src/main/resources/db/migration/V8__create_event_store.sql").toFile())
 }
 if (!caps.contains(",webhook,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V7__create_webhook_tables.sql").toFile())

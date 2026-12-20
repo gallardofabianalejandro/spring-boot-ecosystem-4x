@@ -57,6 +57,9 @@ MATRIX = [
     ("saga-outbox-kafka", "core,errors,observability,openapi,testing,persistence,outbox,kafka,saga", ("false",)),
     # jobs y webhook: dependencia, migracion y propiedades (sin ejemplo).
     ("jobs-webhook-persistence", "core,errors,observability,openapi,testing,persistence,jobs,webhook", ("false",)),
+    # Event sourcing: dependencia, migracion y propiedades (sin ejemplo), solo y con outbox para CQRS.
+    ("eventsourcing-outbox-kafka", "core,errors,observability,openapi,testing,persistence,outbox,kafka,eventsourcing",
+     ("false",)),
     # La combinacion del lab eShop: todo junto.
     ("lab-eshop", "core,errors,observability,openapi,security,jwt,persistence,testing,jwt-auth,spa,redis,modules,"
      "module-schemas,new-entity-tool,scale-local", ("true", "false")),
@@ -69,6 +72,10 @@ API_STYLE_NEGATIVES = [
 SAGA_NEGATIVES = [
     ("core,errors,saga", "saga requiere persistence"),
     ("core,errors,persistence,modules,module-schemas,saga", "saga no se combina con module-schemas"),
+]
+EVENTSOURCING_NEGATIVES = [
+    ("core,errors,eventsourcing", "eventsourcing requiere persistence"),
+    ("core,errors,persistence,modules,module-schemas,eventsourcing", "eventsourcing no se combina con module-schemas"),
 ]
 JOBS_WEBHOOK_NEGATIVES = [
     ("core,errors,jobs", "jobs requiere persistence"),
@@ -275,6 +282,11 @@ def check_negative(mvn, repo_local, workdir):
             ok = False
     for index, (caps, expected) in enumerate(SAGA_NEGATIVES):
         code, out = _capture(generate_cmd(mvn, repo_local, f"neg-saga-{index}", caps), workdir)
+        if code == 0 or expected not in out:
+            print(f"ERROR: {caps} deberia fallar con '{expected}'", file=sys.stderr)
+            ok = False
+    for index, (caps, expected) in enumerate(EVENTSOURCING_NEGATIVES):
+        code, out = _capture(generate_cmd(mvn, repo_local, f"neg-es-{index}", caps), workdir)
         if code == 0 or expected not in out:
             print(f"ERROR: {caps} deberia fallar con '{expected}'", file=sys.stderr)
             ok = False

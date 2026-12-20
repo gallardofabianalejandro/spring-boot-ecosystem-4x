@@ -245,6 +245,12 @@ class Rules(unittest.TestCase):
             sel, _ = r.select(self.cat, set(), cap)
             self.assertTrue({cap, "core", "persistence"} <= sel, cap)
 
+    def test_select_whenEventSourcing_thenPullsCoreAndPersistenceAndRejectsModuleSchemas(self):
+        sel, _ = r.select(self.cat, set(), "eventsourcing")
+        self.assertTrue({"eventsourcing", "core", "persistence"} <= sel)
+        with self.assertRaises(ValueError):
+            r.select(self.cat, sel, "module-schemas")
+
     def test_select_whenJobsOrWebhookAndModuleSchemas_thenConflictsBothWays(self):
         for cap in ("jobs", "webhook"):
             sel, _ = r.select(self.cat, set(), "module-schemas")

@@ -117,6 +117,8 @@ por tanda; varias tandas si hace falta):
 
 **Tanda 3 — Estado, mensajería, seguridad:**
 - Redis: ¿cache / lock distribuido / idempotencia / ninguno?
+- ¿El historial de cambios **es** el dato (auditoría, saber cómo se llegó a un estado)? Si sí: `eventsourcing`. Para un CRUD, no.
+  CQRS no es una capacidad: si las consultas necesitan otra forma que los comandos, proyección aparte (outbox + read model).
 - Mensajería: Kafka / RabbitMQ (capacidad `rabbitmq`, alias de `jms`) / JMS IBM MQ / Pub/Sub / ninguna. Si hay:
   ¿consume, produce o ambos? ¿necesita DLQ?
 - Seguridad: API-Key / OAuth2 resource server + JWT / ninguna (para una
