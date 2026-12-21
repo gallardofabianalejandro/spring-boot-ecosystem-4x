@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.saga;
 
+import com.nacionservicios.emv.core.retry.Backoff;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -34,6 +35,18 @@ public class SagaOrchestrator {
                          long version, String lastError) {
     }
 
+    private record Row(String type, SagaStatus status, String phase, int stepIndex, String data, Instant lockedUntil,
+                       int attempts) {
+        boolean leasedAt(Instant now) {
+            return lockedUntil != null && lockedUntil.isAfter(now);
+        }
+
+        /** Ya se intento el paso actual: hubo un fallo transitorio o un trabajador cayo con el lease tomado. */
+        boolean attempted() {
+            return attempts > 0 || lockedUntil != null;
+        }
+    }
+
     private record Next(SagaStatus status, String phase, int stepIndex, String data, int attempts, Instant nextRunAt,
                         Instant deadlineAt, String lastError) {
     }
@@ -45,6 +58,7 @@ public class SagaOrchestrator {
     private final Clock clock;
     private final Map<String, SagaDefinition<?>> definitions = new HashMap<>();
     private final SagaObserver observer;
+    private final Backoff backoff;
 
     public SagaOrchestrator(JdbcTemplate jdbc, TransactionTemplate tx, JsonMapper json, SagaProperties props, Clock clock,
                             List<SagaDefinition<?>> definitions) {
@@ -58,6 +72,7 @@ public class SagaOrchestrator {
         this.tx = tx;
         this.json = json;
         this.props = props;
+        this.backoff = new Backoff(props.maxAttempts(), props.initialBackoff(), props.maxBackoff());
         this.clock = clock;
         definitions.forEach(d -> this.definitions.put(d.type(), d));
     }
@@ -101,22 +116,19 @@ public class SagaOrchestrator {
     @SuppressWarnings("unchecked")
     public <D> boolean signal(UUID id, String stepName, UnaryOperator<D> update) {
         return Boolean.TRUE.equals(tx.execute(status -> {
-            var rows = jdbc.query("SELECT type, status, step_index, data, phase FROM saga_instances WHERE id = ? FOR UPDATE",
-                    (rs, i) -> new Object[]{rs.getString("type"), rs.getString("status"), rs.getInt("step_index"),
-                            rs.getString("data"), rs.getString("phase")}, id);
-            String state = rows.isEmpty() ? null : (String) rows.get(0)[1];
-            if (!SagaStatus.WAITING.name().equals(state) && !SagaStatus.RUNNING.name().equals(state)) {
+            Row row = lock(id);
+            if (row == null || !(row.status() == SagaStatus.WAITING || row.status() == SagaStatus.RUNNING)) {
                 return false;
             }
-            var def = (SagaDefinition<D>) definitions.get((String) rows.get(0)[0]);
-            int index = (Integer) rows.get(0)[2];
+            var def = (SagaDefinition<D>) definitions.get(row.type());
             if (def == null) {
                 return false;
             }
+            int index = row.stepIndex();
             if (!def.steps().get(index).name().equals(stepName)) {
-                return earlySignal(def, id, index, (String) rows.get(0)[4], stepName, (String) rows.get(0)[3], update);
+                return earlySignal(def, id, index, row.phase(), stepName, row.data(), update);
             }
-            D next = update.apply(read(def, (String) rows.get(0)[3]));
+            D next = update.apply(read(def, row.data()));
             Instant now = clock.instant();
             boolean last = index + 1 == def.steps().size();
             jdbc.update("UPDATE saga_instances SET status = ?, step_index = ?, data = ?, attempts = 0, next_run_at = ?, "
@@ -161,24 +173,19 @@ public class SagaOrchestrator {
     @SuppressWarnings("unchecked")
     public boolean cancel(UUID id) {
         return Boolean.TRUE.equals(tx.execute(status -> {
-            var rows = jdbc.query("SELECT type, status, phase, step_index, locked_until, attempts FROM saga_instances WHERE id = ? FOR UPDATE",
-                    (rs, i) -> new Object[]{rs.getString("type"), rs.getString("status"), rs.getString("phase"),
-                            rs.getInt("step_index"), rs.getTimestamp("locked_until"), rs.getInt("attempts")}, id);
-            if (rows.isEmpty() || !FORWARD.equals(rows.get(0)[2])) {
+            Row row = lock(id);
+            if (row == null || !FORWARD.equals(row.phase())) {
                 return false;
             }
             Instant now = clock.instant();
-            String state = (String) rows.get(0)[1];
-            Timestamp lock = (Timestamp) rows.get(0)[4];
-            boolean waiting = SagaStatus.WAITING.name().equals(state);
-            boolean idle = SagaStatus.RUNNING.name().equals(state) && (lock == null || !lock.toInstant().isAfter(now));
-            var def = (SagaDefinition<Object>) definitions.get((String) rows.get(0)[0]);
-            int index = (Integer) rows.get(0)[3];
+            var def = (SagaDefinition<Object>) definitions.get(row.type());
+            boolean waiting = row.status() == SagaStatus.WAITING;
+            boolean idle = row.status() == SagaStatus.RUNNING && !row.leasedAt(now);
+            int index = row.stepIndex();
             if (def == null || !(waiting || idle) || (def.pivotIndex() >= 0 && index > def.pivotIndex())) {
                 return false;
             }
-            boolean attempted = (Integer) rows.get(0)[5] > 0 || lock != null;
-            int first = previousCompensable(def, waiting || attempted ? index : index - 1);
+            int first = previousCompensable(def, waiting || row.attempted() ? index : index - 1);
             jdbc.update("UPDATE saga_instances SET status = ?, phase = 'COMPENSATE', step_index = ?, attempts = 0, next_run_at = ?, "
                             + "locked_until = NULL, deadline_at = NULL, last_error = 'Cancelada manualmente', version = version + 1, "
                             + "updated_at = ? WHERE id = ?",
@@ -247,6 +254,17 @@ public class SagaOrchestrator {
                 rs.getString("last_error"));
     }
 
+    /** Bloquea la saga hasta el fin de la transaccion en curso; null si no existe. */
+    private Row lock(UUID id) {
+        return jdbc.query("SELECT type, status, phase, step_index, data, locked_until, attempts FROM saga_instances "
+                + "WHERE id = ? FOR UPDATE", (rs, i) -> {
+                    Timestamp locked = rs.getTimestamp("locked_until");
+                    return new Row(rs.getString("type"), SagaStatus.valueOf(rs.getString("status")), rs.getString("phase"),
+                            rs.getInt("step_index"), rs.getString("data"), locked == null ? null : locked.toInstant(),
+                            rs.getInt("attempts"));
+                }, id).stream().findFirst().orElse(null);
+    }
+
     private List<Claim> claim() {
         Instant now = clock.instant();
         return tx.execute(status -> jdbc.query("UPDATE saga_instances s SET locked_until = ?, version = s.version + 1, updated_at = ? "
@@ -279,18 +297,8 @@ public class SagaOrchestrator {
     private void forward(SagaDefinition<Object> def, Claim c) {
         SagaStep<Object> step = def.steps().get(c.stepIndex());
         Instant now = clock.instant();
-        if (step.awaiting() && earlySignalSeen(c.id(), step.name())) {
-            int nextIndex = c.stepIndex() + 1;
-            Next next = nextIndex == def.steps().size()
-                    ? new Next(SagaStatus.COMPLETED, FORWARD, c.stepIndex(), c.data(), 0, now, null, null)
-                    : new Next(SagaStatus.RUNNING, FORWARD, nextIndex, c.data(), 0, now, null, null);
-            commit(c, next, step.name(), "EXECUTE", "SIGNALLED", null);
-            return;
-        }
         if (step.awaiting()) {
-            Instant deadline = now.plus(step.awaitTimeout());
-            commit(c, new Next(SagaStatus.WAITING, FORWARD, c.stepIndex(), c.data(), 0, deadline, deadline, null),
-                    step.name(), "EXECUTE", "WAITING", null);
+            await(def, c, step);
             return;
         }
         Object data = read(def, c.data());
@@ -309,11 +317,7 @@ public class SagaOrchestrator {
             return;
         }
         observe(c, step, "EXECUTE", "OK", started);
-        String newData = write(result == null ? data : result);
-        int nextIndex = c.stepIndex() + 1;
-        Next next = nextIndex == def.steps().size()
-                ? new Next(SagaStatus.COMPLETED, FORWARD, c.stepIndex(), newData, 0, now, null, null)
-                : new Next(SagaStatus.RUNNING, FORWARD, nextIndex, newData, 0, now, null, null);
+        Next next = advanced(def, c, write(result == null ? data : result), now);
         try {
             commit(c, next, step.name(), "EXECUTE", "OK", null, context.commitActions());
         } catch (RuntimeException e) {
@@ -321,16 +325,40 @@ public class SagaOrchestrator {
         }
     }
 
+    /** Paso que espera: queda WAITING hasta el plazo, salvo que la senal ya haya llegado. */
+    private void await(SagaDefinition<Object> def, Claim c, SagaStep<Object> step) {
+        Instant now = clock.instant();
+        if (earlySignalSeen(c.id(), step.name())) {
+            commit(c, advanced(def, c, c.data(), now), step.name(), "EXECUTE", "SIGNALLED", null);
+            return;
+        }
+        Instant deadline = now.plus(step.awaitTimeout());
+        commit(c, new Next(SagaStatus.WAITING, FORWARD, c.stepIndex(), c.data(), 0, deadline, deadline, null),
+                step.name(), "EXECUTE", "WAITING", null);
+    }
+
+    private static Next advanced(SagaDefinition<?> def, Claim c, String data, Instant now) {
+        boolean last = c.stepIndex() + 1 == def.steps().size();
+        return new Next(last ? SagaStatus.COMPLETED : SagaStatus.RUNNING, FORWARD,
+                last ? c.stepIndex() : c.stepIndex() + 1, data, 0, now, null, null);
+    }
+
+    /** Siguiente compensacion desde {@code from} hacia atras; si no queda ninguna, la saga termina COMPENSATED. */
+    private static Next compensating(SagaDefinition<?> def, Claim c, int from, String error, Instant now) {
+        int target = previousCompensable(def, from);
+        return target < 0
+                ? new Next(SagaStatus.COMPENSATED, COMPENSATE, c.stepIndex(), c.data(), 0, now, null, error)
+                : new Next(SagaStatus.COMPENSATING, COMPENSATE, target, c.data(), 0, now, null, error);
+    }
+
     private void transientForward(SagaDefinition<Object> def, Claim c, RuntimeException e) {
         SagaStep<Object> step = def.steps().get(c.stepIndex());
         int attempts = c.attempts() + 1;
         String error = describe(e);
-        if (attempts >= props.maxAttempts()) {
-            failForward(def, c, "EXECUTE", "Agotados los intentos: " + error, true);
-            return;
-        }
-        commit(c, new Next(SagaStatus.RUNNING, FORWARD, c.stepIndex(), c.data(), attempts,
-                clock.instant().plus(backoff(attempts)), null, error), step.name(), "EXECUTE", "RETRY", error);
+        backoff.next(attempts).ifPresentOrElse(
+                delay -> commit(c, new Next(SagaStatus.RUNNING, FORWARD, c.stepIndex(), c.data(), attempts,
+                        clock.instant().plus(delay), null, error), step.name(), "EXECUTE", "RETRY", error),
+                () -> failForward(def, c, "EXECUTE", "Agotados los intentos: " + error, true));
     }
 
     /**
@@ -345,10 +373,7 @@ public class SagaOrchestrator {
                     step.name(), kind, "FAILED", error);
             return;
         }
-        int first = previousCompensable(def, uncertain ? c.stepIndex() : c.stepIndex() - 1);
-        Next next = first < 0
-                ? new Next(SagaStatus.COMPENSATED, COMPENSATE, c.stepIndex(), c.data(), 0, now, null, error)
-                : new Next(SagaStatus.COMPENSATING, COMPENSATE, first, c.data(), 0, now, null, error);
+        Next next = compensating(def, c, uncertain ? c.stepIndex() : c.stepIndex() - 1, error, now);
         commit(c, next, step.name(), kind, "FAILED", error);
     }
 
@@ -360,15 +385,12 @@ public class SagaOrchestrator {
         try {
             step.compensation().accept(context);
         } catch (RuntimeException e) {
-            observe(c, step, "COMPENSATE", c.attempts() + 1 >= props.maxAttempts() ? "FAILED" : "RETRY", started);
+            observe(c, step, "COMPENSATE", backoff.next(c.attempts() + 1).isEmpty() ? "FAILED" : "RETRY", started);
             compensationFailed(c, step, e);
             return;
         }
         observe(c, step, "COMPENSATE", "OK", started);
-        int following = previousCompensable(def, c.stepIndex() - 1);
-        Next next = following < 0
-                ? new Next(SagaStatus.COMPENSATED, COMPENSATE, c.stepIndex(), c.data(), 0, now, null, c.lastError())
-                : new Next(SagaStatus.COMPENSATING, COMPENSATE, following, c.data(), 0, now, null, c.lastError());
+        Next next = compensating(def, c, c.stepIndex() - 1, c.lastError(), now);
         try {
             commit(c, next, step.name(), "COMPENSATE", "OK", null, context.commitActions());
         } catch (RuntimeException e) {
@@ -380,13 +402,11 @@ public class SagaOrchestrator {
         Instant now = clock.instant();
         int attempts = c.attempts() + 1;
         String error = describe(e);
-        if (attempts >= props.maxAttempts()) {
-            commit(c, new Next(SagaStatus.FAILED, COMPENSATE, c.stepIndex(), c.data(), attempts, now, null, error),
-                    step.name(), "COMPENSATE", "FAILED", error);
-        } else {
-            commit(c, new Next(SagaStatus.COMPENSATING, COMPENSATE, c.stepIndex(), c.data(), attempts,
-                    now.plus(backoff(attempts)), null, error), step.name(), "COMPENSATE", "RETRY", error);
-        }
+        backoff.next(attempts).ifPresentOrElse(
+                delay -> commit(c, new Next(SagaStatus.COMPENSATING, COMPENSATE, c.stepIndex(), c.data(), attempts,
+                        now.plus(delay), null, error), step.name(), "COMPENSATE", "RETRY", error),
+                () -> commit(c, new Next(SagaStatus.FAILED, COMPENSATE, c.stepIndex(), c.data(), attempts, now, null, error),
+                        step.name(), "COMPENSATE", "FAILED", error));
     }
 
     private void observe(Claim c, SagaStep<Object> step, String kind, String outcome, long startedNanos) {
@@ -404,11 +424,6 @@ public class SagaOrchestrator {
             }
         }
         return -1;
-    }
-
-    private Duration backoff(int attempts) {
-        Duration delay = props.initialBackoff().multipliedBy(1L << Math.min(attempts - 1, 20));
-        return delay.compareTo(props.maxBackoff()) > 0 ? props.maxBackoff() : delay;
     }
 
     /** Guarda el resultado solo si nadie retomo la saga mientras tanto (version); si no, se descarta sin tocar nada. */

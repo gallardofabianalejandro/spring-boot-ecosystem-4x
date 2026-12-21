@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.jobs;
 
+import com.nacionservicios.emv.core.retry.Backoff;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -118,18 +119,13 @@ public class JobQueue {
 
     private void fail(Claim c, int attempt, RuntimeException e) {
         String error = e.getClass().getSimpleName() + ": " + e.getMessage();
-        if (attempt >= props.maxAttempts()) {
-            log.error("Job {} ({}): agoto {} intentos", c.id(), c.type(), attempt, e);
-            finish(c, "FAILED", attempt, clock.instant(), "Agotados los intentos: " + error);
-        } else {
+        new Backoff(props.maxAttempts(), props.initialBackoff(), props.maxBackoff()).next(attempt).ifPresentOrElse(delay -> {
             log.warn("Job {} ({}): fallo el intento {}, se reintenta", c.id(), c.type(), attempt, e);
-            finish(c, "PENDING", attempt, clock.instant().plus(backoff(attempt)), error);
-        }
-    }
-
-    private Duration backoff(int attempt) {
-        Duration delay = props.initialBackoff().multipliedBy(1L << Math.min(attempt - 1, 20));
-        return delay.compareTo(props.maxBackoff()) > 0 ? props.maxBackoff() : delay;
+            finish(c, "PENDING", attempt, clock.instant().plus(delay), error);
+        }, () -> {
+            log.error("Job {} ({}): agotados los intentos", c.id(), c.type(), e);
+            finish(c, "FAILED", attempt, clock.instant(), "Agotados los intentos: " + error);
+        });
     }
 
     /** Guarda el resultado solo si nadie retomo el trabajo mientras tanto (version); si no, se descarta. */

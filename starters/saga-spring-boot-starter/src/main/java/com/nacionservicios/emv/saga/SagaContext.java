@@ -5,14 +5,39 @@ import java.util.List;
 import java.util.UUID;
 
 /** Lo que recibe un paso o una compensacion: la saga, el paso, los datos actuales y, al compensar, el motivo del fallo. */
-public record SagaContext<D>(UUID sagaId, String step, D data, String failure, List<Runnable> commitActions) {
+public final class SagaContext<D> {
+
+    private final UUID sagaId;
+    private final String step;
+    private final D data;
+    private final String failure;
+    private final List<Runnable> commitActions = new ArrayList<>();
 
     public SagaContext(UUID sagaId, String step, D data) {
         this(sagaId, step, data, null);
     }
 
     public SagaContext(UUID sagaId, String step, D data, String failure) {
-        this(sagaId, step, data, failure, new ArrayList<>());
+        this.sagaId = sagaId;
+        this.step = step;
+        this.data = data;
+        this.failure = failure;
+    }
+
+    public UUID sagaId() {
+        return sagaId;
+    }
+
+    public String step() {
+        return step;
+    }
+
+    public D data() {
+        return data;
+    }
+
+    public String failure() {
+        return failure;
     }
 
     /** Clave estable por saga y paso: usarla hacia el servicio o proveedor para que re-ejecutar el paso no duplique el efecto. */
@@ -26,5 +51,9 @@ public record SagaContext<D>(UUID sagaId, String step, D data, String failure, L
      */
     public void onCommit(Runnable action) {
         commitActions.add(action);
+    }
+
+    List<Runnable> commitActions() {
+        return commitActions;
     }
 }
