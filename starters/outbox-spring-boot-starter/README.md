@@ -21,5 +21,7 @@ Outbox transaccional neutral al broker (ADR-017, SDD-015). El servicio guarda el
 ## Garantias y limites
 - Varias instancias pueden correr el relay: `FOR UPDATE SKIP LOCKED` evita doble toma.
 - No se garantiza orden entre instancias; solo que cada mensaje sale al menos una vez.
+- Tampoco con una sola instancia si un envio falla: el mensaje espera su backoff y los siguientes, incluso de la misma clave, pueden salir antes.
+- Con saga, publicar desde `SagaContext.onCommit` (starter `saga`) evita la doble escritura.
 - Con micrometer-tracing en el classpath el `traceparent` se guarda y el sink lo reenvia.
 - Los mensajes FAILED quedan en la tabla para revisarlos; no se borran solos.

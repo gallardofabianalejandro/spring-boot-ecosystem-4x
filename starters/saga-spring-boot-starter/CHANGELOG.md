@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.27.0] - 2026-12-21
+
+### Added
+- `SagaContext.onCommit`: escrituras locales (por ejemplo eventos en el outbox) en la misma transaccion que el avance de la saga.
+
+### Fixed
+- Con resultado incierto (intentos agotados, plazo de `awaits` vencido o `cancel` de un paso ya intentado) tambien se compensa el paso actual. Antes un cobro autorizado cuya respuesta se perdia no se reembolsaba. **Las compensaciones deben tolerar que no haya nada que deshacer.**
+
 ## [2.26.0] - 2026-12-18
 
 ### Added

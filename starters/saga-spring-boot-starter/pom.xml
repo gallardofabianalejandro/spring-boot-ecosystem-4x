@@ -98,6 +98,12 @@
             <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Solo para probar que onCommit + outbox confirman o se deshacen juntos. -->
+        <dependency>
+            <groupId>com.nacionservicios.emv</groupId>
+            <artifactId>outbox-spring-boot-starter</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>

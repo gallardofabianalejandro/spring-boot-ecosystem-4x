@@ -2,6 +2,8 @@ package com.nacionservicios.emv.saga;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.nacionservicios.emv.outbox.OutboxMessage;
+import com.nacionservicios.emv.outbox.OutboxRecorder;
 import com.zaxxer.hikari.HikariDataSource;
 import java.time.Clock;
 import java.time.Duration;
@@ -11,6 +13,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
@@ -218,7 +221,7 @@ class SagaIntegrationTest {
     void run_whenTransientFailuresExhaustedBeforeThePivot_thenCompensates() {
         var def = checkout().step("always-down", c -> {
             throw new IllegalStateException("caido");
-        }, c -> calls.add("never")).build();
+        }, c -> calls.add("undo-always-down")).build();
         var o = orchestrator(def);
         var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
 
@@ -228,7 +231,8 @@ class SagaIntegrationTest {
         }
 
         assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
-        assertThat(calls).containsExactly("reserve", "charge", "refund", "release");
+        // El paso que agoto los intentos pudo haber hecho su efecto: tambien se compensa, y primero.
+        assertThat(calls).containsExactly("reserve", "charge", "undo-always-down", "refund", "release");
     }
 
     @Test
@@ -662,5 +666,129 @@ class SagaIntegrationTest {
         assertThat(executions).hasValue(2);
         assertThat(other.data(def, id).note()).isEqualTo("fresh");
         assertThat(view(other, id).status()).isEqualTo(SagaStatus.COMPLETED);
+    }
+
+    @Test
+    void awaits_whenTheTimeoutExpires_thenTheWaitingStepIsCompensatedToo() {
+        var def = payWithCompensation();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        runUntilIdle(o);
+
+        clock.advance(Duration.ofMinutes(11));
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
+        assertThat(calls).containsExactly("cancel-payment", "release");
+    }
+
+    @Test
+    void cancel_whenAStepIsBeingRetried_thenItIsCompensatedToo() {
+        var def = checkout().step("flaky", c -> {
+            throw new IllegalStateException("timeout");
+        }, c -> calls.add("undo-flaky")).build();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+        runUntilIdle(o);
+
+        assertThat(o.cancel(id)).isTrue();
+        runUntilIdle(o);
+
+        assertThat(calls).containsExactly("reserve", "charge", "undo-flaky", "refund", "release");
+    }
+
+    private void createOutboxAndEffects() throws Exception {
+        var sql = new String(SagaIntegrationTest.class.getResourceAsStream("/db/outbox/outbox_events.sql").readAllBytes());
+        tx().executeWithoutResult(s -> {
+            jdbc.execute(sql);
+            jdbc.execute("CREATE TABLE IF NOT EXISTS effects (name TEXT NOT NULL)");
+            jdbc.execute("DELETE FROM effects");
+            jdbc.execute("DELETE FROM outbox_events");
+        });
+    }
+
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(new DataSourceTransactionManager(dataSource));
+    }
+
+    private List<String> effects() {
+        return tx().execute(s -> jdbc.queryForList("SELECT name FROM effects ORDER BY name", String.class));
+    }
+
+    private List<String> events() {
+        return tx().execute(s -> jdbc.queryForList("SELECT event_type FROM outbox_events ORDER BY event_type", String.class));
+    }
+
+    private void publish(String type) {
+        new OutboxRecorder(jdbc, "outbox_events", () -> null, clock)
+                .record(new OutboxMessage(UUID.randomUUID(), "orders", "o-1", type, "{}", Map.of(), null));
+        jdbc.update("INSERT INTO effects (name) VALUES (?)", type);
+    }
+
+    @Test
+    void onCommit_whenStepsAndCompensationsSucceed_thenEventsAreSavedWithTheSagaState() throws Exception {
+        createOutboxAndEffects();
+        var def = SagaDefinition.named("evt", Order.class)
+                .step("reserve", c -> {
+                    c.onCommit(() -> publish("reserved"));
+                    return c.data();
+                }, c -> c.onCommit(() -> publish("released")))
+                .step("charge", c -> {
+                    c.onCommit(() -> publish("never"));
+                    throw new SagaStepFailedException("rechazada");
+                }, c -> { }).build();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPENSATED);
+        assertThat(events()).containsExactly("released", "reserved");
+    }
+
+    @Test
+    void onCommit_whenItFails_thenNothingIsSavedAndTheStepIsRetried() throws Exception {
+        createOutboxAndEffects();
+        var failOnce = new AtomicInteger(1);
+        var def = SagaDefinition.named("evt2", Order.class)
+                .step("reserve", c -> {
+                    c.onCommit(() -> {
+                        publish("reserved");
+                        if (failOnce.getAndDecrement() > 0) {
+                            throw new IllegalStateException("base ocupada");
+                        }
+                    });
+                    return c.data();
+                }, c -> { }).build();
+        var o = orchestrator(def);
+        var id = o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        runUntilIdle(o);
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.RUNNING);
+        assertThat(events()).isEmpty();
+
+        clock.advance(Duration.ofSeconds(2));
+        runUntilIdle(o);
+
+        assertThat(view(o, id).status()).isEqualTo(SagaStatus.COMPLETED);
+        assertThat(events()).containsExactly("reserved");
+        assertThat(effects()).containsExactly("reserved");
+    }
+
+    @Test
+    void onCommit_whenAnotherWorkerTookTheSagaOver_thenTheStaleEventIsNotSaved() throws Exception {
+        createOutboxAndEffects();
+        var def = SagaDefinition.named("evt3", Order.class)
+                .step("reserve", c -> {
+                    tx().executeWithoutResult(s -> jdbc.update("UPDATE saga_instances SET version = version + 1"));
+                    c.onCommit(() -> publish("stale"));
+                    return c.data();
+                }, c -> { }).build();
+        var o = orchestrator(def);
+        o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        o.runDue();
+
+        assertThat(events()).isEmpty();
     }
 }
