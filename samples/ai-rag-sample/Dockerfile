@@ -1,6 +1,6 @@
 # Multi-stage build. Preferir `mvn jib:dockerBuild` (plugin ya en el pom) para
 # desarrollo local -- este Dockerfile es para pipelines que no tengan Docker-in-Docker con jib.
-FROM maven:3.10.2-eclipse-temurin-25-alpine AS build
+FROM maven:3.10.3-eclipse-temurin-25-alpine AS build
 WORKDIR /app
 COPY pom.xml .
 RUN --mount=type=cache,target=/root/.m2 mvn -B dependency:go-offline
