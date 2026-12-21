@@ -115,6 +115,22 @@ por tanda; varias tandas si hace falta):
   darle "Run" en IntelliJ sin pasos previos, H2 es la opción por default.
 - ¿Esquema desde cero (Flyway V001) o contra un esquema existente?
 
+**Decisión de datos** (antes de fijar el motor; preguntá solo lo que aplique, en un CRUD chico alcanza la primera):
+
+| Decisión | Pregunta | Por defecto |
+|---|---|---|
+| Motor | ¿Cómo se lee y se escribe? ¿Necesita transacciones o joins? | PostgreSQL |
+| Consistencia (CAP) | Solo con réplicas o caché: ¿qué pasa si alguien ve un dato viejo? | Consistente |
+| Particionado horizontal (filas) | ¿La tabla supera la memoria del servidor de base, o se borra historia por fecha? | No |
+| Partición vertical (columnas) | ¿Hay columnas pesadas que casi nunca se leen? | No |
+| Sharding | Con índices, caché, réplicas y particionado ya probados, ¿está **medido** que no alcanza? | No |
+
+- CAP no elige entre SQL y NoSQL: solo dice qué se prioriza (consistencia o disponibilidad) cuando los nodos de un dato replicado dejan de comunicarse.
+- MongoDB (documentos): datos que se leen y escriben como agregado, con esquema variable. Con write concern `majority` prioriza consistencia.
+- Cassandra (columnas anchas): escritura masiva y consultas conocidas de antemano por clave de partición, sin joins; una tabla por consulta. Consistencia ajustable por operación. No está en el catálogo: tratalo como gap (Paso 4). "Columnas anchas" no es lo mismo que partición vertical.
+- BigQuery: particionado y clustering los revisa `bigquery-dba`, no los dupliques acá.
+- Si el motor no es PostgreSQL, o hay réplicas, particionado o sharding, dejá un ADR corto en el servicio generado: qué se eligió, por qué y qué número medido haría revisarlo.
+
 **Tanda 3 — Estado, mensajería, seguridad:**
 - Redis: ¿cache / lock distribuido / idempotencia / ninguno?
 - ¿El historial de cambios **es** el dato (auditoría, saber cómo se llegó a un estado)? Si sí: `eventsourcing`. Para un CRUD, no.
