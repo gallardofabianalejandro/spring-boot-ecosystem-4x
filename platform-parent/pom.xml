@@ -73,7 +73,7 @@
 
         <!-- Librerías de calidad/diagnóstico de los servicios generados -->
         <!-- Debe ser >= el gencode de opentelemetry-proto (4.34.0); libraries-bom de Google fija 4.33.2 y rompe OTLP -->
-        <protobuf.version>4.36.2</protobuf.version>
+        <protobuf.version>4.37.0</protobuf.version>
         <htmx-spring-boot.version>6.0.1</htmx-spring-boot.version>
         <htmx.org.version>4.0.2</htmx.org.version>
         <pico.version>2.1.1</pico.version>
