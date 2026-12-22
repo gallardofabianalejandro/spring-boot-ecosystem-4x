@@ -2,6 +2,27 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.27.0] - 2026-12-21
+
+### Novedades
+- eventsourcing: starter de event sourcing, capacidad del archetype y receta CQRS (#103)
+
+### Correcciones
+- saga: compensar el paso con resultado incierto y agregar onCommit para el outbox
+- deps: update dependency com.google.cloud:spring-cloud-gcp-dependencies to v8.4.1
+- deps: update dependency com.google.cloud:libraries-bom to v26.97.0
+- deps: update dependency com.google.protobuf:protobuf-bom to v4.37.0
+
+### Otros cambios
+- refactor(core,saga,outbox,jobs): Backoff compartido para los reintentos persistidos y condicionales simplificados
+- chore(deps): update dependency io.github.git-commit-id:git-commit-id-maven-plugin to v10.1.1
+- chore(deps): update template-npm to v22.3.2
+- docs(agents): preguntas de decision de datos en platform-architect
+- chore(deps): update template-npm (#95)
+- chore(deps): update dependency com.google.errorprone:error_prone_core to v2.54.0
+- chore(deps): update dependency com.google.cloud.tools:jib-maven-plugin to v3.5.4 (#94)
+- docs(saga): el CHANGELOG del starter pasa a la seccion 2.26.0 (#93)
+
 ## [2.26.0] - 2026-12-18
 
 ### Novedades
