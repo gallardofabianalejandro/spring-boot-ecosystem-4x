@@ -75,16 +75,6 @@ class OutboxAutoConfigurationTest {
     }
 
     @Test
-    void backoff_whenAttemptsGrow_thenDoublesUpToMax() {
-        var props = new OutboxProperties(true, "outbox_events", Duration.ofMillis(100), 10, 8,
-                Duration.ofSeconds(1), Duration.ofSeconds(10), Duration.ofDays(7));
-        var relay = new OutboxRelay(Mockito.mock(JdbcTemplate.class), null, m -> { }, props, java.time.Clock.systemUTC());
-        assertThat(relay.backoff(1)).isEqualTo(Duration.ofSeconds(1));
-        assertThat(relay.backoff(3)).isEqualTo(Duration.ofSeconds(4));
-        assertThat(relay.backoff(10)).isEqualTo(Duration.ofSeconds(10));
-    }
-
-    @Test
     void autoConfiguration_whenDeclaringOrder_thenDoesNotNameAnyBroker() {
         var annotation = org.springframework.core.annotation.MergedAnnotations.from(OutboxAutoConfiguration.class)
                 .get(org.springframework.boot.autoconfigure.AutoConfiguration.class);

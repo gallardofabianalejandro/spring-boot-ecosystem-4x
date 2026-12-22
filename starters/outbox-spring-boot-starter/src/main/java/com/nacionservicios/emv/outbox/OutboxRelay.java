@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.outbox;
 
+import com.nacionservicios.emv.core.retry.Backoff;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -19,6 +20,7 @@ public class OutboxRelay {
     private final OutboxSink sink;
     private final OutboxProperties props;
     private final Clock clock;
+    private final Backoff backoff;
     private final String selectSql;
     private final String sentSql;
     private final String retrySql;
@@ -31,6 +33,7 @@ public class OutboxRelay {
         this.sink = sink;
         this.props = props;
         this.clock = clock;
+        this.backoff = new Backoff(props.maxAttempts(), props.initialBackoff(), props.maxBackoff());
         var t = OutboxTable.validate(props.tableName());
         this.selectSql = "SELECT id, destination, message_key, event_type, payload, headers, traceparent, attempts FROM " + t
                 + " WHERE status = 'PENDING' AND next_attempt_at <= ? ORDER BY created_at LIMIT ? FOR UPDATE SKIP LOCKED";
@@ -72,19 +75,14 @@ public class OutboxRelay {
         int attempt = row.attempts() + 1;
         var error = String.valueOf(e.getMessage());
         error = error.length() > 500 ? error.substring(0, 500) : error;
-        if (attempt >= props.maxAttempts()) {
-            log.error("Outbox: mensaje {} agoto {} intentos", row.id(), attempt, e);
-            jdbc.update(failedSql, error, row.id());
-        } else {
+        String reason = error;
+        backoff.next(attempt).ifPresentOrElse(delay -> {
             log.warn("Outbox: fallo el envio de {} (intento {})", row.id(), attempt, e);
-            jdbc.update(retrySql, Timestamp.from(clock.instant().plus(backoff(attempt))), error, row.id());
-        }
-    }
-
-    Duration backoff(int attempt) {
-        long factor = 1L << Math.min(attempt - 1, 20);
-        var delay = props.initialBackoff().multipliedBy(factor);
-        return delay.compareTo(props.maxBackoff()) > 0 ? props.maxBackoff() : delay;
+            jdbc.update(retrySql, Timestamp.from(clock.instant().plus(delay)), reason, row.id());
+        }, () -> {
+            log.error("Outbox: mensaje {} agoto {} intentos", row.id(), attempt, e);
+            jdbc.update(failedSql, reason, row.id());
+        });
     }
 
     /** Borra los SENT mas viejos que la retencion; devuelve cuantos. */

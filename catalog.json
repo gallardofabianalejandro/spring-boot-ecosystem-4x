@@ -273,7 +273,8 @@
       "provides": [
         "saga-orchestration",
         "saga-compensation",
-        "saga-await-signal"
+        "saga-await-signal",
+        "saga-transactional-outbox"
       ],
       "propertyPrefix": "app.infra.saga",
       "requiredConfig": [

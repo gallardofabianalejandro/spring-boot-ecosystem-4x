@@ -21,6 +21,7 @@
 **Decision.**
 1. Starter `saga`: orquestacion con maquina de estados persistida en PostgreSQL (`saga_instances` + `saga_step_log`), definida de forma declarativa (pasos, compensaciones, pivote, espera de senal con timeout).
 2. Semantica: excepcion de negocio (`SagaStepFailedException`) compensa en orden inverso; cualquier otra excepcion es transitoria y se reintenta con backoff acotado; pasos posteriores al pivote no compensan: se reintentan y, agotados los intentos, la saga queda `FAILED` para intervencion manual (`resume`).
+Ampliacion (2026-12-21): con resultado incierto (intentos agotados, plazo vencido o cancelacion de un paso ya intentado) se compensa tambien el paso actual; y `SagaContext.onCommit` permite escrituras locales, como el outbox, en la transaccion que guarda el avance, sin que la saga dependa del outbox.
 3. Un trabajador por saga con lease (`locked_until`) y `FOR UPDATE SKIP LOCKED`: varias instancias no se pisan; si una muere, otra retoma y re-ejecuta el paso, por eso los pasos deben ser idempotentes (el contexto entrega una clave `sagaId:paso` para usarla hacia el proveedor).
 4. Arranque idempotente por `(tipo, businessKey)`.
 5. El contrato (`SagaDefinition`, `SagaOrchestrator`) no expone la tabla: un adaptador a Temporal o Restate se agrega cuando un caso real exija timers largos, versionado de flujos o intervencion humana, sin cambiar las sagas escritas.
