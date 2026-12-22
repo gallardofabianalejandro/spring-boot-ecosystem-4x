@@ -25,6 +25,8 @@ public class JobQueue {
     private static final Logger log = LoggerFactory.getLogger(JobQueue.class);
     private static final String COLUMNS = "id, type, dedupe_key, status, attempts, last_error";
 
+    private static final String DUE = "next_run_at <= ? AND (status = 'PENDING' OR (status = 'RUNNING' AND locked_until <= ?))";
+
     private record Claim(UUID id, String type, String payload, int attempts, long version) {
     }
 
@@ -60,17 +62,26 @@ public class JobQueue {
         });
     }
 
-    /** Procesa un lote de trabajos vencidos; devuelve cuantos reclamo (0 = nada que hacer ahora). */
+    /**
+     * Procesa hasta {@code batchSize} trabajos vencidos y devuelve cuantos reclamo (0 = nada que hacer ahora). Reclama
+     * de a uno para que el lease empiece a correr recien cuando el trabajo se ejecuta.
+     */
     public int runDue() {
-        List<Claim> claims = claim();
-        for (Claim claim : claims) {
+        int claimed = 0;
+        for (UUID id : due()) {
+            Optional<Claim> next = claim(id);
+            if (next.isEmpty()) {
+                continue;
+            }
+            Claim claim = next.get();
+            claimed++;
             try {
                 execute(claim);
             } catch (RuntimeException e) {
                 log.error("Job {}: fallo inesperado, el lease vence y se reintenta", claim.id(), e);
             }
         }
-        return claims.size();
+        return claimed;
     }
 
     public Optional<JobView> find(UUID id) {
@@ -90,15 +101,22 @@ public class JobQueue {
                         + "updated_at = ? WHERE id = ? AND status = 'FAILED'", ts(now), ts(now), id)));
     }
 
-    private List<Claim> claim() {
+    /** Candidatos del lote, sin lock: cada uno se reclama recien al ejecutarlo. */
+    private List<UUID> due() {
+        Instant now = clock.instant();
+        return tx.execute(status -> jdbc.queryForList("SELECT id FROM jobs WHERE " + DUE + " ORDER BY next_run_at LIMIT ?",
+                UUID.class, ts(now), ts(now), props.batchSize()));
+    }
+
+    private Optional<Claim> claim(UUID id) {
         Instant now = clock.instant();
         return tx.execute(status -> jdbc.query("UPDATE jobs j SET status = 'RUNNING', locked_until = ?, version = j.version + 1, updated_at = ? "
-                        + "WHERE j.id IN (SELECT id FROM jobs WHERE next_run_at <= ? AND (status = 'PENDING' OR (status = 'RUNNING' AND locked_until <= ?)) "
-                        + "ORDER BY next_run_at LIMIT ? FOR UPDATE SKIP LOCKED) "
+                        + "WHERE j.id IN (SELECT id FROM jobs WHERE id = ? AND " + DUE + " "
+                        + "FOR UPDATE SKIP LOCKED) "
                         + "RETURNING j.id, j.type, j.payload, j.attempts, j.version",
                 (rs, i) -> new Claim(rs.getObject("id", UUID.class), rs.getString("type"), rs.getString("payload"),
                         rs.getInt("attempts"), rs.getLong("version")),
-                ts(now.plus(props.lease())), ts(now), ts(now), ts(now), props.batchSize()));
+                ts(now.plus(props.lease())), ts(now), id, ts(now), ts(now)).stream().findFirst());
     }
 
     private void execute(Claim c) {

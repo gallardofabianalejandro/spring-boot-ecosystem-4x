@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.28.0] - 2026-12-22
+
+### Added
+
+- `PollingLifecycle`: base de los trabajadores por polling (un hilo, `wake()`, tareas de mantenimiento y apagado ordenado).
+
 ## [2.21.0] - 2026-12-17
 
 ### Added

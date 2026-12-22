@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.28.0] - 2026-12-22
+
+### Fixed
+
+- Un mensaje cuya clave esta en curso recibe `nack()` en lugar de `ack()`. Antes, si quien lo procesaba caia, el mensaje se perdia. Con dead-letter en la suscripcion, cada reentrega cuenta como intento.
+
 ## [2.18.0] - 2026-12-14
 
 ### Changed

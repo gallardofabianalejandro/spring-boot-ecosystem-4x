@@ -3,6 +3,7 @@ package com.nacionservicios.emv.outbox;
 import io.micrometer.tracing.Tracer;
 import java.time.Clock;
 import javax.sql.DataSource;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -43,8 +44,10 @@ public class OutboxAutoConfiguration {
     @Bean
     @ConditionalOnBean(JdbcTemplate.class)
     @ConditionalOnMissingBean
-    OutboxRecorder outboxRecorder(JdbcTemplate jdbc, OutboxProperties props, TraceparentProvider traceparent, Clock clock) {
-        return new OutboxRecorder(jdbc, props.tableName(), traceparent, clock);
+    OutboxRecorder outboxRecorder(JdbcTemplate jdbc, OutboxProperties props, TraceparentProvider traceparent, Clock clock,
+            ObjectProvider<OutboxRelayRunner> relayRunner) {
+        return new OutboxRecorder(jdbc, props.tableName(), traceparent, clock,
+                () -> relayRunner.ifAvailable(OutboxRelayRunner::wake));
     }
 
     @Bean

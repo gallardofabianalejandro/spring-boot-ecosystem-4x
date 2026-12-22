@@ -42,6 +42,7 @@ class CloudEventIdDedupeTest {
     @Test
     void onMessage_whenSameEventRepublishedAtAnotherOffset_thenSecondDeliveryIsADuplicate() {
         when(store.tryAcquire(anyString(), any(Duration.class))).thenReturn(true, false);
+        when(store.statusOf(anyString())).thenReturn(java.util.Optional.of(IdempotencyStore.IdempotencyStatus.COMPLETED));
         var listener = new Listener(store);
 
         listener.onMessage(record(7L, "evt-123"));

@@ -150,14 +150,18 @@ public abstract class AbstractIdempotentPubsubListener<T> implements Consumer<Ba
         String idempotencyKey = support.keyOf(business.orElse(messageId));
         try {
             populateMdc(message, messageId, idempotencyKey);
-
-            if (!support.shouldProcess(idempotencyStore, business.orElse(messageId), idempotencyTtl())) {
-                log.info("Mensaje ya procesado o en curso, se descarta sin reprocesar");
-                onDuplicate(message);
-                message.ack();
-                return;
+            if (support.shouldProcess(idempotencyStore, business.orElse(messageId), idempotencyTtl())) {
+                process(message, idempotencyKey);
+            } else {
+                skipDuplicate(message, idempotencyKey);
             }
+        } finally {
+            restoreMdc(previousContext);
+        }
+    }
 
+    private void process(BasicAcknowledgeablePubsubMessage message, String idempotencyKey) {
+        try {
             handle(deserialize(message), message);
             idempotencyStore.markCompleted(idempotencyKey);
             message.ack();
@@ -168,9 +172,22 @@ public abstract class AbstractIdempotentPubsubListener<T> implements Consumer<Ba
             onFailure(message, e);
             message.nack();
             throw e;
-        } finally {
-            restoreMdc(previousContext);
         }
+    }
+
+    /** Solo se confirma si ya se completo; si esta en curso, quien la tiene puede caer y el mensaje debe volver. */
+    private void skipDuplicate(BasicAcknowledgeablePubsubMessage message, String idempotencyKey) {
+        boolean completed = idempotencyStore.statusOf(idempotencyKey)
+                .filter(IdempotencyStore.IdempotencyStatus.COMPLETED::equals)
+                .isPresent();
+        if (!completed) {
+            log.info("Mensaje en curso en otro consumidor, se hace nack para que se reentregue");
+            message.nack();
+            return;
+        }
+        log.info("Mensaje ya procesado, se descarta sin reprocesar");
+        onDuplicate(message);
+        message.ack();
     }
 
     private void populateMdc(BasicAcknowledgeablePubsubMessage message, String messageId, String idempotencyKey) {

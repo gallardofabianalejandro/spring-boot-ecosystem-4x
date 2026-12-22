@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.28.0] - 2026-12-22
+
+### Added
+
+- El relay se despierta apenas confirma la transaccion que registro el mensaje; el polling queda como respaldo.
+
+### Changed
+
+- `OutboxRelayRunner` usa `PollingLifecycle` de core.
+
 ## [2.20.0] - 2026-12-17
 
 ### Added

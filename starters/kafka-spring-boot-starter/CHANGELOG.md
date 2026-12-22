@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.28.0] - 2026-12-22
+
+### Fixed
+
+- Un mensaje cuya clave esta en curso ya no se confirma: el template lanza `RequestInProgressException` y el error handler por defecto lo reintenta cada 10 s sin mandarlo a la DLT. Antes, si quien lo procesaba caia, el mensaje se perdia. Con un `CommonErrorHandler` propio, tratar esa excepcion igual.
+
 ## [2.19.0] - 2026-12-16
 
 ### Changed

@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.kafka.autoconfigure;
 
+import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.kafka.idempotency.IdempotentKafkaListenerSupport;
 import com.nacionservicios.emv.kafka.outbox.KafkaOutboxSink;
 import com.nacionservicios.emv.outbox.OutboxSink;
@@ -58,8 +59,21 @@ public class KafkaAutoConfiguration {
     @ConditionalOnMissingBean(org.springframework.kafka.listener.CommonErrorHandler.class)
     public org.springframework.kafka.listener.DefaultErrorHandler kafkaErrorHandler(
             org.springframework.beans.factory.ObjectProvider<DeadLetterPublishingRecoverer> recoverer) {
-        return new org.springframework.kafka.listener.DefaultErrorHandler(recoverer.getIfAvailable(),
+        var handler = new org.springframework.kafka.listener.DefaultErrorHandler(recoverer.getIfAvailable(),
                 new org.springframework.util.backoff.FixedBackOff(1000L, 4L));
+        handler.setBackOffFunction((record, exception) -> inProgressBackOff(exception));
+        return handler;
+    }
+
+    /** Un mensaje en curso no es un fallo: se reintenta sin tope (lo acota el TTL de la clave) y no va a la DLT. */
+    static org.springframework.util.backoff.BackOff inProgressBackOff(Throwable exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof RequestInProgressException) {
+                return new org.springframework.util.backoff.FixedBackOff(10_000L,
+                        org.springframework.util.backoff.FixedBackOff.UNLIMITED_ATTEMPTS);
+            }
+        }
+        return null;
     }
 
     /** El outbox (starter opcional) publica por Kafka con su propio productor de String, sin tocar el KafkaTemplate del servicio. */

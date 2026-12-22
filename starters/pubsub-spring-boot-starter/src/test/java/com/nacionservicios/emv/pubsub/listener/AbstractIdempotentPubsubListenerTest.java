@@ -83,6 +83,7 @@ class AbstractIdempotentPubsubListenerTest {
     @Test
     void onMessage_whenDuplicate_thenSkipsHandleAndAcks() {
         acquires(false);
+        when(store.statusOf(anyString())).thenReturn(Optional.of(IdempotencyStore.IdempotencyStatus.COMPLETED));
         TestListener listener = new TestListener(store);
         BasicAcknowledgeablePubsubMessage message = message("payload-1");
 
@@ -92,6 +93,22 @@ class AbstractIdempotentPubsubListenerTest {
         assertThat(listener.duplicates).isEqualTo(1);
         verify(store, never()).markCompleted(anyString());
         verify(message).ack();
+    }
+
+    @Test
+    void onMessage_whenKeyIsInProgress_thenNacksSoItIsRedelivered() {
+        acquires(false);
+        when(store.statusOf(anyString())).thenReturn(Optional.of(IdempotencyStore.IdempotencyStatus.IN_PROGRESS));
+        TestListener listener = new TestListener(store);
+        BasicAcknowledgeablePubsubMessage message = message("payload-1");
+
+        listener.onMessage(message);
+
+        assertThat(listener.handled).isEmpty();
+        assertThat(listener.duplicates).isZero();
+        verify(store, never()).release(anyString());
+        verify(message).nack();
+        verify(message, never()).ack();
     }
 
     @Test

@@ -82,6 +82,25 @@ class OutboxIntegrationTest {
     }
 
     @Test
+    void record_whenRunnerIsWaiting_thenDeliversWithoutWaitingForThePollInterval() throws Exception {
+        var arrived = new java.util.concurrent.Semaphore(0);
+        var runner = new OutboxRelayRunner(relay(m -> {
+            delivered.add(m);
+            arrived.release();
+        }), Duration.ofHours(1));
+        runner.start();
+        try {
+            var waking = new OutboxRecorder(jdbc, "outbox_events", () -> null, clock, runner::wake);
+
+            tx.executeWithoutResult(s -> waking.record(message("k1")));
+
+            assertThat(arrived.tryAcquire(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        } finally {
+            runner.stop();
+        }
+    }
+
+    @Test
     void record_whenNoTransaction_thenFails() {
         assertThatThrownBy(() -> recorder.record(message("k1"))).isInstanceOf(IllegalStateException.class);
     }

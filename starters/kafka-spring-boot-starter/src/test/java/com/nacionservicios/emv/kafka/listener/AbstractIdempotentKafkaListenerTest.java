@@ -3,6 +3,7 @@ package com.nacionservicios.emv.kafka.listener;
 import com.nacionservicios.emv.core.AppConstants;
 import com.nacionservicios.emv.core.idempotency.IdempotencyKeyGenerator;
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
+import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,7 @@ class AbstractIdempotentKafkaListenerTest {
     @Test
     void onMessage_whenDuplicate_thenSkipsHandleAndAcks() {
         acquires(false);
+        when(store.statusOf(anyString())).thenReturn(Optional.of(IdempotencyStore.IdempotencyStatus.COMPLETED));
         TestListener listener = new TestListener(store);
 
         listener.onMessage(record("payload-1"), acknowledgment);
@@ -73,6 +75,21 @@ class AbstractIdempotentKafkaListenerTest {
         verify(store, never()).markCompleted(anyString());
         verify(store, never()).release(anyString());
         verify(acknowledgment).acknowledge();
+    }
+
+    @Test
+    void onMessage_whenKeyIsInProgress_thenDoesNotAckSoItIsRedelivered() {
+        acquires(false);
+        when(store.statusOf(anyString())).thenReturn(Optional.of(IdempotencyStore.IdempotencyStatus.IN_PROGRESS));
+        TestListener listener = new TestListener(store);
+
+        assertThatThrownBy(() -> listener.onMessage(record("payload-1"), acknowledgment))
+                .isInstanceOf(RequestInProgressException.class);
+
+        assertThat(listener.handled).isEmpty();
+        assertThat(listener.duplicates).isZero();
+        verify(store, never()).release(anyString());
+        verifyNoInteractions(acknowledgment);
     }
 
     @Test
