@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.28.0] - 2026-12-22
+
+### Correcciones
+- kafka,pubsub,jobs,saga: sin perdida ni doble ejecucion; PollingLifecycle y outbox con despertar tras commit
+
 ## [2.27.0] - 2026-12-21
 
 ### Novedades
