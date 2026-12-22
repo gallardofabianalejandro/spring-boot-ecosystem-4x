@@ -93,7 +93,8 @@ Comportamiento del template:
 | Situación | Idempotencia | Ack | Excepción |
 |---|---|---|---|
 | Primera entrega OK | `tryAcquire` + `markCompleted` | `acknowledge()` | — |
-| Duplicado (`tryAcquire` false) | no toca el store | `acknowledge()` | — |
+| Duplicado ya completado | no toca el store | `acknowledge()` | — |
+| Duplicado en curso | no toca el store | **no acka** | `RequestInProgressException`: se reintenta cada 10 s, sin DLT |
 | `handle` falla | `release(key)` | **no acka** | re-lanza (la maneja `DefaultErrorHandler` / DLT) |
 
 MDC poblado durante `handle` con la convención del `core-starter` (`AppConstants.Mdc`):
@@ -120,6 +121,11 @@ batch listeners, o control fino de cuándo se adquiere y se libera la clave.
 @KafkaListener(topics = "pagos", groupId = "reconciliation")
 public void onMessage(ConsumerRecord<String, String> record, Acknowledgment ack) {
     if (!idempotentKafkaListenerSupport.shouldProcess(idempotencyStore, record)) {
+        var completado = idempotencyStore.statusOf(idempotentKafkaListenerSupport.keyOf(record))
+                .filter(IdempotencyStore.IdempotencyStatus.COMPLETED::equals).isPresent();
+        if (!completado) {
+            throw new RequestInProgressException(idempotentKafkaListenerSupport.keyOf(record));
+        }
         ack.acknowledge();
         return;
     }

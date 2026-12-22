@@ -31,6 +31,8 @@ public class SagaOrchestrator {
     private static final String FORWARD = "FORWARD";
     private static final String COMPENSATE = "COMPENSATE";
 
+    private static final String DUE = "status IN " + ACTIVE + " AND next_run_at <= ? AND (locked_until IS NULL OR locked_until <= ?)";
+
     private record Claim(UUID id, String type, SagaStatus status, String phase, int stepIndex, int attempts, String data,
                          long version, String lastError) {
     }
@@ -93,17 +95,26 @@ public class SagaOrchestrator {
         });
     }
 
-    /** Procesa un lote de sagas vencidas; devuelve cuantas reclamo (0 = nada que hacer ahora). */
+    /**
+     * Avanza una vez hasta {@code batchSize} sagas vencidas y devuelve cuantas reclamo (0 = nada que hacer ahora). Reclama
+     * de a una para que el lease empiece a correr recien cuando el paso se ejecuta.
+     */
     public int runDue() {
-        List<Claim> claims = claim();
-        for (Claim claim : claims) {
+        int claimed = 0;
+        for (UUID id : due()) {
+            Optional<Claim> next = claim(id);
+            if (next.isEmpty()) {
+                continue;
+            }
+            Claim claim = next.get();
+            claimed++;
             try {
                 advance(claim);
             } catch (RuntimeException e) {
                 log.error("Saga {}: fallo inesperado al avanzar, el lease vence y se reintenta", claim.id(), e);
             }
         }
-        return claims.size();
+        return claimed;
     }
 
     /**
@@ -265,17 +276,23 @@ public class SagaOrchestrator {
                 }, id).stream().findFirst().orElse(null);
     }
 
-    private List<Claim> claim() {
+    /** Candidatos del lote, sin lock: cada uno se reclama recien al ejecutarlo. */
+    private List<UUID> due() {
+        Instant now = clock.instant();
+        return tx.execute(status -> jdbc.queryForList("SELECT id FROM saga_instances WHERE " + DUE + " ORDER BY next_run_at LIMIT ?",
+                UUID.class, ts(now), ts(now), props.batchSize()));
+    }
+
+    private Optional<Claim> claim(UUID id) {
         Instant now = clock.instant();
         return tx.execute(status -> jdbc.query("UPDATE saga_instances s SET locked_until = ?, version = s.version + 1, updated_at = ? "
-                        + "WHERE s.id IN (SELECT id FROM saga_instances WHERE status IN " + ACTIVE
-                        + " AND next_run_at <= ? AND (locked_until IS NULL OR locked_until <= ?) "
-                        + "ORDER BY next_run_at LIMIT ? FOR UPDATE SKIP LOCKED) "
+                        + "WHERE s.id IN (SELECT id FROM saga_instances WHERE id = ? AND " + DUE + " "
+                        + "FOR UPDATE SKIP LOCKED) "
                         + "RETURNING s.id, s.type, s.status, s.phase, s.step_index, s.attempts, s.data, s.version, s.last_error",
                 (rs, i) -> new Claim(rs.getObject("id", UUID.class), rs.getString("type"),
                         SagaStatus.valueOf(rs.getString("status")), rs.getString("phase"), rs.getInt("step_index"),
                         rs.getInt("attempts"), rs.getString("data"), rs.getLong("version"), rs.getString("last_error")),
-                ts(now.plus(props.lease())), ts(now), ts(now), ts(now), props.batchSize()));
+                ts(now.plus(props.lease())), ts(now), id, ts(now), ts(now)).stream().findFirst());
     }
 
     @SuppressWarnings("unchecked")

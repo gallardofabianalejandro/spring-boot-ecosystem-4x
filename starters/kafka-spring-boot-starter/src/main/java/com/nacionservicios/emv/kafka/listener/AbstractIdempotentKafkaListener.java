@@ -2,6 +2,7 @@ package com.nacionservicios.emv.kafka.listener;
 
 import com.nacionservicios.emv.core.AppConstants;
 import com.nacionservicios.emv.core.idempotency.IdempotencyStore;
+import com.nacionservicios.emv.core.idempotency.RequestInProgressException;
 import com.nacionservicios.emv.kafka.idempotency.IdempotentKafkaListenerSupport;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
@@ -156,17 +157,21 @@ public abstract class AbstractIdempotentKafkaListener<T> {
         String idempotencyKey = business.map(support::keyOf).orElseGet(() -> support.keyOf(record));
         try {
             populateMdc(record, idempotencyKey);
-
             boolean acquired = business
                     .map(key -> support.shouldProcess(idempotencyStore, key, idempotencyTtl()))
                     .orElseGet(() -> support.shouldProcess(idempotencyStore, record, idempotencyTtl()));
-            if (!acquired) {
-                log.info("Mensaje ya procesado o en curso, se descarta sin reprocesar");
-                onDuplicate(record);
-                acknowledge(acknowledgment);
-                return;
+            if (acquired) {
+                process(record, acknowledgment, idempotencyKey);
+            } else {
+                skipDuplicate(record, acknowledgment, idempotencyKey);
             }
+        } finally {
+            restoreMdc(previousContext);
+        }
+    }
 
+    private void process(ConsumerRecord<?, ?> record, Acknowledgment acknowledgment, String idempotencyKey) {
+        try {
             handle(deserialize(record), record);
             idempotencyStore.markCompleted(idempotencyKey);
             acknowledge(acknowledgment);
@@ -176,9 +181,20 @@ public abstract class AbstractIdempotentKafkaListener<T> {
             log.error("Fallo procesando el mensaje, no se hace ack y se libera la clave para el reintento", e);
             onFailure(record, e);
             throw e;
-        } finally {
-            restoreMdc(previousContext);
         }
+    }
+
+    /** Solo se confirma si ya se completo; si esta en curso, quien la tiene puede caer y el mensaje debe volver. */
+    private void skipDuplicate(ConsumerRecord<?, ?> record, Acknowledgment acknowledgment, String idempotencyKey) {
+        boolean completed = idempotencyStore.statusOf(idempotencyKey)
+                .filter(IdempotencyStore.IdempotencyStatus.COMPLETED::equals)
+                .isPresent();
+        if (!completed) {
+            throw new RequestInProgressException(idempotencyKey);
+        }
+        log.info("Mensaje ya procesado, se descarta sin reprocesar");
+        onDuplicate(record);
+        acknowledge(acknowledgment);
     }
 
     private void acknowledge(Acknowledgment acknowledgment) {

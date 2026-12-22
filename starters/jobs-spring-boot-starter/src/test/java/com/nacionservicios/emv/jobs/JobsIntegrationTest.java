@@ -191,6 +191,21 @@ class JobsIntegrationTest {
     }
 
     @Test
+    void runDue_whenBatchRunsLongerThanTheLease_thenNoJobRunsTwice() {
+        var other = queue(handler("mail", c -> handled.add(c.payload())));
+        var q = queue(handler("mail", c -> {
+            handled.add(c.payload());
+            clock.advance(Duration.ofSeconds(20));
+            other.runDue();
+        }));
+        IntStream.range(0, 3).forEach(i -> q.enqueue("mail", null, "j" + i));
+
+        runUntilIdle(q);
+
+        assertThat(handled).containsExactlyInAnyOrder("j0", "j1", "j2");
+    }
+
+    @Test
     void runDue_whenManyWorkersRace_thenEveryJobIsHandledExactlyOnce() throws Exception {
         var q = queue(handler("mail", c -> handled.add(c.payload())));
         IntStream.range(0, 40).forEach(i -> q.enqueue("mail", null, "j" + i));

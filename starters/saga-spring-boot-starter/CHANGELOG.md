@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.28.0] - 2026-12-22
+
+### Fixed
+
+- Cada saga se reclama recien al avanzar su paso: antes el lease del lote corria mientras las anteriores se procesaban y un paso podia ejecutarse dos veces.
+
+### Changed
+
+- `SagaRunner` usa `PollingLifecycle` de core.
+
 ## [2.27.0] - 2026-12-21
 
 ### Added

@@ -100,7 +100,8 @@ Comportamiento del template:
 | Situación | Idempotencia | Ack | Excepción |
 |---|---|---|---|
 | Primera entrega OK | `tryAcquire` + `markCompleted` | `ack()` | — |
-| Duplicado (`tryAcquire` false) | no toca el store | `ack()` | — |
+| Duplicado ya completado | no toca el store | `ack()` | — |
+| Duplicado en curso | no toca el store | `nack()` (se reentrega) | — |
 | `handle` falla | `release(key)` | `nack()` (nunca `ack`) | re-lanza |
 
 MDC poblado durante `handle` con la convención del `core-starter` (`AppConstants.Mdc`):
@@ -144,6 +145,12 @@ public class PagoListener {
 
     public void onMessage(BasicAcknowledgeablePubsubMessage message) {
         if (!support.shouldProcess(idempotencyStore, message)) {
+            var completado = idempotencyStore.statusOf(support.keyOf(message))
+                    .filter(IdempotencyStore.IdempotencyStatus.COMPLETED::equals).isPresent();
+            if (!completado) {
+                message.nack();
+                return;
+            }
             message.ack();
             return;
         }

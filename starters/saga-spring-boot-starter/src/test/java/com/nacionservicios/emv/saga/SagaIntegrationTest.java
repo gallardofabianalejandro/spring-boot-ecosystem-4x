@@ -20,6 +20,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -135,6 +136,29 @@ class SagaIntegrationTest {
                     calls.add("charge");
                     return c.data().with(c.data().reserved(), true, "charged");
                 }, c -> calls.add("refund"));
+    }
+
+    @Test
+    void runDue_whenBatchRunsLongerThanTheLease_thenNoStepRunsTwice() {
+        var other = new AtomicReference<SagaOrchestrator>();
+        var def = SagaDefinition.named("slow", Order.class).step("work", c -> {
+            calls.add(c.data().id());
+            clock.advance(Duration.ofSeconds(20));
+            other.get().runDue();
+            return c.data();
+        }, c -> { }).build();
+        var o = orchestrator(def);
+        other.set(orchestrator(SagaDefinition.named("slow", Order.class).step("work", c -> {
+            calls.add(c.data().id());
+            return c.data();
+        }, c -> { }).build()));
+        for (int i = 0; i < 3; i++) {
+            o.start(def, "o-" + i, new Order("o-" + i, 0, false, "new"));
+        }
+
+        runUntilIdle(o);
+
+        assertThat(calls).containsExactlyInAnyOrder("o-0", "o-1", "o-2");
     }
 
     @Test
