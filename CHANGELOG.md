@@ -2,6 +2,20 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.28.1] - 2026-12-23
+
+### Correcciones
+- deps: update dependency io.github.wimdeblauwe:htmx-spring-boot-thymeleaf to v6.1.1
+- deps: update spring-boot-y-cloud
+- deps: update dependency org.springframework.ai:spring-ai-bom to v2.1.1
+- deps: update dependency com.google.protobuf:protobuf-bom to v4.37.1
+
+### Otros cambios
+- chore(deps): update template-npm
+- test(archetype): esperar la saga del test de idempotencia para que no ensucie los siguientes
+- chore(deps): update node.js to v26.15.1
+- chore(deps): update maven docker tag to v3.10.3
+
 ## [2.28.0] - 2026-12-22
 
 ### Correcciones
