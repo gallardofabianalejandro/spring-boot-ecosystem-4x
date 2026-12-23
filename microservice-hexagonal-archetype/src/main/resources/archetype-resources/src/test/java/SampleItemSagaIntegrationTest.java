@@ -71,7 +71,10 @@ class SampleItemSagaIntegrationTest {
         var name = "saga-idem-" + UUID.randomUUID();
         var data = new Data(name, 1, BigDecimal.ONE, null);
 
-        assertThat(orchestrator.start(sampleItemOnboardingSaga, name, data))
-                .isEqualTo(orchestrator.start(sampleItemOnboardingSaga, name, data));
+        var id = orchestrator.start(sampleItemOnboardingSaga, name, data);
+
+        assertThat(orchestrator.start(sampleItemOnboardingSaga, name, data)).isEqualTo(id);
+        // la saga corre en segundo plano sobre el contexto compartido: si no termina, ensucia los tests siguientes
+        assertThat(awaitFinal(id)).isEqualTo(SagaStatus.COMPLETED);
     }
 }
