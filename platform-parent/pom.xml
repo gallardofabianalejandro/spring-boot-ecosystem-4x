@@ -51,7 +51,7 @@
         <jmolecules.version>2026.0.0</jmolecules.version>
         <spring-cloud-gcp.version>8.4.1</spring-cloud-gcp.version>
         <google-cloud-libraries-bom.version>26.97.0</google-cloud-libraries-bom.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
         <resilience4j.version>2.4.0</resilience4j.version>
         <spring-ai.version>2.1.1</spring-ai.version>
         <lombok.version>1.18.48</lombok.version>
