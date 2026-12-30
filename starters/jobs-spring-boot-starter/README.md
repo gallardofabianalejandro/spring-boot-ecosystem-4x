@@ -18,7 +18,7 @@ jobQueue.retry(id);
 
 ## Reglas
 - El handler **debe ser idempotente**: si el worker muere o el lease vence, otro ejecuta el trabajo de nuevo. Hacia un tercero usar `JobContext.idempotencyKey()`.
-- El `lease` debe superar la duracion maxima del handler; si no, dos workers lo ejecutan a la vez (el resultado del tardio se descarta por version, el efecto no).
+- El `lease` se renueva cada tercio de su duracion mientras el handler corre, asi que puede durar mas que el `lease`. Solo vence si el worker muere o pierde la base; un handler colgado lo retiene, asi que las llamadas externas necesitan timeout.
 - Una excepcion es un intento fallido: backoff exponencial; agotados `max-attempts` queda `FAILED`. Sin handler para el tipo: `FAILED` con el motivo.
 - Para varios pasos con compensacion usar `saga`; esto es para trabajos sueltos.
 

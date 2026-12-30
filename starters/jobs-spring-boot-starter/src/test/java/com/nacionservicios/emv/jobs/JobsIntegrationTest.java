@@ -87,6 +87,10 @@ class JobsIntegrationTest {
     }
 
     private JobQueue queue(JobHandler... handlers) {
+        return queue(props, handlers);
+    }
+
+    private JobQueue queue(JobProperties props, JobHandler... handlers) {
         return new JobQueue(jdbc, new TransactionTemplate(new DataSourceTransactionManager(dataSource)), props, clock, List.of(handlers));
     }
 
@@ -188,6 +192,38 @@ class JobsIntegrationTest {
         assertThat(handled).containsExactly("worker1", "worker2");
         assertThat(q1.find(id)).get().extracting(JobView::status).isEqualTo(JobStatus.DONE);
         assertThat(jdbc.queryForObject("SELECT attempts FROM jobs WHERE id = ?", Integer.class, id)).isEqualTo(1);
+    }
+
+    @Test
+    void runDue_whenJobOutlivesItsLease_thenTheLeaseIsRenewedAndNobodyElseTakesIt() {
+        var shortLease = new JobProperties(true, Duration.ofMillis(200), 10, Duration.ofMillis(300), 3,
+                Duration.ofSeconds(1), Duration.ofSeconds(30));
+        var other = queue(shortLease, handler("mail", c -> handled.add("worker2")));
+        var q = queue(shortLease, handler("mail", c -> {
+            handled.add("worker1");
+            clock.advance(Duration.ofMillis(200));
+            awaitLeaseBeyond(c.id(), clock.instant().plusMillis(200));
+            clock.advance(Duration.ofMillis(200));
+            other.runDue();
+        }));
+        q.enqueue("mail", null, "x");
+
+        q.runDue();
+
+        assertThat(handled).containsExactly("worker1");
+    }
+
+    private void awaitLeaseBeyond(java.util.UUID id, Instant instant) {
+        var tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
+        long deadline = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+        while (System.nanoTime() < deadline) {
+            var lockedUntil = tx.execute(s -> jdbc.queryForObject("SELECT locked_until FROM jobs WHERE id = ?",
+                    java.sql.Timestamp.class, id));
+            if (!lockedUntil.toInstant().isBefore(instant)) {
+                return;
+            }
+            java.util.concurrent.locks.LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
     }
 
     @Test

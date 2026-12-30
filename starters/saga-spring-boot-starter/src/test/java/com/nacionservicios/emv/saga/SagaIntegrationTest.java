@@ -139,6 +139,39 @@ class SagaIntegrationTest {
     }
 
     @Test
+    void runDue_whenStepOutlivesItsLease_thenTheLeaseIsRenewedAndNobodyElseTakesIt() {
+        var shortLease = new SagaProperties(true, Duration.ofMillis(500), 10, Duration.ofMillis(300), 3,
+                Duration.ofSeconds(1), Duration.ofSeconds(30), Duration.ofDays(30), Duration.ofHours(1), 500, 5);
+        var tx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
+        var other = new AtomicReference<SagaOrchestrator>();
+        var def = SagaDefinition.named("long", Order.class).step("work", c -> {
+            calls.add("worker1");
+            clock.advance(Duration.ofMillis(200));
+            Instant wanted = clock.instant().plusMillis(200);
+            long deadline = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+            while (System.nanoTime() < deadline && tx.execute(s -> jdbc.queryForObject(
+                    "SELECT locked_until FROM saga_instances WHERE type = 'long'", java.sql.Timestamp.class))
+                    .toInstant().isBefore(wanted)) {
+                java.util.concurrent.locks.LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+            }
+            clock.advance(Duration.ofMillis(200));
+            other.get().runDue();
+            return c.data();
+        }, c -> { }).build();
+        var o = new SagaOrchestrator(jdbc, tx, JsonMapper.builder().build(), shortLease, clock, List.of(def));
+        other.set(new SagaOrchestrator(jdbc, tx, JsonMapper.builder().build(), shortLease, clock,
+                List.of(SagaDefinition.named("long", Order.class).step("work", c -> {
+                    calls.add("worker2");
+                    return c.data();
+                }, c -> { }).build())));
+        o.start(def, "o-1", new Order("o-1", 0, false, "new"));
+
+        o.runDue();
+
+        assertThat(calls).containsExactly("worker1");
+    }
+
+    @Test
     void runDue_whenBatchRunsLongerThanTheLease_thenNoStepRunsTwice() {
         var other = new AtomicReference<SagaOrchestrator>();
         var def = SagaDefinition.named("slow", Order.class).step("work", c -> {
