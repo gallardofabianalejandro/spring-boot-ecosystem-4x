@@ -108,6 +108,8 @@ por tanda; varias tandas si hace falta):
   explícito, no lo inventes.
 
 **Tanda 2 — Persistencia:**
+Si elige PostgreSQL, preguntar donde va la base desplegada: la de Render (por defecto, vence a los 30 dias en el plan gratis) o Neon (`db-neon`, ver `docs/BASE_DE_DATOS_NEON.md`).
+
 - ¿Necesita guardar datos? Si sí: PostgreSQL / MongoDB / BigQuery / ninguna.
 - Si PostgreSQL: **embebido (H2 en memoria, cero setup — recomendado para
   probar/demos) o real vía Docker Compose** (más fiel a producción, pero

@@ -242,6 +242,15 @@ tasks:
     cmds:
       - "{{.MVN}} -B -DskipTests package jib:build -Djib.to.image={{.IMAGE_NAME}}:{{.VERSION}} -Djib.to.tags=latest"
 
+#if( $caps.contains(",db-neon,") )
+  neon_env:
+    desc: Escribe .env.neon con la conexion del proyecto Neon (task neon_env NEON_PROJECT=<id>)
+    requires:
+      vars: [NEON_PROJECT]
+    cmds:
+      - python tools/neon_env.py {{.NEON_PROJECT}}
+
+#end
   local-up:
     desc: Levanta las dependencias locales (compose.yml)
     cmds:

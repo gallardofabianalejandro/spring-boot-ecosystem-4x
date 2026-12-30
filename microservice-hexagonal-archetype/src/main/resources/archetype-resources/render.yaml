@@ -47,7 +47,21 @@ services:
       - key: APP_AUTH_REGISTRATION_ENABLED
         value: "true"
 #end
-#if( $caps.contains(",persistence,") )
+#if( $caps.contains(",db-neon,") )
+      # Base en Neon: `task neon_env` genera estos valores; se cargan en el panel de Render.
+      - key: DB_URL
+        sync: false
+      - key: DB_MIGRATION_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_CONNECTION_TIMEOUT_MS
+        value: "10000"
+#elseif( $caps.contains(",persistence,") )
       - key: DB_HOST
         fromDatabase:
           name: ${artifactId}-db
@@ -86,7 +100,7 @@ services:
     plan: free
     ipAllowList: []
 #end
-#if( $caps.contains(",persistence,") )
+#if( $caps.contains(",persistence,") && !$caps.contains(",db-neon,") )
 
 databases:
   - name: ${artifactId}-db
