@@ -409,6 +409,17 @@ spring:
   config:
     activate:
       on-profile: production
+#if( $caps.contains(",db-neon,") )
+  # Neon: Flyway migra por la conexion directa (el pooler no sirve para migraciones) y sin conexiones ociosas
+  # para que la base pueda suspenderse.
+  flyway:
+    url: ${symbol_dollar}{DB_MIGRATION_URL:${symbol_dollar}{spring.datasource.url}}
+    user: ${symbol_dollar}{spring.datasource.username}
+    password: ${symbol_dollar}{spring.datasource.password}
+  datasource:
+    hikari:
+      minimum-idle: 0
+#end
 #if( $caps.contains(",graphql,") )
   graphql:
     graphiql:

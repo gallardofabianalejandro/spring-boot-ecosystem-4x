@@ -583,6 +583,17 @@ if (!caps.contains(",webhook,")) {
     removePath(dir.resolve("src/main/resources/db/migration/V7__create_webhook_tables.sql").toFile())
 }
 
+// Base en Neon (SDD-019): solo cambia a donde se conecta el servicio desplegado.
+if (caps.contains(",db-neon,") && !caps.contains(",persistence,")) {
+    throw new IllegalStateException("db-neon requiere persistence")
+}
+if (!caps.contains(",db-neon,")) {
+    [
+        "tools/neon_env.py",
+        "tools/test_neon_env.py",
+    ].each { rel -> removePath(dir.resolve(rel).toFile()) }
+}
+
 // Escalado en local (SDD-014): varias instancias exigen estado fuera del proceso.
 if (caps.contains(",scale-local,")) {
     if (!caps.contains(",persistence,")) {

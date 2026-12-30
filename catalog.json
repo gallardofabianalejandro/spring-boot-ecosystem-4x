@@ -1309,6 +1309,33 @@
       "docs": "docs/specs/SDD-014-escalado-local.md"
     },
     {
+      "id": "db-neon",
+      "kind": "archetype-option",
+      "status": "available",
+      "category": "datos",
+      "provides": [
+        "render-con-base-externa",
+        "flyway-conexion-directa",
+        "tarea-neon_env"
+      ],
+      "propertyPrefix": "spring.datasource / spring.flyway (perfil production)",
+      "requiredConfig": [
+        "DB_URL (JDBC con el host -pooler)",
+        "DB_MIGRATION_URL (JDBC directa, para Flyway)",
+        "DB_USERNAME",
+        "DB_PASSWORD (secreto)"
+      ],
+      "requires": [
+        "persistence"
+      ],
+      "conflictsWith": [],
+      "advisories": [
+        "base PostgreSQL en Neon en lugar de la base de Render; local y tests siguen con Postgres en Docker",
+        "outbox, saga y jobs consultan la base cada 500 ms: mientras el servicio este despierto, Neon no se suspende"
+      ],
+      "docs": "docs/BASE_DE_DATOS_NEON.md"
+    },
+    {
       "id": "obs-cloud",
       "kind": "archetype-option",
       "status": "available",

@@ -45,6 +45,7 @@ MATRIX = [
      ("true",)),
     ("scale-local", "core,errors,security,jwt,persistence,jwt-auth,redis,mail,scale-local", ("true",)),
     ("scale-local-web", "core,errors,security,persistence,web-ui,mongo,jms,scale-local", ("false",)),
+    ("db-neon", "core,errors,observability,openapi,testing,persistence,db-neon", ("true",)),
     ("jwt-resource", "core,errors,observability,openapi,persistence,testing,jwt-resource", ("false",)),
     ("outbox-kafka", "core,errors,observability,openapi,persistence,testing,kafka,outbox", ("false",)),
     # Estilos de API (ADR-019): REST siempre, mas GraphQL y/o gRPC; con ejemplo cada uno llama a los mismos casos de uso.
@@ -198,6 +199,17 @@ def check_scale(service, capabilities):
     return _run(["docker", "run", "--rm", "-v", f"{scale}:/scale:ro", k6_image, "inspect", "/scale/smoke.js"], service) == 0
 
 
+def check_db_neon(service, capabilities):
+    """SDD-019: con db-neon el render.yaml no declara base y vienen la tarea y el script de Neon."""
+    wanted = "db-neon" in capabilities.split(",")
+    render = (service / "render.yaml").read_text(encoding="utf-8")
+    if (service / "tools" / "neon_env.py").exists() != wanted or ("DB_MIGRATION_URL" in render) != wanted:
+        return False
+    if not wanted:
+        return True
+    return "databases:" not in render and _run([sys.executable, "-B", "-m", "unittest", "test_neon_env"], service / "tools") == 0
+
+
 def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entity, workdir):
     """Genera un servicio, busca residuos si no lleva ejemplo y corre `mvn verify` (y una entidad nueva si se pide)."""
     artifact = f"probe-{name}-{include_sample}".replace("_", "-")
@@ -207,6 +219,9 @@ def run_case(mvn, repo_local, name, capabilities, include_sample, then_new_entit
     service = pathlib.Path(workdir) / artifact
     if not check_scale(service, capabilities):
         print(f"ERROR [{name}/{include_sample}]: el entorno de escalado no es valido", file=sys.stderr)
+        return False
+    if not check_db_neon(service, capabilities):
+        print(f"ERROR [{name}/{include_sample}]: los archivos de db-neon no corresponden a la capacidad", file=sys.stderr)
         return False
     if include_sample == "false":
         residues = find_sample_residues(service)
@@ -274,6 +289,10 @@ def check_negative(mvn, repo_local, workdir):
     code, out = _capture(generate_cmd(mvn, repo_local, "neg-scale", "core,errors,scale-local"), workdir)
     if code == 0 or "scale-local requiere persistence" not in out:
         print("ERROR: scale-local sin persistence deberia fallar con un mensaje claro", file=sys.stderr)
+        ok = False
+    code, out = _capture(generate_cmd(mvn, repo_local, "neg-neon", "core,errors,db-neon"), workdir)
+    if code == 0 or "db-neon requiere persistence" not in out:
+        print("ERROR: db-neon sin persistence deberia fallar con un mensaje claro", file=sys.stderr)
         ok = False
     for index, (caps, expected) in enumerate(API_STYLE_NEGATIVES):
         code, out = _capture(generate_cmd(mvn, repo_local, f"neg-api-{index}", caps), workdir)

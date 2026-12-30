@@ -1,5 +1,6 @@
 target/
 .env.properties
+.env.neon
 .idea/
 *.iml
 .vscode/
