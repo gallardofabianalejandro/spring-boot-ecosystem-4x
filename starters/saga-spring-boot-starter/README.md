@@ -47,6 +47,8 @@ Guardar en la base y publicar al broker no se pueden hacer juntos: el evento va 
 `events` es `OutboxEvents` del starter `outbox`. La saga no depende de el: `onCommit` sirve para cualquier escritura en la misma base.
 
 ## Configuracion (`app.infra.saga.*`)
+El `lease` se renueva mientras el paso corre; un paso colgado lo retiene, asi que las llamadas externas necesitan timeout.
+
 `enabled` (true), `poll-interval` (500ms), `batch-size` (10), `lease` (30s), `max-attempts` (5), `initial-backoff` (1s), `max-backoff` (1m), `retention` (30d; `0` no borra nunca), `purge-interval` (1h), `purge-batch-size` (500), `max-stuck` (5). Tablas: `db/saga/saga_tables.sql`.
 
 ## Operacion

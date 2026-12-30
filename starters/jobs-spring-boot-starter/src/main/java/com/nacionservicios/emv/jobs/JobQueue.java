@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.jobs;
 
+import com.nacionservicios.emv.core.lifecycle.LeaseHeartbeat;
 import com.nacionservicios.emv.core.retry.Backoff;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -75,7 +76,7 @@ public class JobQueue {
             }
             Claim claim = next.get();
             claimed++;
-            try {
+            try (var lease = LeaseHeartbeat.start(props.lease(), () -> renew(claim))) {
                 execute(claim);
             } catch (RuntimeException e) {
                 log.error("Job {}: fallo inesperado, el lease vence y se reintenta", claim.id(), e);
@@ -117,6 +118,11 @@ public class JobQueue {
                 (rs, i) -> new Claim(rs.getObject("id", UUID.class), rs.getString("type"), rs.getString("payload"),
                         rs.getInt("attempts"), rs.getLong("version")),
                 ts(now.plus(props.lease())), ts(now), id, ts(now), ts(now)).stream().findFirst());
+    }
+
+    private void renew(Claim c) {
+        tx.executeWithoutResult(s -> jdbc.update("UPDATE jobs SET locked_until = ? WHERE id = ? AND version = ?",
+                ts(clock.instant().plus(props.lease())), c.id(), c.version()));
     }
 
     private void execute(Claim c) {

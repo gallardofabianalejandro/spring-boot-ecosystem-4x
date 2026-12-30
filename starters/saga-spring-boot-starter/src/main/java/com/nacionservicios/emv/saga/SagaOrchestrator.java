@@ -1,5 +1,6 @@
 package com.nacionservicios.emv.saga;
 
+import com.nacionservicios.emv.core.lifecycle.LeaseHeartbeat;
 import com.nacionservicios.emv.core.retry.Backoff;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -108,7 +109,7 @@ public class SagaOrchestrator {
             }
             Claim claim = next.get();
             claimed++;
-            try {
+            try (var lease = LeaseHeartbeat.start(props.lease(), () -> renew(claim))) {
                 advance(claim);
             } catch (RuntimeException e) {
                 log.error("Saga {}: fallo inesperado al avanzar, el lease vence y se reintenta", claim.id(), e);
@@ -293,6 +294,11 @@ public class SagaOrchestrator {
                         SagaStatus.valueOf(rs.getString("status")), rs.getString("phase"), rs.getInt("step_index"),
                         rs.getInt("attempts"), rs.getString("data"), rs.getLong("version"), rs.getString("last_error")),
                 ts(now.plus(props.lease())), ts(now), id, ts(now), ts(now)).stream().findFirst());
+    }
+
+    private void renew(Claim c) {
+        tx.executeWithoutResult(s -> jdbc.update("UPDATE saga_instances SET locked_until = ? WHERE id = ? AND version = ?",
+                ts(clock.instant().plus(props.lease())), c.id(), c.version()));
     }
 
     @SuppressWarnings("unchecked")
