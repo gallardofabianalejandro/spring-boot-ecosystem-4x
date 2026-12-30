@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes del ecosistema. Se genera con `python tools/release.py X.Y.Z` a partir de los mensajes de commit (`tipo(scope): descripcion`); no se edita a mano.
 
+## [2.29.0] - 2026-12-30
+
+### Novedades
+- archetype: opcion db-neon para usar Neon como base desplegada
+
+### Correcciones
+- jobs,saga: renovar el lease mientras el trabajo corre
+- deps: update dependency org.springdoc:springdoc-openapi-starter-webmvc-ui to v3.3.0 (#114)
+
 ## [2.28.1] - 2026-12-23
 
 ### Correcciones
